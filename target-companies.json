@@ -177,6 +177,9 @@
       "name": "Anthropic"
     },
     {
+      "name": "Apex"
+    },
+    {
       "name": "Apex Technology, Inc."
     },
     {
@@ -193,6 +196,12 @@
     },
     {
       "name": "Aptiv"
+    },
+    {
+      "name": "Aptura"
+    },
+    {
+      "name": "AQR Capital Management"
     },
     {
       "name": "Aquatic"
@@ -252,6 +261,9 @@
       "name": "Astranis"
     },
     {
+      "name": "AstraZeneca"
+    },
+    {
       "name": "Astrion"
     },
     {
@@ -298,6 +310,9 @@
       "aliases": [
         "BMO"
       ]
+    },
+    {
+      "name": "Barclays"
     },
     {
       "name": "Barkback"
@@ -492,7 +507,13 @@
       "name": "Catalist"
     },
     {
+      "name": "Caterpillar"
+    },
+    {
       "name": " CCC Intelligent Solutions"
+    },
+    {
+      "name": "CDM Smith"
     },
     {
       "name": "Celonis"
@@ -670,7 +691,13 @@
       "name": "Cotiviti"
     },
     {
+      "name": "Cox"
+    },
+    {
       "name": "Creatify Lab "
+    },
+    {
+      "name": "Crest Nicholson"
     },
     {
       "name": "Cresta"
@@ -776,6 +803,9 @@
       "name": "Dimensional Fund Advisors"
     },
     {
+      "name": "DIRECTV"
+    },
+    {
       "name": "Discord"
     },
     {
@@ -801,6 +831,9 @@
     },
     {
       "name": "DraftKings"
+    },
+    {
+      "name": "DriveTime"
     },
     {
       "name": "Dropbox"
@@ -891,6 +924,9 @@
     },
     {
       "name": "Ensemble Health Partners"
+    },
+    {
+      "name": "Entergy"
     },
     {
       "name": "Enterprise Holdings"
@@ -990,6 +1026,9 @@
     },
     {
       "name": "Fenwick & West"
+    },
+    {
+      "name": "FGS Global"
     },
     {
       "name": "Fidelity Investments",
@@ -1289,6 +1328,9 @@
       "name": "Huntington Bancshares"
     },
     {
+      "name": "Hy-Vee"
+    },
+    {
       "name": "Hypercubic"
     },
     {
@@ -1338,6 +1380,9 @@
     },
     {
       "name": "Ingredion"
+    },
+    {
+      "name": "Innovative Systems"
     },
     {
       "name": "Instacart"
@@ -1495,6 +1540,9 @@
       ]
     },
     {
+      "name": "Land O'Lakes"
+    },
+    {
       "name": "Later"
     },
     {
@@ -1612,6 +1660,9 @@
       "name": "Marvell"
     },
     {
+      "name": "Mary Free Bed Rehabilitation Hospital"
+    },
+    {
       "name": "Mass General Brigham"
     },
     {
@@ -1677,6 +1728,9 @@
     },
     {
       "name": "MetLife"
+    },
+    {
+      "name": "Metropolitan Transportation Authority"
     },
     {
       "name": "Miami University"
@@ -2078,7 +2132,13 @@
       ]
     },
     {
+      "name": "Primer"
+    },
+    {
       "name": "Primetals Technologies"
+    },
+    {
+      "name": "Principal Financial Group"
     },
     {
       "name": "Procter & Gamble",
@@ -2240,6 +2300,9 @@
       "name": "ROCKWOOL Group"
     },
     {
+      "name": "RoviSys"
+    },
+    {
       "name": "Royal Bank of Canada",
       "aliases": [
         "RBC"
@@ -2267,6 +2330,9 @@
       "name": "S&B Engineers and Constructors"
     },
     {
+      "name": "Saab"
+    },
+    {
       "name": "Sabre Systems"
     },
     {
@@ -2292,6 +2358,9 @@
     },
     {
       "name": "Sandhills Global"
+    },
+    {
+      "name": "Sanofi"
     },
     {
       "name": "SAP"
@@ -2351,6 +2420,9 @@
       "name": "Sierra"
     },
     {
+      "name": "Sierra Nevada Corporation"
+    },
+    {
       "name": "SiFive"
     },
     {
@@ -2369,7 +2441,13 @@
       "name": "SK Hynix Memory Solution"
     },
     {
+      "name": "Skillz"
+    },
+    {
       "name": "Skydio"
+    },
+    {
+      "name": "Skyward"
     },
     {
       "name": "Slack"
@@ -2497,6 +2575,9 @@
       "name": "Swift"
     },
     {
+      "name": "Symphony"
+    },
+    {
       "name": "Synchrony Financial",
       "aliases": [
         "Synchrony"
@@ -2582,6 +2663,9 @@
     },
     {
       "name": "The Campbell's Company"
+    },
+    {
+      "name": "The Exploration Company"
     },
     {
       "name": "The Federal Reserve System"
@@ -2788,6 +2872,9 @@
       "name": "Varda Space"
     },
     {
+      "name": "Vaxcyte"
+    },
+    {
       "name": "Veeva",
       "aliases": [
         "Veeva Systems"
@@ -2900,6 +2987,9 @@
     },
     {
       "name": "Winland Foods"
+    },
+    {
+      "name": "Wipfli"
     },
     {
       "name": "Woodward Governor"
