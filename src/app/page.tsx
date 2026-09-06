@@ -6,6 +6,7 @@ import { dedupePostings } from "@/lib/postings";
 import { getLastSyncedAt, isSyncStale, runSync } from "@/lib/sync";
 import { loadTargetCompanyNames } from "@/lib/target-companies";
 import { postingFitsGoals } from "@/lib/posting-fit";
+import { isCanadaOnlyLocation } from "@/lib/work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "@/lib/application-match";
 import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
 import type { Posting, PostingRowData } from "@/types/database";
@@ -92,6 +93,10 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
     const deduped = dedupePostings((postingsRes.data ?? []) as Posting[]);
     const fitPostings = deduped
       .filter((posting) => postingFitsGoals(posting, targetCompanyNames))
+      // The candidate holds US work authorization only, so a posting with no US seat isn't an
+      // opportunity at all. Filtered here rather than at ingestion, like every other display-layer
+      // rule, so the stored set stays usable if that ever changes.
+      .filter((posting) => !isCanadaOnlyLocation(posting.location))
       .filter((posting) => !applications.some((application) => applicationMatchesPosting(posting, application)))
       .filter((posting) => {
         // Applies to postings as they come out — a listing sitting around for a month+ isn't
