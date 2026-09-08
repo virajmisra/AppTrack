@@ -45,7 +45,9 @@ applicant-credentials.json
 
 # personal judgements about named companies' interview processes — unflattering if misread, and
 # this repository is public. company-tiers.example.json is the committed stand-in.
-company-tiers.json
+# Pattern-matched so variants (company-tiers.migrated.json, .backup.json, ...) can't slip in.
+company-tiers*.json
+!company-tiers.example.json
 
 # vercel
 .vercel
