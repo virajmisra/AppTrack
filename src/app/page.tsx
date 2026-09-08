@@ -1,17 +1,10 @@
 import { SyncButton } from "@/components/sync-button";
 import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { dedupePostings } from "@/lib/postings";
 import { getLastSyncedAt, isSyncStale, runSync } from "@/lib/sync";
-import { loadTargetCompanyNames } from "@/lib/target-companies";
-import { postingFitsGoals } from "@/lib/posting-fit";
-import { isCanadaOnlyLocation } from "@/lib/work-location";
-import { applicationMatchesPosting, type ApplicationLink } from "@/lib/application-match";
+import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
 import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
 import type { Posting, PostingRowData } from "@/types/database";
-
-const MAX_POSTING_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 interface LoadedPostings {
   postings: PostingRowData[];
@@ -46,7 +39,6 @@ async function ensureFreshData(): Promise<{ lastSyncedAt: string | null; syncErr
 /** Projects a full `Posting` down to the slim, serializable shape the client explorer needs.
  * The interview-fit tier is resolved here so `company-tier.ts` stays server-side. */
 function toRowData(posting: Posting, fitIndex: InterviewFitIndex): PostingRowData {
-  const posted = posting.posted_at ?? posting.first_seen_at;
   return {
     id: posting.id,
     company: posting.company,
@@ -54,7 +46,7 @@ function toRowData(posting: Posting, fitIndex: InterviewFitIndex): PostingRowDat
     url: posting.url,
     location: posting.location,
     payRangeText: posting.pay_range_text,
-    postedTs: new Date(posted).getTime(),
+    postedTs: postedTimestamp(posting),
     approximate: posting.posted_at == null,
     interviewFit: getInterviewFit(posting.company, fitIndex),
     hidden: posting.hidden_at != null,
@@ -65,48 +57,14 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
   try {
     const { lastSyncedAt, syncError } = await ensureFreshData();
 
-    const supabase = getSupabaseServerClient();
-    const [postingsRes, applicationsRes, targetCompanyNames, fitIndex] = await Promise.all([
-      supabase
-        .from("postings")
-        .select("*")
-        .eq("is_active", true)
-        .eq("is_eligible", true)
-        .order("posted_at", { ascending: false }),
-      supabase.from("applications").select("posting_id, company, role_title, job_url"),
-      loadTargetCompanyNames(),
+    // The whole display-layer chain — target companies, technical roles, US-only locations,
+    // already-applied matches, the recency window — lives in loadVisiblePostings so /api/shortlist
+    // ranks exactly what this tab shows.
+    const [{ postings, totalActiveCount }, fitIndex] = await Promise.all([
+      loadVisiblePostings(),
       loadInterviewFits(),
     ]);
-
-    if (postingsRes.error) {
-      return {
-        setupError: `Query failed: ${postingsRes.error.message}. Have you run the migrations in supabase/migrations?`,
-      };
-    }
-    if (applicationsRes.error) {
-      return { setupError: `Query failed: ${applicationsRes.error.message}` };
-    }
-
-    const applications = (applicationsRes.data ?? []) as ApplicationLink[];
-
-    const now = Date.now();
-    const deduped = dedupePostings((postingsRes.data ?? []) as Posting[]);
-    const fitPostings = deduped
-      .filter((posting) => postingFitsGoals(posting, targetCompanyNames))
-      // The candidate holds US work authorization only, so a posting with no US seat isn't an
-      // opportunity at all. Filtered here rather than at ingestion, like every other display-layer
-      // rule, so the stored set stays usable if that ever changes.
-      .filter((posting) => !isCanadaOnlyLocation(posting.location))
-      .filter((posting) => !applications.some((application) => applicationMatchesPosting(posting, application)))
-      .filter((posting) => {
-        // Applies to postings as they come out — a listing sitting around for a month+ isn't
-        // worth seeing. Postings without a posted_at can't have their age verified, so they're
-        // kept rather than penalized.
-        if (!posting.posted_at) return true;
-        return now - new Date(posting.posted_at).getTime() <= MAX_POSTING_AGE_MS;
-      })
-      .map((posting) => toRowData(posting, fitIndex))
-      .sort((a, b) => b.postedTs - a.postedTs);
+    const fitPostings = postings.map((posting) => toRowData(posting, fitIndex));
 
     // Hidden postings are deliberately still in this array, carrying `hidden: true`. The explorer
     // filters them out of the default view and can reveal them without a refetch; counting them
@@ -116,10 +74,10 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
     return {
       postings: fitPostings,
       hiddenCount,
-      totalActiveCount: deduped.length,
+      totalActiveCount,
       lastSyncedAt,
       syncError,
-      nowSeed: now,
+      nowSeed: Date.now(),
     };
   } catch (err) {
     return { setupError: err instanceof Error ? err.message : "Unknown setup error" };
