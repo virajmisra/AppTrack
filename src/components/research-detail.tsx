@@ -28,10 +28,13 @@ export function EvidenceChips({ evidence }: { evidence: ResearchEvidence }) {
 /**
  * The research behind one company's rating.
  *
- * Three levels, most specific first: the company's own write-up, the note shared by the batch it
- * was researched in, then what the tier itself means. A company with no write-up of its own says
- * so rather than letting a batch note read as if it had been researched individually — the same
- * instinct as reporting an unresearched company as "unrated" instead of guessing a tier.
+ * A company that has its own write-up shows *only* that: the batch note and the tier's standing
+ * definition are the generic context you fall back to when nothing was written about this company
+ * specifically, and repeating them under a real write-up buries it. So the fallback chain is
+ * exclusive rather than cumulative — company write-up, else batch note, else what the tier means.
+ * A company with no write-up of its own says so rather than letting a batch note read as if it had
+ * been researched individually — the same instinct as reporting an unresearched company as
+ * "unrated" instead of guessing a tier.
  */
 export function ResearchDetail({
   research,
@@ -47,23 +50,25 @@ export function ResearchDetail({
       {research.why ? (
         <p className="text-foreground/90">{research.why}</p>
       ) : (
-        <p className="text-muted-foreground italic">
-          Rated with a batch of companies — no company-specific write-up yet.
-        </p>
-      )}
+        <>
+          <p className="text-muted-foreground italic">
+            Rated with a batch of companies — no company-specific write-up yet.
+          </p>
 
-      {research.groupNote && (
-        <p className="text-xs text-muted-foreground">
-          {research.why ? null : <span className="font-medium">Batch note: </span>}
-          {research.groupNote}
-        </p>
-      )}
+          {research.groupNote && (
+            <p className="text-xs text-muted-foreground">
+              <span className="font-medium">Batch note: </span>
+              {research.groupNote}
+            </p>
+          )}
 
-      {research.tierNote && (
-        <p className="border-t border-border/60 pt-2 text-xs text-muted-foreground">
-          <span className="font-medium">What this tier means: </span>
-          {research.tierNote}
-        </p>
+          {research.tierNote && (
+            <p className="border-t border-border/60 pt-2 text-xs text-muted-foreground">
+              <span className="font-medium">What this tier means: </span>
+              {research.tierNote}
+            </p>
+          )}
+        </>
       )}
 
       {(research.researchedAt || research.sources.length > 0) && (
