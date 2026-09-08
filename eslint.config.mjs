@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Worktrees under .claude/ are full repo copies, each with its own build
+    // output. The ".next/**" pattern above only matches the top-level one, and
+    // flat config does not read .gitignore, so without this every worktree's
+    // compiled chunks get linted — tens of thousands of phantom problems that
+    // bury the real ones in src/.
+    ".claude/worktrees/**",
   ]),
 ]);
 
