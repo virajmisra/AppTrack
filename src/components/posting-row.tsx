@@ -2,11 +2,8 @@ import { Badge } from "@/components/ui/badge";
 import { PostingActions } from "@/components/posting-actions";
 import { RelativeTime } from "@/components/relative-time";
 import { NewMarker, fitRowClassName } from "@/components/fit-badge";
-import {
-  TOP_PICK_ROW_CLASSNAME,
-  TopPickBadge,
-  TopPickReason,
-} from "@/components/top-pick-badge";
+import { TOP_PICK_ROW_CLASSNAME, TopPickReason } from "@/components/top-pick-badge";
+import { TopPickPopover } from "@/components/top-pick-popover";
 import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { cn } from "@/lib/utils";
 import type { PostingRowData } from "@/types/database";
@@ -102,8 +99,10 @@ export function PostingRow({
           deliberately, since five taller purple rows are findable while scrolling. */}
       <div className="flex min-w-0 flex-col justify-center gap-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
+          {/* Clicking the badge opens the reasoning behind the pick — the matches, the gap and
+              the deadline — rather than just the one line printed below the title. */}
           {posting.topPick && (
-            <TopPickBadge rank={posting.topPick.rank} why={posting.topPick.why} />
+            <TopPickPopover pick={posting.topPick} company={posting.company} />
           )}
           {isNew && <NewMarker fit={posting.interviewFit} />}
           <a

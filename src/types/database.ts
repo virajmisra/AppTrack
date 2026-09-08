@@ -5,6 +5,11 @@ export type ApplicationStatus = "applied" | "oa" | "interview" | "offer" | "reje
  * that (server-only) module. */
 export type InterviewFit = "ready_now" | "target" | "reach" | "unrated";
 
+/** Re-exported through the row shape below; defined in `src/lib/top-picks.ts` alongside the
+ * parsing that produces it. */
+import type { TopPickMark } from "@/lib/top-picks";
+export type { TopPickMark };
+
 /** Where an application row came from. 'feed' = the "Mark applied" button on a posting,
  * 'manual' = the add-application form, 'email' = auto-detected from a confirmation email. */
 export type ApplicationSource = "feed" | "manual" | "email";
@@ -56,10 +61,11 @@ export interface PostingRowData {
    * count them and reveal them on demand without a refetch. */
   hidden: boolean;
   /** Set when a `top-picks` run judged this one of the postings worth applying to next — the
-   * rank and the one-line reason, resolved server-side so `load-top-picks.ts` stays out of the
-   * client bundle, exactly as `interviewFit` keeps `company-tier.ts` out of it. Null for the
-   * ~475 rows that aren't picks, which is why it carries the prose rather than an id to look up. */
-  topPick: { rank: number; why: string } | null;
+   * whole judgement (rank, reason, evidence, gap, urgency), resolved server-side so
+   * `load-top-picks.ts` stays out of the client bundle, exactly as `interviewFit` keeps
+   * `company-tier.ts` out of it. Null for the ~475 rows that aren't picks, which is why it
+   * carries the prose outright rather than an id the badge's popover would have to fetch. */
+  topPick: TopPickMark | null;
 }
 
 export interface Application {

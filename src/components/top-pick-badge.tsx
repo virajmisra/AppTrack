@@ -17,38 +17,31 @@ export const TOP_PICK_ROW_CLASSNAME =
   "border-l-2 border-l-purple-500 bg-purple-500/[0.07] hover:bg-purple-500/[0.11] dark:border-l-purple-400";
 
 /** The rank pill beside the title — the eye-catching part. Shows the star and the rank together,
- * so the top five read in order at a glance instead of all looking equally chosen. */
-export function TopPickBadge({
-  rank,
-  why,
-  className,
-}: {
-  rank: number;
-  /** The one-line reason, surfaced as the tooltip. The row also prints it under the title, but
-   * that copy truncates and this one doesn't. */
-  why?: string;
-  className?: string;
-}) {
-  const label = `Top pick #${rank}${why ? ` — ${why}` : ""}`;
+ * so the top five read in order at a glance instead of all looking equally chosen.
+ *
+ * Purely presentational: `TopPickPopover` wraps it in the trigger that carries the accessible
+ * name and opens the reasoning. It deliberately has no `title` of its own — a native tooltip on
+ * the trigger would race the panel the click opens, and the panel says more than a tooltip can. */
+export function TopPickBadge({ rank, className }: { rank: number; className?: string }) {
   return (
     <span
-      title={label}
+      aria-hidden
       className={cn(
         "inline-flex h-4 shrink-0 items-center gap-0.5 rounded-full border px-1.5 text-[0.65rem] leading-none font-bold tabular-nums",
         ACCENT,
         className
       )}
     >
-      <span aria-hidden>★</span>
-      <span aria-hidden>{rank}</span>
-      <span className="sr-only">{label}</span>
+      <span>★</span>
+      <span>{rank}</span>
     </span>
   );
 }
 
-/** The reason, printed under the title on a picked row. One line, truncated — the full text is on
- * the badge's tooltip. This is what makes the accent worth looking at rather than just bright:
- * the row says why it was picked without the user having to go and ask. */
+/** The reason, printed under the title on a picked row. One line, truncated — the badge's popover
+ * carries the full text along with the matches, the gap and the deadline. This is what makes the
+ * accent worth looking at rather than just bright: the row says why it was picked without the
+ * user having to click anything, and the popover is there when the one line isn't enough. */
 export function TopPickReason({ why, className }: { why: string; className?: string }) {
   if (!why) return null;
   return (

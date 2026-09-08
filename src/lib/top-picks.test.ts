@@ -61,6 +61,37 @@ test("company and title match when the pick carries neither an id nor a URL", ()
   assert.equal(mark?.rank, 3, "normalizeCompanyName should bridge case and corporate suffixes");
 });
 
+// The popover renders each section on presence alone, so absent fields must not arrive as empty
+// strings or arrays that would print a heading over nothing.
+test("the mark carries the full reasoning, and omits the parts a pick didn't record", () => {
+  const index = buildTopPickIndex({
+    picks: [
+      {
+        rank: 1,
+        company: "Adobe",
+        title: "Machine Learning Engineer Intern",
+        postingId: "full",
+        why: "Graduation window fits.",
+        matches: ["Posting: LLM-powered applications / Resume: the vLLM classification pipeline."],
+        gap: "They ask PyTorch first; the resume lists TensorFlow.",
+        urgency: "$55/hour is the top of the ML intern range.",
+      },
+      { rank: 2, company: "Zip", title: "Software Engineer Intern", postingId: "bare", why: "Stack match.", matches: [] },
+    ],
+  });
+
+  const full = index.byPostingId.get("full");
+  assert.equal(full?.matches?.length, 1);
+  assert.match(full?.gap ?? "", /PyTorch/);
+  assert.match(full?.urgency ?? "", /\$55/);
+
+  const bare = index.byPostingId.get("bare");
+  assert.equal(bare?.why, "Stack match.");
+  assert.equal("matches" in (bare ?? {}), false, "an empty matches array should be dropped");
+  assert.equal("gap" in (bare ?? {}), false);
+  assert.equal("urgency" in (bare ?? {}), false);
+});
+
 test("an unpicked posting gets nothing", () => {
   assert.equal(getTopPick(posting({}), buildTopPickIndex(FILE)), null);
 });

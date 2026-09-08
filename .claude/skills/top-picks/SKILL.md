@@ -146,9 +146,11 @@ being purple.
 
 Take `postingId` and `url` straight from the pool JSON — `src/lib/top-picks.ts` matches on the id
 first, the URL next, and normalized company+title last, so a pick written without ids still lands
-but can be shadowed by a sibling req at the same company. `why` is the only prose the row itself
-shows, so it has to stand alone: name the thing that makes this posting worth an evening, not a
-generic compliment. The file is gitignored (it names the candidate's own gaps and the repo is
+but can be shadowed by a sibling req at the same company. `why` is the line the row itself prints, so it has to stand alone:
+name the thing that makes this posting worth an evening, not a generic compliment. `matches`,
+`gap` and `urgency` are **also user-visible** — clicking the badge opens them in a popover — so
+write them for the user rather than as an archival note to yourself, and keep `gap` honest: it is
+the one thing stopping the pick being a sure bet, shown right under the evidence for it. The file is gitignored (it names the candidate's own gaps and the repo is
 public); `top-picks.example.json` is the committed stand-in.
 
 Fewer than five picks means fewer than five entries. Never pad the file to five any more than you

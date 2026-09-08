@@ -38,10 +38,19 @@ export interface TopPicksFile {
   picks: TopPick[];
 }
 
-/** What a row needs to render the accent: the rank, and the prose behind it. */
+/** What a row needs to render the accent *and* the popover behind it: the whole judgement, minus
+ * the keys used to match the posting.
+ *
+ * Carried inline on `PostingRowData` rather than fetched on open like the company research is.
+ * That popover fetches because the tier file's prose is ~46KB across 400 companies and would
+ * roughly double the Postings RSC payload; this is at most five picks, a couple of kilobytes, so
+ * an endpoint and a cache would be more moving parts than the thing they'd save. */
 export interface TopPickMark {
   rank: number;
   why: string;
+  matches?: string[];
+  gap?: string;
+  urgency?: string;
 }
 
 export interface TopPickIndex {
@@ -85,7 +94,15 @@ export function buildTopPickIndex(file: Partial<TopPicksFile> | null | undefined
 
   for (const pick of file.picks) {
     if (!pick || typeof pick.rank !== "number" || !pick.company || !pick.title) continue;
-    const mark: TopPickMark = { rank: pick.rank, why: pick.why ?? "" };
+    const mark: TopPickMark = {
+      rank: pick.rank,
+      why: pick.why ?? "",
+      // Dropped when absent rather than kept as an empty array/string, so the popover can render
+      // each section on presence alone instead of re-checking for emptiness.
+      ...(pick.matches?.length ? { matches: pick.matches } : {}),
+      ...(pick.gap ? { gap: pick.gap } : {}),
+      ...(pick.urgency ? { urgency: pick.urgency } : {}),
+    };
 
     const claim = (map: Map<string, TopPickMark>, key: string) => {
       const existing = map.get(key);
