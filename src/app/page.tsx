@@ -8,8 +8,10 @@ import type { Posting, PostingRowData } from "@/types/database";
 
 interface LoadedPostings {
   postings: PostingRowData[];
-  /** How many of `postings` the user has hidden — drives the "N hidden" toggle. */
+  /** How many of `postings` the user has hidden — drives the "Hidden" chip. */
   hiddenCount: number;
+  /** Every active posting in the DB, matched or not — only the "none match your filters" empty
+   * state below uses it; the explorer stopped showing a "N of M" line. */
   totalActiveCount: number;
   lastSyncedAt: string | null;
   syncError: string | null;
@@ -68,7 +70,7 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
 
     // Hidden postings are deliberately still in this array, carrying `hidden: true`. The explorer
     // filters them out of the default view and can reveal them without a refetch; counting them
-    // here keeps the "N hidden" affordance honest.
+    // here is what the "Hidden N" chip reports.
     const hiddenCount = fitPostings.filter((posting) => posting.hidden).length;
 
     return {
@@ -90,12 +92,7 @@ export default async function Home() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
-          <p className="text-sm text-muted-foreground">
-            Software engineering internship postings, aggregated.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
         <div className="flex flex-col items-end gap-1">
           <SyncButton />
           {!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
@@ -134,7 +131,6 @@ export default async function Home() {
             <PostingsExplorer
               postings={result.postings}
               hiddenCount={result.hiddenCount}
-              totalActiveCount={result.totalActiveCount}
               nowSeed={result.nowSeed}
             />
           )}

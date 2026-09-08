@@ -3,23 +3,20 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { FilterChips, type FilterChipOption } from "@/components/ui/filter-chips";
-import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
-import { FitBadge, FitDot, fitLabel } from "@/components/fit-badge";
+import { FitDot, fitLabel } from "@/components/fit-badge";
 import { PostingListHeader, PostingRow } from "@/components/posting-row";
 import { useNewPostingIds } from "@/components/use-new-postings";
-import { buildPostingView, TIER_ORDER, type GroupMode } from "@/lib/posting-filters";
+import { buildPostingView, TIER_ORDER } from "@/lib/posting-filters";
 import type { InterviewFit, PostingRowData } from "@/types/database";
-
-/** Both modes keep rows newest-first inside a section, so this picks what the headings are cut
- * along — hence "Group", not "Sort". */
-const GROUP_OPTIONS: SegmentedOption<GroupMode>[] = [
-  { value: "date", label: "Date" },
-  { value: "opportunity", label: "Opportunity" },
-];
 
 /** Sole member of its own chip group, kept apart from the tiers because it filters on a
  * different axis: what this browser hadn't seen last visit, not how hard the loop is. */
 const NEW_FILTER = "new";
+
+/** Also its own group, sitting immediately right of the last tier chip. It reads as a chip but
+ * behaves as a mode: "Clear filters" deliberately leaves it alone, since clearing a filter
+ * shouldn't silently re-hide rows you asked to see. */
+const HIDDEN_FILTER = "hidden";
 
 const subscribeToMinute = (callback: () => void) => {
   const id = setInterval(callback, 60_000);
@@ -40,14 +37,12 @@ function useBucketingNow(seed: number): number {
 export function PostingsExplorer({
   postings,
   hiddenCount,
-  totalActiveCount,
   nowSeed,
 }: {
   postings: PostingRowData[];
-  /** How many of `postings` carry `hidden: true`. Passed rather than derived so the toggle can
+  /** How many of `postings` carry `hidden: true`. Passed rather than derived so the chip can
    * be rendered before the filtering memo runs. */
   hiddenCount: number;
-  totalActiveCount: number;
   /** Server's `Date.now()` at request time — the initial value keeps SSR and first client
    * render identical; a mount effect swaps in the real client clock. */
   nowSeed: number;
@@ -60,18 +55,16 @@ export function PostingsExplorer({
    * state, and clicking a lit chip clears it. */
   const [tiers, setTiers] = useState<ReadonlySet<InterviewFit>>(() => new Set());
   const [newOnly, setNewOnly] = useState(false);
-  const [groupMode, setGroupMode] = useState<GroupMode>("date");
   const [search, setSearch] = useState("");
-  /** Hidden postings are excluded from every count and grouping until this is on, so the default
+  /** Hidden postings are excluded from every count and section until this is on, so the default
    * view behaves exactly as it did before hiding existed. */
   const [showHidden, setShowHidden] = useState(false);
 
   const query = search.trim().toLowerCase();
 
   const { sections, shownCount, tierCounts, newCount } = useMemo(
-    () =>
-      buildPostingView(postings, newIds, now, { tiers, newOnly, query, showHidden, groupMode }),
-    [postings, newIds, now, tiers, newOnly, query, showHidden, groupMode]
+    () => buildPostingView(postings, newIds, now, { tiers, newOnly, query, showHidden }),
+    [postings, newIds, now, tiers, newOnly, query, showHidden]
   );
 
   function toggleTier(tier: InterviewFit) {
@@ -99,6 +92,7 @@ export function PostingsExplorer({
     icon: <FitDot fit={tier} />,
   }));
 
+  const showHiddenChip = hiddenCount > 0 || showHidden;
   const showNewChip = newCount > 0 || newOnly;
   const filtersActive = tiers.size > 0 || newOnly || query.length > 0;
 
@@ -132,6 +126,15 @@ export function PostingsExplorer({
           onToggle={toggleTier}
         />
 
+        {showHiddenChip && (
+          <FilterChips
+            aria-label="Show postings you've hidden"
+            options={[{ value: HIDDEN_FILTER, label: "Hidden", count: hiddenCount }]}
+            selected={new Set(showHidden ? [HIDDEN_FILTER] : [])}
+            onToggle={() => setShowHidden((v) => !v)}
+          />
+        )}
+
         {showNewChip && (
           <FilterChips
             aria-label="Filter to postings new since your last visit"
@@ -140,64 +143,7 @@ export function PostingsExplorer({
             onToggle={() => setNewOnly((v) => !v)}
           />
         )}
-
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <span className="text-xs text-muted-foreground">Group</span>
-          <SegmentedControl
-            aria-label="Group postings by"
-            options={GROUP_OPTIONS}
-            value={groupMode}
-            onValueChange={setGroupMode}
-          />
-        </div>
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        {filtersActive ? (
-          <>
-            {shownCount} {shownCount === 1 ? "posting" : "postings"} match
-            {" · "}
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Clear filters
-            </button>
-          </>
-        ) : (
-          <>
-            Showing {shownCount} of {totalActiveCount} active postings that match your target
-            companies &amp; roles.
-          </>
-        )}
-        {/* Suppressed while the New chip is on, where it would just restate the row count. */}
-        {newCount > 0 && !newOnly && (
-          <>
-            {" · "}
-            <span className="font-medium text-foreground">
-              {newCount} new since your last visit
-            </span>
-          </>
-        )}
-        {/* Kept out of `filtersActive` on purpose: revealing hidden postings is a separate mode
-            from the filters, and "Clear filters" should not silently turn it off. */}
-        {(hiddenCount > 0 || showHidden) && (
-          <>
-            {" · "}
-            <button
-              type="button"
-              onClick={() => setShowHidden((v) => !v)}
-              aria-pressed={showHidden}
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              {showHidden
-                ? `Hide ${hiddenCount} hidden`
-                : `Show ${hiddenCount} hidden`}
-            </button>
-          </>
-        )}
-      </p>
 
       {shownCount === 0 ? (
         <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
@@ -230,17 +176,13 @@ export function PostingsExplorer({
         <div>
           <PostingListHeader />
           <div
-            key={`${[...tiers].sort().join(",")}-${newOnly}-${groupMode}-${query}`}
+            key={`${[...tiers].sort().join(",")}-${newOnly}-${showHidden}-${query}`}
             className="animate-in fade-in duration-200"
           >
             {sections.map((section) => (
               <section key={section.key}>
                 <h2 className="mt-6 mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:mt-2">
-                  {section.kind === "tier" ? (
-                    <FitBadge fit={section.fit} className="normal-case" />
-                  ) : (
-                    section.label
-                  )}
+                  {section.label}
                   <span className="tabular-nums font-normal text-muted-foreground/70">
                     {section.rows.length}
                   </span>

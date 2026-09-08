@@ -45,7 +45,6 @@ const BASE: PostingViewState = {
   newOnly: false,
   query: "",
   showHidden: false,
-  groupMode: "date",
 };
 
 const NO_NEW: ReadonlySet<string> = new Set();
@@ -127,10 +126,10 @@ test("hidden postings are excluded from rows and counts until the toggle is on",
   assert.equal(view({ showHidden: true }).tierCounts.ready_now, 3);
 });
 
-test("date grouping cuts sections along the posted-at buckets, newest first", () => {
+test("sections are cut along the posted-at buckets, newest first", () => {
   const { sections } = view({});
   assert.deepEqual(
-    sections.map((s) => [s.kind === "date" ? s.label : s.fit, s.rows.length]),
+    sections.map((s) => [s.label, s.rows.length]),
     [
       ["Posted today", 3],
       ["Yesterday", 1],
@@ -140,29 +139,20 @@ test("date grouping cuts sections along the posted-at buckets, newest first", ()
   );
 });
 
-test("opportunity grouping cuts the same rows along tiers, best first", () => {
-  const { sections, shownCount } = view({ groupMode: "opportunity" });
-  assert.deepEqual(
-    sections.map((s) => (s.kind === "tier" ? s.fit : s.label)),
-    ["ready_now", "target", "reach", "unrated"]
-  );
-  assert.equal(
-    sections.reduce((n, s) => n + s.rows.length, 0),
-    shownCount,
-    "regrouping must not drop or duplicate a row"
-  );
-});
-
 test("grouping preserves the newest-first order rows arrived in", () => {
-  const [readyNow] = view({ groupMode: "opportunity" }).sections;
+  const [today] = view({}).sections;
   assert.deepEqual(
-    readyNow.rows.map((r) => r.id),
-    ["2", "4"]
+    today.rows.map((r) => r.id),
+    ["1", "2", "3"]
   );
 });
 
-test("a tier or bucket with no rows produces no empty section", () => {
-  const { sections } = view({ tiers: new Set(["target"]), groupMode: "opportunity" });
-  assert.equal(sections.length, 1);
+test("a bucket with no rows produces no empty section", () => {
+  // Datadog is the only Target posting, so every other bucket empties out.
+  const { sections } = view({ tiers: new Set(["target"]) });
+  assert.deepEqual(
+    sections.map((s) => [s.label, s.rows.length]),
+    [["Posted today", 1]]
+  );
   assert.deepEqual(view({ query: "nothing matches this" }).sections, []);
 });

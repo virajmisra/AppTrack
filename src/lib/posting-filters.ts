@@ -9,18 +9,18 @@
 import { assignBucket, BUCKET_LABELS, BUCKET_ORDER, type DateBucket } from "./date-buckets.ts";
 import type { InterviewFit, PostingRowData } from "@/types/database";
 
-/** Best-first. The order tier sections, filter chips and tier sorts all follow. */
+/** Best-first. The order the filter chips and the tier chip counts follow. */
 export const TIER_ORDER: InterviewFit[] = ["ready_now", "target", "reach", "unrated"];
 
-/** What the section headings are cut along. Deliberately named "group" rather than "sort": both
- * modes keep rows newest-first inside a section, so it changes the headings, never the order. */
-export type GroupMode = "date" | "opportunity";
-
-/** A rendered run of rows under one heading. The two shapes are distinct rather than one shape
- * with an optional `fit`, so the renderer can't accidentally print a tier's raw key as a label. */
-export type Section =
-  | { kind: "date"; key: string; label: string; rows: PostingRowData[] }
-  | { kind: "tier"; key: string; fit: InterviewFit; rows: PostingRowData[] };
+/** A rendered run of rows under one heading. Rows are always cut along the posted-at buckets:
+ * a second "group by opportunity" mode existed and was removed, because the tier chips already
+ * isolate a tier — and unlike a grouping, they also narrow the counts and let two tiers be seen
+ * at once. */
+export interface Section {
+  key: string;
+  label: string;
+  rows: PostingRowData[];
+}
 
 export interface PostingViewState {
   /** Selected tiers. **Empty means every tier**, which is what lets the chip row drop the "All"
@@ -31,7 +31,6 @@ export interface PostingViewState {
   /** Already trimmed and lowercased by the caller. */
   query: string;
   showHidden: boolean;
-  groupMode: GroupMode;
 }
 
 export interface PostingView {
@@ -65,7 +64,7 @@ export function buildPostingView(
   now: number,
   state: PostingViewState
 ): PostingView {
-  const { tiers, newOnly, query, showHidden, groupMode } = state;
+  const { tiers, newOnly, query, showHidden } = state;
 
   const matchesQuery = (p: PostingRowData) =>
     !query || `${p.company} ${p.title}`.toLowerCase().includes(query);
@@ -91,37 +90,20 @@ export function buildPostingView(
     if (tierOk && newOk) filtered.push(p);
   }
 
-  // `postings` arrives newest-first from the server and both groupings below preserve input
-  // order within a group — so rows stay newest-first inside a date bucket or a tier alike.
-  let sections: Section[];
-  if (groupMode === "opportunity") {
-    const byTier = new Map<InterviewFit, PostingRowData[]>();
-    for (const p of filtered) {
-      const list = byTier.get(p.interviewFit);
-      if (list) list.push(p);
-      else byTier.set(p.interviewFit, [p]);
-    }
-    sections = TIER_ORDER.filter((t) => byTier.has(t)).map((t) => ({
-      kind: "tier" as const,
-      key: t,
-      fit: t,
-      rows: byTier.get(t)!,
-    }));
-  } else {
-    const byBucket = new Map<DateBucket, PostingRowData[]>();
-    for (const p of filtered) {
-      const bucket = assignBucket(p.postedTs, now);
-      const list = byBucket.get(bucket);
-      if (list) list.push(p);
-      else byBucket.set(bucket, [p]);
-    }
-    sections = BUCKET_ORDER.filter((b) => byBucket.has(b)).map((b) => ({
-      kind: "date" as const,
-      key: b,
-      label: BUCKET_LABELS[b],
-      rows: byBucket.get(b)!,
-    }));
+  // `postings` arrives newest-first from the server and the bucketing below preserves input
+  // order within a bucket — so rows stay newest-first inside each section.
+  const byBucket = new Map<DateBucket, PostingRowData[]>();
+  for (const p of filtered) {
+    const bucket = assignBucket(p.postedTs, now);
+    const list = byBucket.get(bucket);
+    if (list) list.push(p);
+    else byBucket.set(bucket, [p]);
   }
+  const sections: Section[] = BUCKET_ORDER.filter((b) => byBucket.has(b)).map((b) => ({
+    key: b,
+    label: BUCKET_LABELS[b],
+    rows: byBucket.get(b)!,
+  }));
 
   return { sections, shownCount: filtered.length, tierCounts, newCount };
 }
