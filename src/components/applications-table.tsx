@@ -11,7 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FitBadge, TIER_ORDER } from "@/components/fit-badge";
+import { TIER_ORDER } from "@/components/fit-badge";
+import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { StatusSelect } from "@/components/status-select";
 import { formatDate } from "@/lib/format";
 import type { ApplicationRowData, ApplicationSource } from "@/types/database";
@@ -73,7 +74,10 @@ export function ApplicationsTable({ rows }: { rows: ApplicationRowData[] }) {
           {sorted.map((application) => (
             <TableRow key={application.id}>
               <TableCell>
-                <FitBadge fit={application.interviewFit} />
+                <CompanyResearchPopover
+                  company={application.company}
+                  fit={application.interviewFit}
+                />
               </TableCell>
               <TableCell>
                 <Badge variant="secondary">{application.company}</Badge>

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const LINKS = [
   { href: "/", label: "Postings" },
   { href: "/applications", label: "Applications" },
+  { href: "/research", label: "Research" },
 ];
 
 export function NavLinks() {

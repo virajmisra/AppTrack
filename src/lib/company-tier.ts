@@ -1,31 +1,24 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { normalizeCompanyName } from "./target-companies";
+import {
+  buildResearchIndex,
+  buildResearchSections,
+  getCompanyResearch,
+  getInterviewFitFromIndex,
+  type CompanyResearch,
+  type CompanyResearchIndex,
+  type CompanyTiersConfig,
+  type ResearchSection,
+} from "./company-research";
 import type { InterviewFit } from "@/types/database";
 
 export type { InterviewFit };
+export type { CompanyResearch, CompanyResearchIndex };
+export { getCompanyResearch };
 
-/** A batch of companies sharing a rationale, mirroring how the list is actually maintained: a
- * research pass adds a block of companies and records why they landed in that tier. */
-interface TierGroup {
-  note?: string;
-  companies: string[];
-}
-
-interface TierConfig {
-  note?: string;
-  groups: TierGroup[];
-}
-
-type TierKey = "ready_now" | "target" | "reach";
-
-interface CompanyTiersConfig {
-  tiers: Record<TierKey, TierConfig>;
-}
-
-/** Normalized company names per tier, resolved once per request and passed to `getInterviewFit`. */
-export type InterviewFitIndex = Record<TierKey, Set<string>>;
+/** Kept as the name the page components already import. */
+export type InterviewFitIndex = CompanyResearchIndex;
 
 /** The real judgements live in a gitignored file, because they are personal, unflattering-if-
  * misread assessments of named companies' interview processes and this repository is public.
@@ -46,29 +39,18 @@ async function readTiersConfig(): Promise<CompanyTiersConfig | null> {
   return null;
 }
 
-const EMPTY_INDEX: InterviewFitIndex = {
-  ready_now: new Set(),
-  target: new Set(),
-  reach: new Set(),
-};
+/** Loads the tier file and resolves it into the per-company research index. Named
+ * `loadInterviewFits` still because every caller treats it as "the thing you pass to
+ * `getInterviewFit`"; it now carries the rationale alongside the tier so the same single read
+ * serves both the badge and the explanation behind it. */
+export async function loadInterviewFits(): Promise<CompanyResearchIndex> {
+  return buildResearchIndex(await readTiersConfig());
+}
 
-export async function loadInterviewFits(): Promise<InterviewFitIndex> {
-  const config = await readTiersConfig();
-  if (!config?.tiers) return EMPTY_INDEX;
-
-  const index: InterviewFitIndex = {
-    ready_now: new Set(),
-    target: new Set(),
-    reach: new Set(),
-  };
-  for (const key of Object.keys(index) as TierKey[]) {
-    for (const group of config.tiers[key]?.groups ?? []) {
-      for (const company of group.companies) {
-        index[key].add(normalizeCompanyName(company));
-      }
-    }
-  }
-  return index;
+/** The whole body of research in the shape the `/research` page renders — tiers, the batches each
+ * was built from, and the companies in them. */
+export async function loadResearchSections(): Promise<ResearchSection[]> {
+  return buildResearchSections(await readTiersConfig());
 }
 
 /** Companies in none of the tiers have no research behind them yet — returning a guessed tier for
@@ -77,10 +59,6 @@ export async function loadInterviewFits(): Promise<InterviewFitIndex> {
  * interview process (Glassdoor/LeetCode Discuss/Blind/levels.fyi) and adding it to
  * company-tiers.json — OpenAI, Anthropic, Anduril and Neuralink were previously guessed into
  * Reach on reputation alone and were deliberately moved back to unrated for exactly this reason. */
-export function getInterviewFit(company: string, index: InterviewFitIndex): InterviewFit {
-  const normalized = normalizeCompanyName(company);
-  if (index.ready_now.has(normalized)) return "ready_now";
-  if (index.target.has(normalized)) return "target";
-  if (index.reach.has(normalized)) return "reach";
-  return "unrated";
+export function getInterviewFit(company: string, index: CompanyResearchIndex): InterviewFit {
+  return getInterviewFitFromIndex(company, index);
 }

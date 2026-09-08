@@ -1,6 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { normalizeCompanyName } from "./company-name";
 
 interface TargetCompanyEntry {
   name: string;
@@ -11,31 +12,9 @@ interface TargetCompaniesConfig {
   companies: TargetCompanyEntry[];
 }
 
-/** Generic corporate-suffix/filler words stripped after tokenizing, so e.g. "Amazon.com, Inc."
- * and "Amazon" reduce to the same key. */
-const GENERIC_SUFFIX_WORDS = new Set([
-  "inc", "llc", "corp", "corporation", "co", "ltd", "plc", "the", "llp",
-]);
-
-/** Lowercases, strips a trailing parenthetical annotation (e.g. "Hewlett Packard (HP)" or
- * "Occidental Petroleum Corporation (Oxy)" — common on github-feed postings that append a
- * ticker/abbreviation), replaces punctuation that varies across sources (periods, commas,
- * ampersands) with spaces, collapses whitespace, and drops generic corporate-suffix words. Used
- * for exact Set-membership matching — deliberately not substring matching, since that would
- * produce false positives (e.g. "Meta" inside "Metabase"). */
-export function normalizeCompanyName(name: string): string {
-  const cleaned = name
-    .toLowerCase()
-    .replace(/\s*\([^)]*\)\s*$/, "")
-    .replace(/[.,&]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  return cleaned
-    .split(" ")
-    .filter((word) => word.length > 0 && !GENERIC_SUFFIX_WORDS.has(word))
-    .join(" ");
-}
+/** Re-exported so the many existing importers keep working unchanged. The implementation moved to
+ * the pure `company-name.ts` — see the note there about `server-only` and the test runner. */
+export { normalizeCompanyName } from "./company-name";
 
 export async function loadTargetCompanyNames(): Promise<Set<string>> {
   const filePath = path.join(process.cwd(), "target-companies.json");
