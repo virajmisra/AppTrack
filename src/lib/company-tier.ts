@@ -24,19 +24,27 @@ export type InterviewFitIndex = CompanyResearchIndex;
  * misread assessments of named companies' interview processes and this repository is public.
  * `company-tiers.example.json` is the committed stand-in so a fresh clone builds and runs — it
  * just rates almost nothing, which `getInterviewFit` reports honestly as "unrated". */
-const TIERS_FILE = "company-tiers.json";
-const TIERS_EXAMPLE_FILE = "company-tiers.example.json";
-
+/** The two reads are spelled out with literal paths instead of looping over a pair of filenames.
+ * Turbopack can only trace a statically-known path, and a `path.join(process.cwd(), file)` with a
+ * loop variable made it give up and trace the whole project — it warned that "Dynamic filesystem
+ * access causes tracing of the whole project", which pulls every source file and the public folder
+ * into the server bundle. The duplication is the price of a build that only ships what it needs.
+ * `target-companies.ts` reads its own config the same way, with a literal, and is not flagged. */
 async function readTiersConfig(): Promise<CompanyTiersConfig | null> {
-  for (const file of [TIERS_FILE, TIERS_EXAMPLE_FILE]) {
-    try {
-      const raw = await readFile(path.join(process.cwd(), file), "utf-8");
-      return JSON.parse(raw) as CompanyTiersConfig;
-    } catch {
-      // Missing or unparseable — fall through to the example, then to "nothing is rated".
-    }
+  try {
+    const raw = await readFile(path.join(process.cwd(), "company-tiers.json"), "utf-8");
+    return JSON.parse(raw) as CompanyTiersConfig;
+  } catch {
+    // Missing or unparseable — fall through to the committed example.
   }
-  return null;
+
+  try {
+    const raw = await readFile(path.join(process.cwd(), "company-tiers.example.json"), "utf-8");
+    return JSON.parse(raw) as CompanyTiersConfig;
+  } catch {
+    // Neither file is readable — nothing is rated, which reads as "unrated" everywhere.
+    return null;
+  }
 }
 
 /** Loads the tier file and resolves it into the per-company research index. Named
