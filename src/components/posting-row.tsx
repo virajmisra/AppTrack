@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { PostingActions } from "@/components/posting-actions";
 import { RelativeTime } from "@/components/relative-time";
-import { FitBadge, NewMarker, fitRowClassName } from "@/components/fit-badge";
+import { NewMarker, fitRowClassName } from "@/components/fit-badge";
+import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { cn } from "@/lib/utils";
 import type { PostingRowData } from "@/types/database";
 
@@ -65,15 +66,24 @@ export function PostingRow({
         posting.hidden && "opacity-70 hover:opacity-100 focus-within:opacity-100"
       )}
     >
-      {/* Opportunity tier — its own grid cell on desktop */}
-      <FitBadge fit={posting.interviewFit} className="hidden sm:inline-flex" />
+      {/* Opportunity tier — its own grid cell on desktop. Clicking it opens the research behind
+          the rating; the panel's content is fetched on demand, not carried in the row. */}
+      <CompanyResearchPopover
+        company={posting.company}
+        fit={posting.interviewFit}
+        className="hidden sm:inline-flex"
+      />
 
       {/* mobile: company badge + tier + time on one line */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:contents">
         <Badge variant="secondary" className="max-w-[9rem] truncate sm:max-w-full">
           {posting.company}
         </Badge>
-        <FitBadge fit={posting.interviewFit} className="sm:hidden" />
+        <CompanyResearchPopover
+          company={posting.company}
+          fit={posting.interviewFit}
+          className="sm:hidden"
+        />
         <span className="sm:hidden">
           <RelativeTime iso={iso} approximate={posting.approximate} />
         </span>
