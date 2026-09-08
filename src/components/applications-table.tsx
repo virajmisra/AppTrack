@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TIER_ORDER } from "@/components/fit-badge";
+import { TIER_ORDER } from "@/lib/posting-filters";
 import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { StatusSelect } from "@/components/status-select";
 import { formatDate } from "@/lib/format";

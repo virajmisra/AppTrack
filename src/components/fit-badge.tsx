@@ -52,9 +52,6 @@ const FIT_DISPLAY: Record<
   },
 };
 
-/** Best-first. The order tier sections, filter chips and tier sorts all follow. */
-export const TIER_ORDER: InterviewFit[] = ["ready_now", "target", "reach", "unrated"];
-
 export function fitLabel(fit: InterviewFit): string {
   return FIT_DISPLAY[fit].label;
 }
@@ -79,6 +76,18 @@ export function FitBadge({ fit, className }: { fit: InterviewFit; className?: st
       <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", display.dotClassName)} />
       {display.label}
     </span>
+  );
+}
+
+/** Just the tier's colour, for places that already carry the label as text — the filter chips,
+ * where a second copy of the word inside a tinted pill would be noise but the hue is the thing
+ * that makes the tiers scannable. */
+export function FitDot({ fit, className }: { fit: InterviewFit; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("size-1.5 shrink-0 rounded-full", FIT_DISPLAY[fit].dotClassName, className)}
+    />
   );
 }
 

@@ -1,7 +1,13 @@
 /** Date-bucketing for the Postings tab: assigns each posting to a "posted today / yesterday /
- * past week / past month / older" band and provides the cumulative window bounds the filter
- * chips use. Pure — no `server-only` / `"use client"` — but bucketing is meant to run in the
- * browser against `Date.now()` so "today" tracks the viewer's local clock. */
+ * past week / past month / older" band, which is what the section headings are cut along when
+ * grouping by date. Pure — no `server-only` / `"use client"` — but bucketing is meant to run in
+ * the browser against `Date.now()` so "today" tracks the viewer's local clock.
+ *
+ * There is deliberately no window helper for filtering *by* bucket any more. The chip row that
+ * used one asked the same question the headings, the per-row "2h ago" chip and the new-since-
+ * last-visit marker already answer, and it answered it wrongly: its counts came from these
+ * exclusive buckets while its filter used a cumulative window, so "Past week 183" showed 205,
+ * and "Past month" filtered nothing at all inside the 30-day feed. */
 
 export type DateBucket = "today" | "yesterday" | "past_week" | "past_month" | "older";
 
@@ -16,15 +22,6 @@ export const BUCKET_ORDER: DateBucket[] = [
 
 export const BUCKET_LABELS: Record<DateBucket, string> = {
   today: "Posted today",
-  yesterday: "Yesterday",
-  past_week: "Past week",
-  past_month: "Past month",
-  older: "Older",
-};
-
-/** Shorter labels for the filter chips (where "Posted today" is redundant). */
-export const BUCKET_CHIP_LABELS: Record<DateBucket, string> = {
-  today: "Today",
   yesterday: "Yesterday",
   past_week: "Past week",
   past_month: "Past month",
@@ -50,24 +47,4 @@ export function assignBucket(ts: number, now: number): DateBucket {
   if (ts >= startToday - 7 * DAY_MS) return "past_week";
   if (ts >= startToday - 30 * DAY_MS) return "past_month";
   return "older";
-}
-
-/** Inclusive lower bound for a *cumulative* filter: selecting "Past week" keeps everything from
- * the past week including today and yesterday. `older` (and anything unrecognised) imposes no
- * bound. */
-export function bucketWindowStart(bucket: DateBucket, now: number): number {
-  const startToday = startOfLocalDay(now);
-  switch (bucket) {
-    case "today":
-      return startToday;
-    case "yesterday":
-      return startToday - DAY_MS;
-    case "past_week":
-      return startToday - 7 * DAY_MS;
-    case "past_month":
-      return startToday - 30 * DAY_MS;
-    case "older":
-    default:
-      return Number.NEGATIVE_INFINITY;
-  }
 }

@@ -2,39 +2,24 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
+import { FilterChips, type FilterChipOption } from "@/components/ui/filter-chips";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
-import { FitBadge, TIER_ORDER, fitLabel } from "@/components/fit-badge";
+import { FitBadge, FitDot, fitLabel } from "@/components/fit-badge";
 import { PostingListHeader, PostingRow } from "@/components/posting-row";
 import { useNewPostingIds } from "@/components/use-new-postings";
-import {
-  assignBucket,
-  bucketWindowStart,
-  BUCKET_CHIP_LABELS,
-  BUCKET_LABELS,
-  BUCKET_ORDER,
-  type DateBucket,
-} from "@/lib/date-buckets";
+import { buildPostingView, TIER_ORDER, type GroupMode } from "@/lib/posting-filters";
 import type { InterviewFit, PostingRowData } from "@/types/database";
 
-type DateFilter = "all" | DateBucket;
-type TierFilter = "all" | InterviewFit;
-/** "newest" groups under date-bucket headings (the original behaviour); "opportunity" regroups
- * the same rows under tier headings, best-first, still newest-first inside each tier. */
-type SortMode = "newest" | "opportunity";
-
-const SORT_OPTIONS: SegmentedOption<SortMode>[] = [
-  { value: "newest", label: "Newest" },
+/** Both modes keep rows newest-first inside a section, so this picks what the headings are cut
+ * along — hence "Group", not "Sort". */
+const GROUP_OPTIONS: SegmentedOption<GroupMode>[] = [
+  { value: "date", label: "Date" },
   { value: "opportunity", label: "Opportunity" },
 ];
 
-/** One rendered group of rows — a date bucket or a tier, depending on the sort mode. */
-interface Section {
-  key: string;
-  label: string;
-  /** Set only in "opportunity" mode, so the heading can carry the tier badge. */
-  fit?: InterviewFit;
-  rows: PostingRowData[];
-}
+/** Sole member of its own chip group, kept apart from the tiers because it filters on a
+ * different axis: what this browser hadn't seen last visit, not how hard the loop is. */
+const NEW_FILTER = "new";
 
 const subscribeToMinute = (callback: () => void) => {
   const id = setInterval(callback, 60_000);
@@ -71,9 +56,11 @@ export function PostingsExplorer({
   // Diffed against this browser's last visit, so it covers every posting the server sent —
   // hidden ones included — regardless of the filters in force below.
   const newIds = useNewPostingIds(postings);
-  const [dateFilter, setDateFilter] = useState<DateFilter>("all");
-  const [tierFilter, setTierFilter] = useState<TierFilter>("all");
-  const [sortMode, setSortMode] = useState<SortMode>("newest");
+  /** Empty = every tier. There is deliberately no "All" chip: nothing lit is the unfiltered
+   * state, and clicking a lit chip clears it. */
+  const [tiers, setTiers] = useState<ReadonlySet<InterviewFit>>(() => new Set());
+  const [newOnly, setNewOnly] = useState(false);
+  const [groupMode, setGroupMode] = useState<GroupMode>("date");
   const [search, setSearch] = useState("");
   /** Hidden postings are excluded from every count and grouping until this is on, so the default
    * view behaves exactly as it did before hiding existed. */
@@ -81,141 +68,86 @@ export function PostingsExplorer({
 
   const query = search.trim().toLowerCase();
 
-  const { sections, shownCount, newCount, dateCounts, tierCounts } = useMemo(() => {
-    // Everything below — chip counts included — works off this set, so the numbers on the date
-    // and tier chips always describe what "All" would actually show.
-    const base = showHidden ? postings : postings.filter((p) => !p.hidden);
+  const { sections, shownCount, tierCounts, newCount } = useMemo(
+    () =>
+      buildPostingView(postings, newIds, now, { tiers, newOnly, query, showHidden, groupMode }),
+    [postings, newIds, now, tiers, newOnly, query, showHidden, groupMode]
+  );
 
-    const dateCounts: Record<DateFilter, number> = {
-      all: base.length,
-      today: 0,
-      yesterday: 0,
-      past_week: 0,
-      past_month: 0,
-      older: 0,
-    };
-    const tierCounts: Record<TierFilter, number> = {
-      all: base.length,
-      ready_now: 0,
-      target: 0,
-      reach: 0,
-      unrated: 0,
-    };
-    for (const p of base) {
-      dateCounts[assignBucket(p.postedTs, now)] += 1;
-      tierCounts[p.interviewFit] += 1;
-    }
-
-    const windowStart =
-      dateFilter === "all" ? Number.NEGATIVE_INFINITY : bucketWindowStart(dateFilter, now);
-
-    const filtered = base.filter((p) => {
-      if (p.postedTs < windowStart) return false;
-      if (tierFilter !== "all" && p.interviewFit !== tierFilter) return false;
-      if (query && !`${p.company} ${p.title}`.toLowerCase().includes(query)) return false;
-      return true;
+  function toggleTier(tier: InterviewFit) {
+    setTiers((current) => {
+      const next = new Set(current);
+      if (!next.delete(tier)) next.add(tier);
+      return next;
     });
+  }
 
-    // `postings` arrives newest-first from the server, and both groupings below preserve input
-    // order within a group — so rows stay newest-first inside a date bucket or a tier alike.
-    let sections: Section[];
-    if (sortMode === "opportunity") {
-      const byTier = new Map<InterviewFit, PostingRowData[]>();
-      for (const p of filtered) {
-        const list = byTier.get(p.interviewFit);
-        if (list) list.push(p);
-        else byTier.set(p.interviewFit, [p]);
-      }
-      sections = TIER_ORDER.filter((t) => byTier.has(t)).map((t) => ({
-        key: t,
-        label: fitLabel(t),
-        fit: t,
-        rows: byTier.get(t)!,
-      }));
-    } else {
-      const byBucket = new Map<DateBucket, PostingRowData[]>();
-      for (const p of filtered) {
-        const bucket = assignBucket(p.postedTs, now);
-        const list = byBucket.get(bucket);
-        if (list) list.push(p);
-        else byBucket.set(bucket, [p]);
-      }
-      sections = BUCKET_ORDER.filter((b) => byBucket.has(b)).map((b) => ({
-        key: b,
-        label: BUCKET_LABELS[b],
-        rows: byBucket.get(b)!,
-      }));
-    }
+  function clearFilters() {
+    setTiers(new Set());
+    setNewOnly(false);
+    setSearch("");
+  }
 
-    const newCount = filtered.reduce((total, p) => total + (newIds.has(p.id) ? 1 : 0), 0);
+  // A chip with nothing behind it is noise, but one that's lit must stay on screen — hiding it
+  // would strand the filter with no way to switch it off.
+  const tierOptions: FilterChipOption<InterviewFit>[] = TIER_ORDER.filter(
+    (tier) => tierCounts[tier] > 0 || tiers.has(tier)
+  ).map((tier) => ({
+    value: tier,
+    label: fitLabel(tier),
+    count: tierCounts[tier],
+    icon: <FitDot fit={tier} />,
+  }));
 
-    return { sections, shownCount: filtered.length, newCount, dateCounts, tierCounts };
-  }, [postings, showHidden, now, dateFilter, tierFilter, sortMode, query, newIds]);
-
-  const dateOptions: SegmentedOption<DateFilter>[] = [
-    { value: "all", label: "All", count: dateCounts.all },
-    ...BUCKET_ORDER.filter((b) => dateCounts[b] > 0).map((b) => ({
-      value: b,
-      label: BUCKET_CHIP_LABELS[b],
-      count: dateCounts[b],
-    })),
-  ];
-
-  const tierOptions: SegmentedOption<TierFilter>[] = [
-    { value: "all", label: "All", count: tierCounts.all },
-    ...TIER_ORDER.filter((t) => tierCounts[t] > 0).map((t) => ({
-      value: t,
-      label: fitLabel(t),
-      count: tierCounts[t],
-    })),
-  ];
-
-  const filtersActive = dateFilter !== "all" || tierFilter !== "all" || query.length > 0;
+  const showNewChip = newCount > 0 || newOnly;
+  const filtersActive = tiers.size > 0 || newOnly || query.length > 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <SegmentedControl
-            aria-label="Filter by date posted"
-            options={dateOptions}
-            value={dateFilter}
-            onValueChange={setDateFilter}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="relative w-full sm:w-64">
+          <Input
+            type="search"
+            placeholder="Search company or title…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search postings"
           />
-          <div className="relative w-full sm:w-64">
-            <Input
-              type="search"
-              placeholder="Search company or title…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search postings"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch("")}
-                aria-label="Clear search"
-                className="absolute inset-y-0 right-2 my-auto flex h-4 w-4 items-center justify-center rounded-full text-xs leading-none text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                ×
-              </button>
-            )}
-          </div>
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch("")}
+              aria-label="Clear search"
+              className="absolute inset-y-0 right-2 my-auto flex h-4 w-4 items-center justify-center rounded-full text-xs leading-none text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              ×
+            </button>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-xs text-muted-foreground">Opportunity</span>
-          <SegmentedControl
-            aria-label="Filter by opportunity tier"
-            options={tierOptions}
-            value={tierFilter}
-            onValueChange={setTierFilter}
+
+        <FilterChips
+          aria-label="Filter by opportunity tier"
+          options={tierOptions}
+          selected={tiers}
+          onToggle={toggleTier}
+        />
+
+        {showNewChip && (
+          <FilterChips
+            aria-label="Filter to postings new since your last visit"
+            options={[{ value: NEW_FILTER, label: "New", count: newCount }]}
+            selected={new Set(newOnly ? [NEW_FILTER] : [])}
+            onToggle={() => setNewOnly((v) => !v)}
           />
-          <span className="text-xs text-muted-foreground sm:ml-2">Sort</span>
+        )}
+
+        <div className="flex items-center gap-2 sm:ml-auto">
+          <span className="text-xs text-muted-foreground">Group</span>
           <SegmentedControl
-            aria-label="Sort postings"
-            options={SORT_OPTIONS}
-            value={sortMode}
-            onValueChange={setSortMode}
+            aria-label="Group postings by"
+            options={GROUP_OPTIONS}
+            value={groupMode}
+            onValueChange={setGroupMode}
           />
         </div>
       </div>
@@ -227,11 +159,7 @@ export function PostingsExplorer({
             {" · "}
             <button
               type="button"
-              onClick={() => {
-                setDateFilter("all");
-                setTierFilter("all");
-                setSearch("");
-              }}
+              onClick={clearFilters}
               className="underline underline-offset-4 hover:text-foreground"
             >
               Clear filters
@@ -243,7 +171,8 @@ export function PostingsExplorer({
             companies &amp; roles.
           </>
         )}
-        {newCount > 0 && (
+        {/* Suppressed while the New chip is on, where it would just restate the row count. */}
+        {newCount > 0 && !newOnly && (
           <>
             {" · "}
             <span className="font-medium text-foreground">
@@ -289,11 +218,7 @@ export function PostingsExplorer({
               No postings match these filters.{" "}
               <button
                 type="button"
-                onClick={() => {
-                  setDateFilter("all");
-                  setTierFilter("all");
-                  setSearch("");
-                }}
+                onClick={clearFilters}
                 className="underline underline-offset-4 hover:text-foreground"
               >
                 Clear filters
@@ -305,13 +230,17 @@ export function PostingsExplorer({
         <div>
           <PostingListHeader />
           <div
-            key={`${dateFilter}-${tierFilter}-${sortMode}-${query}`}
+            key={`${[...tiers].sort().join(",")}-${newOnly}-${groupMode}-${query}`}
             className="animate-in fade-in duration-200"
           >
             {sections.map((section) => (
               <section key={section.key}>
                 <h2 className="mt-6 mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:mt-2">
-                  {section.fit ? <FitBadge fit={section.fit} className="normal-case" /> : section.label}
+                  {section.kind === "tier" ? (
+                    <FitBadge fit={section.fit} className="normal-case" />
+                  ) : (
+                    section.label
+                  )}
                   <span className="tabular-nums font-normal text-muted-foreground/70">
                     {section.rows.length}
                   </span>
