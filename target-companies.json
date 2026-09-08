@@ -360,6 +360,9 @@
       "name": "Binance"
     },
     {
+      "name": "BJC HealthCare"
+    },
+    {
       "name": "Black Box"
     },
     {
@@ -403,6 +406,9 @@
     },
     {
       "name": "BNY"
+    },
+    {
+      "name": "Booz Allen"
     },
     {
       "name": "Booz Allen Hamilton",
@@ -589,6 +595,9 @@
       "aliases": [
         "Citadel Securities"
       ]
+    },
+    {
+      "name": "Citadel Securities"
     },
     {
       "name": "Citi",
@@ -815,6 +824,9 @@
       "name": "Diamondback Energy"
     },
     {
+      "name": "Dick's Sporting Goods"
+    },
+    {
       "name": "Dimensional Fund Advisors"
     },
     {
@@ -870,6 +882,9 @@
     },
     {
       "name": "Duolingo"
+    },
+    {
+      "name": "DV Group"
     },
     {
       "name": "DV Trading",
@@ -948,6 +963,9 @@
     },
     {
       "name": "Enterprise Holdings"
+    },
+    {
+      "name": "Entrust"
     },
     {
       "name": "Epic Games"
@@ -1391,6 +1409,9 @@
       "name": "Illinois Tool Works"
     },
     {
+      "name": "IMC"
+    },
+    {
       "name": "IMC Trading",
       "aliases": [
         "IMC"
@@ -1503,6 +1524,9 @@
       "name": "Jones Lang LaSalle"
     },
     {
+      "name": "JP Morgan Chase"
+    },
+    {
       "name": "JPMorgan Chase",
       "aliases": [
         "JPMorgan",
@@ -1517,6 +1541,9 @@
       "aliases": [
         "Jump Trading Group"
       ]
+    },
+    {
+      "name": "Jump Trading Group"
     },
     {
       "name": "Junior AI"
@@ -1622,6 +1649,9 @@
     },
     {
       "name": "LinkedIn"
+    },
+    {
+      "name": "Loblaw Companies"
     },
     {
       "name": "Lockheed Martin"
@@ -1745,6 +1775,9 @@
     },
     {
       "name": "Merchants Bank of Indiana"
+    },
+    {
+      "name": "Merck"
     },
     {
       "name": "Meridian Partners"
@@ -2063,6 +2096,9 @@
       ]
     },
     {
+      "name": "Palantir Technologies"
+    },
+    {
       "name": "Palo Alto Networks"
     },
     {
@@ -2319,6 +2355,9 @@
       "aliases": [
         "Rivian and Volkswagen Group Technologies"
       ]
+    },
+    {
+      "name": "Rivian and Volkswagen Group Technologies"
     },
     {
       "name": "RJ Lee Group"
@@ -2617,6 +2656,9 @@
       ]
     },
     {
+      "name": "Susquehanna International Group"
+    },
+    {
       "name": "Sweatpals"
     },
     {
@@ -2764,6 +2806,9 @@
       "name": "TIFIN"
     },
     {
+      "name": "TikTok"
+    },
+    {
       "name": "Tilde Research"
     },
     {
@@ -2867,6 +2912,9 @@
     },
     {
       "name": "United Airlines"
+    },
+    {
+      "name": "United Launch Alliance"
     },
     {
       "name": "United Parcel Service"
@@ -3080,6 +3128,9 @@
     },
     {
       "name": "Zettabyte"
+    },
+    {
+      "name": "Zions Bank"
     },
     {
       "name": "Zip"
