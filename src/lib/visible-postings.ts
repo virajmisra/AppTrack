@@ -3,7 +3,7 @@ import { getSupabaseServerClient } from "./supabase/server";
 import { dedupePostings } from "./postings";
 import { loadTargetCompanyNames } from "./target-companies";
 import { postingFitsGoals } from "./posting-fit";
-import { isCanadaOnlyLocation } from "./work-location";
+import { isNonUsOnlyLocation } from "./work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "./application-match";
 import type { Posting } from "@/types/database";
 
@@ -66,7 +66,7 @@ export async function loadVisiblePostings(): Promise<VisiblePostings> {
     // The candidate holds US work authorization only, so a posting with no US seat isn't an
     // opportunity at all. Filtered here rather than at ingestion, like every other display-layer
     // rule, so the stored set stays usable if that ever changes.
-    .filter((posting) => !isCanadaOnlyLocation(posting.location))
+    .filter((posting) => !isNonUsOnlyLocation(posting.location))
     .filter((posting) => !applications.some((application) => applicationMatchesPosting(posting, application)))
     .filter((posting) => {
       if (!posting.posted_at) return true;

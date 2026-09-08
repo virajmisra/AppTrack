@@ -69,9 +69,9 @@ supports, favouring `ready_now` and `target` tiers, and postings that are closer
 
 - roles whose track the resume does not support at all, whatever the tier
 - postings restricted to a graduation year, degree level, or citizenship status that doesn't fit
-- **anything outside the US.** `isCanadaOnlyLocation` only knows about Canada, so UK and EU
-  postings (Bristol, London, Newcastle, Macclesfield) do reach this pool and must be dropped by
-  hand — the user holds US work authorization only. Judge the rest against the profile's `location`.
+- locations the user can't realistically take, judged against the profile's `location`.
+  `isNonUsOnlyLocation` has already dropped postings whose only sites are outside the US, but it
+  needs a country marker to do that — a bare foreign city name it doesn't know still reaches you.
 
 `unrated` is **not** a negative signal — it means no research pass has classified that company
 yet. Judge those on the posting, and say the tier is unknown when one makes the list.
@@ -98,9 +98,10 @@ Two things worth looking for specifically, because they decide picks and are eas
 
 - **Workday descriptions open with a schema.org JSON-LD blob**, and its `validThrough` is a real
   application deadline — better evidence of urgency than `ageDays`.
-- **Requirements the ingestion filters cannot see.** A posting that says it wants someone
-  "pursuing a graduate degree" is disqualifying and does reach this pool; so does a graduation-year
-  window that excludes the profile's `graduationDate`. Check both before a posting makes the list.
+- **Requirements the eligibility gate cannot see.** It catches clearance, graduate-only and
+  new-grad postings from the description, but not a graduation-year window that excludes the
+  profile's `graduationDate`, and not a posting whose description was never cached. Check the
+  window before a posting makes the list.
 
 ## 5. Rank, then take five
 

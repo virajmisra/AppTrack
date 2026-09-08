@@ -87,6 +87,53 @@ test("grad degree: PhD-only postings are still excluded", () => {
   assert.equal(r.reason, "graduate degree required");
 });
 
+test("grad degree: 'pursuing a graduate degree' without a named degree is excluded", () => {
+  // Nationwide's Feature Engineer internship, verbatim. It never says "master's" or "PhD", so the
+  // pattern that only looked for a named degree let it through and it sat in the feed for weeks.
+  const r = checkEligibility(
+    "Your role will be to transform raw data into reliable, well-documented datasets optimized " +
+      "for analysis and modeling. Candidates should be pursuing a graduate degree in any of the " +
+      "following areas: Computer Science, Computer Information Systems, Computer Engineering, " +
+      "Software Engineering, Web Development, Information Technology, or related fields."
+  );
+  assert.equal(r.eligible, false);
+  assert.equal(r.reason, "graduate degree required");
+});
+
+test("grad degree: 'enrolled in a PhD program' and 'an advanced degree' are excluded", () => {
+  // Snap's Research Scientist internship and Goldman Sachs' Quantitative Strategist internship.
+  for (const text of [
+    "You are currently enrolled in a PhD program in Computer Science or a related field.",
+    "Currently pursuing an advanced degree in a quantitative discipline such as mathematics, " +
+      "physics, statistics or computer science.",
+  ]) {
+    const r = checkEligibility(text);
+    assert.equal(r.eligible, false, text);
+    assert.equal(r.reason, "graduate degree required");
+  }
+});
+
+test("grad degree: a curly apostrophe in Master’s is still caught", () => {
+  // Cigna's Analytics Leadership Development internship. Postings pasted out of Word carry U+2019
+  // rather than a straight quote, and `master'?s` silently misses every one of them.
+  const r = checkEligibility(
+    "The ALDP is a two-year rotational program. Candidates must be pursuing a Master’s degree in " +
+      "Analytics, Statistics, Data Science or a related quantitative field."
+  );
+  assert.equal(r.eligible, false);
+  assert.equal(r.reason, "graduate degree required");
+});
+
+test("grad degree: 'graduate degree' alongside a bachelor's keeps undergraduates in scope", () => {
+  // The veto has to survive the widened trigger — this phrasing is far more common than the
+  // graduate-only one, and reading it as a bar would delete a large share of the feed.
+  const r = checkEligibility(
+    "Currently pursuing a graduate degree or a Bachelor's degree in Computer Science or a " +
+      "related technical field, graduating between December 2027 and June 2028."
+  );
+  assert.equal(r.eligible, true);
+});
+
 test("new-grad postings are still excluded", () => {
   const r = checkEligibility("We are looking for a recent graduate to join the team full-time.");
   assert.equal(r.eligible, false);
