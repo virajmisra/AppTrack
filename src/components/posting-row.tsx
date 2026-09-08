@@ -2,6 +2,11 @@ import { Badge } from "@/components/ui/badge";
 import { PostingActions } from "@/components/posting-actions";
 import { RelativeTime } from "@/components/relative-time";
 import { NewMarker, fitRowClassName } from "@/components/fit-badge";
+import {
+  TOP_PICK_ROW_CLASSNAME,
+  TopPickBadge,
+  TopPickReason,
+} from "@/components/top-pick-badge";
 import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { cn } from "@/lib/utils";
 import type { PostingRowData } from "@/types/database";
@@ -56,8 +61,11 @@ export function PostingRow({
     <div
       className={cn(
         ROW_GRID,
-        "flex flex-col gap-1.5 border-b border-border/60 py-3 transition-colors hover:bg-muted/40 sm:gap-y-0 sm:py-2",
+        "flex flex-col gap-1.5 border-b border-l-2 border-l-transparent border-b-border/60 py-3 transition-colors hover:bg-muted/40 sm:gap-y-0 sm:py-2",
         fitRowClassName(posting.interviewFit),
+        // After the tier tint, so a picked Ready now row reads purple rather than green — the
+        // pick is the rarer and more actionable signal of the two.
+        posting.topPick && TOP_PICK_ROW_CLASSNAME,
         // Revealed only via "Show hidden" — dimmed so it reads as set aside, not as a live row.
         // `opacity` on the row creates a compositing group, so the action buttons can't opt out of
         // it; 70% (rather than 55%) is what keeps the icon-only restore arrow findable at rest.
@@ -89,18 +97,26 @@ export function PostingRow({
         </span>
       </div>
 
-      {/* `min-w-0` so the title keeps truncating once the marker shares its grid cell. */}
-      <div className="flex min-w-0 items-center gap-1.5">
-        {isNew && <NewMarker fit={posting.interviewFit} />}
-        <a
-          href={posting.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={posting.title}
-          className="truncate text-sm font-medium underline-offset-4 hover:underline"
-        >
-          {posting.title}
-        </a>
+      {/* `min-w-0` so the title keeps truncating once the markers share its grid cell. A picked
+          row stacks its reason under the title, which makes that row taller than its neighbours —
+          deliberately, since five taller purple rows are findable while scrolling. */}
+      <div className="flex min-w-0 flex-col justify-center gap-0.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {posting.topPick && (
+            <TopPickBadge rank={posting.topPick.rank} why={posting.topPick.why} />
+          )}
+          {isNew && <NewMarker fit={posting.interviewFit} />}
+          <a
+            href={posting.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={posting.title}
+            className="truncate text-sm font-medium underline-offset-4 hover:underline"
+          >
+            {posting.title}
+          </a>
+        </div>
+        {posting.topPick && <TopPickReason why={posting.topPick.why} />}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground sm:contents">

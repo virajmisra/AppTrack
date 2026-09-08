@@ -28,6 +28,8 @@ export interface PostingViewState {
   tiers: ReadonlySet<InterviewFit>;
   /** Restrict to postings this browser hadn't seen on its last visit. */
   newOnly: boolean;
+  /** Restrict to the postings the last `top-picks` run chose. */
+  topPicksOnly: boolean;
   /** Already trimmed and lowercased by the caller. */
   query: string;
   showHidden: boolean;
@@ -40,6 +42,8 @@ export interface PostingView {
   tierCounts: Record<InterviewFit, number>;
   /** The "New" chip's count, on the same faceted rule — it excludes `newOnly` itself. */
   newCount: number;
+  /** The "Top picks" chip's count, same rule again — it excludes `topPicksOnly` itself. */
+  topPickCount: number;
 }
 
 const EMPTY_TIER_COUNTS = (): Record<InterviewFit, number> => ({
@@ -64,16 +68,18 @@ export function buildPostingView(
   now: number,
   state: PostingViewState
 ): PostingView {
-  const { tiers, newOnly, query, showHidden } = state;
+  const { tiers, newOnly, topPicksOnly, query, showHidden } = state;
 
   const matchesQuery = (p: PostingRowData) =>
     !query || `${p.company} ${p.title}`.toLowerCase().includes(query);
   // An empty selection is "no tier constraint", not "no tiers".
   const matchesTier = (p: PostingRowData) => tiers.size === 0 || tiers.has(p.interviewFit);
   const matchesNew = (p: PostingRowData) => !newOnly || newIds.has(p.id);
+  const matchesTopPick = (p: PostingRowData) => !topPicksOnly || p.topPick != null;
 
   const tierCounts = EMPTY_TIER_COUNTS();
   let newCount = 0;
+  let topPickCount = 0;
   const filtered: PostingRowData[] = [];
 
   for (const p of postings) {
@@ -84,10 +90,14 @@ export function buildPostingView(
 
     const tierOk = matchesTier(p);
     const newOk = matchesNew(p);
+    const pickOk = matchesTopPick(p);
 
-    if (newOk) tierCounts[p.interviewFit] += 1;
-    if (tierOk && newIds.has(p.id)) newCount += 1;
-    if (tierOk && newOk) filtered.push(p);
+    // Each count leaves out its own filter and applies the other two, so every chip reports
+    // exactly what selecting it would show.
+    if (newOk && pickOk) tierCounts[p.interviewFit] += 1;
+    if (tierOk && pickOk && newIds.has(p.id)) newCount += 1;
+    if (tierOk && newOk && p.topPick != null) topPickCount += 1;
+    if (tierOk && newOk && pickOk) filtered.push(p);
   }
 
   // `postings` arrives newest-first from the server and the bucketing below preserves input
@@ -105,5 +115,5 @@ export function buildPostingView(
     rows: byBucket.get(b)!,
   }));
 
-  return { sections, shownCount: filtered.length, tierCounts, newCount };
+  return { sections, shownCount: filtered.length, tierCounts, newCount, topPickCount };
 }

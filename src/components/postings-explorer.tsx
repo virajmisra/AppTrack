@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { FilterChips, type FilterChipOption } from "@/components/ui/filter-chips";
 import { FitDot, fitLabel } from "@/components/fit-badge";
+import { TopPickDot } from "@/components/top-pick-badge";
 import { PostingListHeader, PostingRow } from "@/components/posting-row";
 import { useNewPostingIds } from "@/components/use-new-postings";
 import { buildPostingView, TIER_ORDER } from "@/lib/posting-filters";
@@ -17,6 +18,10 @@ const NEW_FILTER = "new";
  * behaves as a mode: "Clear filters" deliberately leaves it alone, since clearing a filter
  * shouldn't silently re-hide rows you asked to see. */
 const HIDDEN_FILTER = "hidden";
+
+/** Third axis again: what the last `top-picks` run chose. Five purple rows are unfindable in a
+ * 480-row list by scrolling, so the accent needs a way to jump to them. */
+const TOP_PICK_FILTER = "top-picks";
 
 const subscribeToMinute = (callback: () => void) => {
   const id = setInterval(callback, 60_000);
@@ -55,6 +60,7 @@ export function PostingsExplorer({
    * state, and clicking a lit chip clears it. */
   const [tiers, setTiers] = useState<ReadonlySet<InterviewFit>>(() => new Set());
   const [newOnly, setNewOnly] = useState(false);
+  const [topPicksOnly, setTopPicksOnly] = useState(false);
   const [search, setSearch] = useState("");
   /** Hidden postings are excluded from every count and section until this is on, so the default
    * view behaves exactly as it did before hiding existed. */
@@ -62,9 +68,16 @@ export function PostingsExplorer({
 
   const query = search.trim().toLowerCase();
 
-  const { sections, shownCount, tierCounts, newCount } = useMemo(
-    () => buildPostingView(postings, newIds, now, { tiers, newOnly, query, showHidden }),
-    [postings, newIds, now, tiers, newOnly, query, showHidden]
+  const { sections, shownCount, tierCounts, newCount, topPickCount } = useMemo(
+    () =>
+      buildPostingView(postings, newIds, now, {
+        tiers,
+        newOnly,
+        topPicksOnly,
+        query,
+        showHidden,
+      }),
+    [postings, newIds, now, tiers, newOnly, topPicksOnly, query, showHidden]
   );
 
   function toggleTier(tier: InterviewFit) {
@@ -78,6 +91,7 @@ export function PostingsExplorer({
   function clearFilters() {
     setTiers(new Set());
     setNewOnly(false);
+    setTopPicksOnly(false);
     setSearch("");
   }
 
@@ -92,9 +106,10 @@ export function PostingsExplorer({
     icon: <FitDot fit={tier} />,
   }));
 
+  const showTopPickChip = topPickCount > 0 || topPicksOnly;
   const showHiddenChip = hiddenCount > 0 || showHidden;
   const showNewChip = newCount > 0 || newOnly;
-  const filtersActive = tiers.size > 0 || newOnly || query.length > 0;
+  const filtersActive = tiers.size > 0 || newOnly || topPicksOnly || query.length > 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -118,6 +133,22 @@ export function PostingsExplorer({
             </button>
           )}
         </div>
+
+        {showTopPickChip && (
+          <FilterChips
+            aria-label="Filter to this run's top picks"
+            options={[
+              {
+                value: TOP_PICK_FILTER,
+                label: "Top picks",
+                count: topPickCount,
+                icon: <TopPickDot />,
+              },
+            ]}
+            selected={new Set(topPicksOnly ? [TOP_PICK_FILTER] : [])}
+            onToggle={() => setTopPicksOnly((v) => !v)}
+          />
+        )}
 
         <FilterChips
           aria-label="Filter by opportunity tier"
@@ -176,7 +207,7 @@ export function PostingsExplorer({
         <div>
           <PostingListHeader />
           <div
-            key={`${[...tiers].sort().join(",")}-${newOnly}-${showHidden}-${query}`}
+            key={`${[...tiers].sort().join(",")}-${newOnly}-${topPicksOnly}-${showHidden}-${query}`}
             className="animate-in fade-in duration-200"
           >
             {sections.map((section) => (

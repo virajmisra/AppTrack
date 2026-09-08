@@ -1,0 +1,19 @@
+{
+  "note": "Committed stand-in for the gitignored top-picks.json, which the `top-picks` skill writes at the end of every hourly check. Same idea as company-tiers.example.json: the real file names the candidate's own gaps against specific companies, and this repository is public. Copy this to top-picks.json to see the purple accent without running the skill.",
+  "generatedAt": "2026-01-01",
+  "picks": [
+    {
+      "rank": 1,
+      "company": "Example Corp",
+      "title": "Software Engineer Intern - Platform",
+      "postingId": "00000000-0000-4000-8000-000000000000",
+      "url": "https://job-boards.greenhouse.io/example/jobs/1234567",
+      "why": "One or two sentences on why this posting is worth an evening — this is the line the Postings tab prints in purple under the title.",
+      "matches": [
+        "Posting: the requirement, quoted / Resume: the item that proves it. Both sides named, or it is not a match."
+      ],
+      "gap": "The one real requirement the resume does not evidence, stated plainly rather than stretched to fit.",
+      "urgency": "A stated deadline, or how close the posting is to leaving the 30-day window. Omit when there is no genuine reason it can't wait."
+    }
+  ]
+}

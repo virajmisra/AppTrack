@@ -55,6 +55,11 @@ export interface PostingRowData {
   /** The user hid this posting. Hidden rows are still sent to the client so the explorer can
    * count them and reveal them on demand without a refetch. */
   hidden: boolean;
+  /** Set when a `top-picks` run judged this one of the postings worth applying to next — the
+   * rank and the one-line reason, resolved server-side so `load-top-picks.ts` stays out of the
+   * client bundle, exactly as `interviewFit` keeps `company-tier.ts` out of it. Null for the
+   * ~475 rows that aren't picks, which is why it carries the prose rather than an id to look up. */
+  topPick: { rank: number; why: string } | null;
 }
 
 export interface Application {

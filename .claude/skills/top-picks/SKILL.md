@@ -117,7 +117,44 @@ deadline or rolling-review language in the description).
 - **Do not pad to five.** If only three are genuinely worth the user's evening, give three and say
   what the pool was short on.
 
-## 6. Report
+## 6. Write `top-picks.json`
+
+The picks are not just a chat message: `top-picks.json` at the repo root is what gives those rows
+their purple accent and their `Top picks` chip on the Postings tab. **Write it every run**, and
+write the whole file rather than appending — a pick that is no longer in the top five should stop
+being purple.
+
+```json
+{
+  "generatedAt": "2026-09-08",
+  "note": "What the pool looked like this run — e.g. what it was short on.",
+  "picks": [
+    {
+      "rank": 1,
+      "company": "HP IQ",
+      "title": "Software Engineer Intern - AML Platform",
+      "postingId": "1881aae4-38f3-4375-9ddd-b48115757322",
+      "url": "https://job-boards.greenhouse.io/hpiq/jobs/6114781004",
+      "why": "One or two sentences. This is the line printed in purple under the title.",
+      "matches": ["Posting: \"...\" / Resume: ..."],
+      "gap": "The one real gap, stated plainly.",
+      "urgency": "A stated deadline, or how close it is to leaving the 30-day window."
+    }
+  ]
+}
+```
+
+Take `postingId` and `url` straight from the pool JSON — `src/lib/top-picks.ts` matches on the id
+first, the URL next, and normalized company+title last, so a pick written without ids still lands
+but can be shadowed by a sibling req at the same company. `why` is the only prose the row itself
+shows, so it has to stand alone: name the thing that makes this posting worth an evening, not a
+generic compliment. The file is gitignored (it names the candidate's own gaps and the repo is
+public); `top-picks.example.json` is the committed stand-in.
+
+Fewer than five picks means fewer than five entries. Never pad the file to five any more than you
+would pad the report.
+
+## 7. Report
 
 For each pick, in rank order: company — role, location, pay if known, interview tier, how old the
 posting is, and the URL. Then:

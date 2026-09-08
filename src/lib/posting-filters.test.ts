@@ -14,7 +14,8 @@ function row(
   title: string,
   interviewFit: InterviewFit,
   daysAgo: number,
-  hidden = false
+  hidden = false,
+  topPick: PostingRowData["topPick"] = null
 ): PostingRowData {
   return {
     id,
@@ -27,15 +28,22 @@ function row(
     approximate: false,
     interviewFit,
     hidden,
+    topPick,
   };
 }
 
 const POSTINGS: PostingRowData[] = [
   row("1", "Vercel", "Software Engineering Intern - Winter '27", "reach", 0),
   row("2", "United Launch Alliance", "Software Engineer Intern", "ready_now", 0),
-  row("3", "Datadog", "Software Engineering Intern (Summer)", "target", 0),
+  row("3", "Datadog", "Software Engineering Intern (Summer)", "target", 0, false, {
+    rank: 1,
+    why: "Highest comp in the pool, and the 2028 full-time start fits a December 2027 graduation.",
+  }),
   row("4", "Merck", "Portfolio Resource Forecasting Intern", "ready_now", 1),
-  row("5", "Dropbox", "Software Engineer Intern - Summer 2027", "reach", 3),
+  row("5", "Dropbox", "Software Engineer Intern - Summer 2027", "reach", 3, false, {
+    rank: 2,
+    why: "Full-stack React work the Express internship already evidences.",
+  }),
   row("6", "Tokyo Electron", "Automation Developer/Analyst Intern", "unrated", 9),
   row("7", "Cox", "Data Scientist Intern", "ready_now", 20, true),
 ];
@@ -43,6 +51,7 @@ const POSTINGS: PostingRowData[] = [
 const BASE: PostingViewState = {
   tiers: new Set(),
   newOnly: false,
+  topPicksOnly: false,
   query: "",
   showHidden: false,
 };
@@ -124,6 +133,26 @@ test("hidden postings are excluded from rows and counts until the toggle is on",
   assert.equal(view({}).tierCounts.ready_now, 2);
   assert.equal(view({ showHidden: true }).shownCount, 7);
   assert.equal(view({ showHidden: true }).tierCounts.ready_now, 3);
+});
+
+test("the Top picks chip counts and shows only the picked postings", () => {
+  assert.equal(view({}).topPickCount, 2);
+  assert.equal(view({ topPicksOnly: true }).shownCount, 2);
+  assert.deepEqual(
+    view({ topPicksOnly: true }).sections.flatMap((s) => s.rows.map((r) => r.company)),
+    ["Datadog", "Dropbox"]
+  );
+});
+
+// Faceted the same way the tier and New chips are: each count leaves out its own filter only.
+test("Top picks and the other chips constrain each other", () => {
+  // Of the two picks, Datadog is Target and Dropbox is Reach.
+  assert.equal(view({ tiers: new Set(["target"]) }).topPickCount, 1);
+  assert.equal(view({ topPicksOnly: true }).tierCounts.target, 1);
+  assert.equal(view({ topPicksOnly: true }).tierCounts.ready_now, 0);
+  assert.equal(view({ topPicksOnly: true, tiers: new Set(["reach"]) }).shownCount, 1);
+  // A picked posting that a search excludes drops out of the chip's count too.
+  assert.equal(view({ query: "datadog" }).topPickCount, 1);
 });
 
 test("sections are cut along the posted-at buckets, newest first", () => {

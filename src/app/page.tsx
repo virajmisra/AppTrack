@@ -4,6 +4,8 @@ import { PostingsExplorer } from "@/components/postings-explorer";
 import { getLastSyncedAt, isSyncStale, runSync } from "@/lib/sync";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
 import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
+import { loadTopPicks } from "@/lib/load-top-picks";
+import { getTopPick, type TopPickIndex } from "@/lib/top-picks";
 import type { Posting, PostingRowData } from "@/types/database";
 
 interface LoadedPostings {
@@ -39,8 +41,13 @@ async function ensureFreshData(): Promise<{ lastSyncedAt: string | null; syncErr
 }
 
 /** Projects a full `Posting` down to the slim, serializable shape the client explorer needs.
- * The interview-fit tier is resolved here so `company-tier.ts` stays server-side. */
-function toRowData(posting: Posting, fitIndex: InterviewFitIndex): PostingRowData {
+ * The interview-fit tier and the top-pick mark are both resolved here so `company-tier.ts` and
+ * `load-top-picks.ts` stay server-side. */
+function toRowData(
+  posting: Posting,
+  fitIndex: InterviewFitIndex,
+  topPicks: TopPickIndex
+): PostingRowData {
   return {
     id: posting.id,
     company: posting.company,
@@ -52,6 +59,7 @@ function toRowData(posting: Posting, fitIndex: InterviewFitIndex): PostingRowDat
     approximate: posting.posted_at == null,
     interviewFit: getInterviewFit(posting.company, fitIndex),
     hidden: posting.hidden_at != null,
+    topPick: getTopPick(posting, topPicks),
   };
 }
 
@@ -62,11 +70,12 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
     // The whole display-layer chain — target companies, technical roles, US-only locations,
     // already-applied matches, the recency window — lives in loadVisiblePostings so /api/shortlist
     // ranks exactly what this tab shows.
-    const [{ postings, totalActiveCount }, fitIndex] = await Promise.all([
+    const [{ postings, totalActiveCount }, fitIndex, topPicks] = await Promise.all([
       loadVisiblePostings(),
       loadInterviewFits(),
+      loadTopPicks(),
     ]);
-    const fitPostings = postings.map((posting) => toRowData(posting, fitIndex));
+    const fitPostings = postings.map((posting) => toRowData(posting, fitIndex, topPicks));
 
     // Hidden postings are deliberately still in this array, carrying `hidden: true`. The explorer
     // filters them out of the default view and can reveal them without a refetch; counting them

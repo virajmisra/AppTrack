@@ -1,6 +1,6 @@
 ---
 name: hourly-check
-description: Run AppTrack's standing maintenance routine — sync postings, backfill target-companies.json, classify unrated companies in company-tier.ts, reconcile applications from Gmail, and verify. Use when asked to "perform the hourly check", "run the hourly check", or to bring the tracker up to date.
+description: Run AppTrack's standing maintenance routine — sync postings, backfill target-companies.json, classify unrated companies in company-tier.ts, reconcile applications from Gmail, refresh the top picks, and verify. Use when asked to "perform the hourly check", "run the hourly check", or to bring the tracker up to date.
 ---
 
 # AppTrack hourly check
@@ -10,7 +10,7 @@ on request. Work against the current working copy of the repo — the project ha
 directories before, so never use a path baked into an old prompt.
 
 Run the steps in order. Several are independent, but step 3 depends on step 2 having widened the
-allowlist first.
+allowlist first, and step 5 depends on every step before it.
 
 ## 1. Sync
 
@@ -144,7 +144,22 @@ session therefore has to fetch these emails anyway, which is exactly why it shou
 reading them: it needs no new credentials and no API cost. Auto-confirming only high-confidence
 readings is deliberate — an early version of the parser once produced a phantom "Acme Corp" row.
 
-## 5. Verify
+## 5. Refresh the top picks
+
+Run the `top-picks` skill and follow it end to end — including its step 6, which writes
+`top-picks.json` and is what puts the purple accent and the `Top picks` chip on the Postings tab.
+
+This runs **last** because it depends on everything above it: step 1's sync decides what is in the
+pool at all, step 2's widened allowlist decides which companies are visible, step 3's new tiers
+feed the conversion-odds half of the judgement, and step 4's reconciliation is what removes
+postings that have already been applied to. Running it earlier picks from a stale feed.
+
+Do not shortcut it into a scorer or reuse the previous run's picks. The whole point of that skill
+is that a session reads each description against the real resume, and the resume is edited between
+runs — the same split as the email classification in step 4. If the picks are unchanged from last
+run, say so rather than reshuffling them for novelty.
+
+## 6. Verify
 
 After any edit:
 

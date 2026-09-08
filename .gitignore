@@ -49,6 +49,13 @@ applicant-credentials.json
 company-tiers*.json
 !company-tiers.example.json
 
+# the session's judgement about which postings the candidate should apply to next, and the gaps
+# in their own resume that each pick exposes — personal, and this repository is public.
+# top-picks.example.json is the committed stand-in. Pattern-matched for the same reason
+# company-tiers is, so a top-picks.backup.json can't slip in.
+top-picks*.json
+!top-picks.example.json
+
 # vercel
 .vercel
 
