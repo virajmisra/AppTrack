@@ -1,0 +1,150 @@
+import { NextResponse } from "next/server";
+import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
+import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
+import { normalizeCompanyName } from "@/lib/target-companies";
+
+/**
+ * The candidate pool for "what should I apply to next?".
+ *
+ * GET -> `{ count, selectionContract, postings }` — exactly what the Postings tab currently
+ * shows (same `loadVisiblePostings` chain: target company, technical role, US-workable location,
+ * not already applied to, inside the 30-day window), minus the rows the user has hidden.
+ *
+ * It deliberately does **no ranking of its own**. Picking the postings worth applying to means
+ * reading a job description against a resume and judging whether the experience is really there —
+ * a reading, not a keyword count, for the same reason confirmation emails are classified by the
+ * calling session rather than by `application-emails.ts`'s parser. So this endpoint does the parts
+ * that are lookups (which postings are live, which company sits in which interview tier, how old
+ * each listing is) and hands the judgement to the caller, along with a `selectionContract`
+ * spelling out what a good pick means. The `top-picks` skill is the caller.
+ *
+ * Query params:
+ *   ?descriptions=1     include `descriptionText` (truncated) — use on a narrowed longlist, since
+ *                       the full pool's descriptions run to several MB.
+ *   ?company=a,b        restrict to these companies (normalized the same way the allowlist is).
+ *   ?limit=n            cap the number of postings returned.
+ *   ?includeHidden=1    also return postings the user hid ("looked at it, not applying").
+ *
+ * Local-only app, so no auth — same posture as /api/sync.
+ */
+
+/** Enough of a description to judge required skills and stack against a resume, without turning a
+ * 30-posting longlist into a multi-megabyte response. */
+const DESCRIPTION_CHAR_LIMIT = 6000;
+
+const SELECTION_CONTRACT = {
+  note:
+    "This endpoint ranks nothing. Read each posting against the resume at applicant-profile.json's " +
+    "resumePath and judge it. Do not score by counting keyword hits — a description that says " +
+    '"Python" once is not a better match than one whose whole project is the thing the resume ' +
+    "already shipped.",
+  judgeOn: {
+    evidenceMatch:
+      "What the resume can actually prove against what the posting asks for — a named language, " +
+      "framework, or system the candidate has really used and can talk about for ten minutes. " +
+      "Requirements the resume does not evidence are a gap; say so rather than stretching.",
+    conversionOdds:
+      "How likely this turns into an offer: the company's interviewFit tier below, how far the " +
+      "posting's bar sits above the resume, and how specialised the role is. A perfect skill " +
+      "match at a company whose loop the candidate is not ready for is not a top pick.",
+    costOfMissing:
+      "What is lost by not applying this week — ageDays against the 30-day window (postings are " +
+      "dropped from the feed at 30 days), plus stated deadlines or rolling-review language in " +
+      "the description.",
+  },
+  interviewFit: {
+    ready_now: "Loop the candidate could pass today — weight these up.",
+    target: "A stretch that is realistically winnable with preparation.",
+    reach: "Loop is well above the current bar — needs a standout reason to make the list.",
+    unrated:
+      "No research pass has classified this company yet. Not a negative signal: judge it on the " +
+      "posting itself, and note in the write-up that the tier is unknown.",
+  },
+} as const;
+
+interface ShortlistPosting {
+  id: string;
+  company: string;
+  title: string;
+  location: string | null;
+  url: string;
+  source: string;
+  payRangeText: string | null;
+  /** `posted_at ?? first_seen_at`. */
+  postedAt: string;
+  /** `posted_at` was null, so `postedAt` is really when the posting was first seen. */
+  approximate: boolean;
+  ageDays: number;
+  interviewFit: string;
+  hidden: boolean;
+  /** False for postings whose description could never be fetched (github-feed listings that
+   * render client-side). Any judgement on one of these is title-only — say so. */
+  hasDescription: boolean;
+  descriptionText?: string;
+  descriptionTruncated?: boolean;
+}
+
+export async function GET(request: Request) {
+  try {
+    const params = new URL(request.url).searchParams;
+    const withDescriptions = params.get("descriptions") === "1";
+    const includeHidden = params.get("includeHidden") === "1";
+    const limitParam = Number(params.get("limit"));
+    const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : null;
+    const companyFilter = new Set(
+      (params.get("company") ?? "")
+        .split(",")
+        .map((name) => normalizeCompanyName(name))
+        .filter((name) => name.length > 0)
+    );
+
+    const [{ postings, totalActiveCount }, fitIndex] = await Promise.all([
+      loadVisiblePostings(),
+      loadInterviewFits(),
+    ]);
+
+    const now = Date.now();
+    let selected = postings.filter((posting) => includeHidden || posting.hidden_at == null);
+    if (companyFilter.size > 0) {
+      selected = selected.filter((posting) =>
+        companyFilter.has(normalizeCompanyName(posting.company))
+      );
+    }
+    if (limit != null) selected = selected.slice(0, limit);
+
+    const rows: ShortlistPosting[] = selected.map((posting) => {
+      const description = posting.description_text;
+      const row: ShortlistPosting = {
+        id: posting.id,
+        company: posting.company,
+        title: posting.title,
+        location: posting.location,
+        url: posting.url,
+        source: posting.source,
+        payRangeText: posting.pay_range_text,
+        postedAt: new Date(postedTimestamp(posting)).toISOString(),
+        approximate: posting.posted_at == null,
+        ageDays: Math.floor((now - postedTimestamp(posting)) / (24 * 60 * 60 * 1000)),
+        interviewFit: getInterviewFit(posting.company, fitIndex),
+        hidden: posting.hidden_at != null,
+        hasDescription: Boolean(description),
+      };
+      if (withDescriptions && description) {
+        row.descriptionText = description.slice(0, DESCRIPTION_CHAR_LIMIT);
+        row.descriptionTruncated = description.length > DESCRIPTION_CHAR_LIMIT;
+      }
+      return row;
+    });
+
+    return NextResponse.json({
+      generatedAt: new Date(now).toISOString(),
+      count: rows.length,
+      totalActiveCount,
+      selectionContract: SELECTION_CONTRACT,
+      postings: rows,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Shortlist failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

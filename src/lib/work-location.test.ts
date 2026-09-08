@@ -1,86 +1,143 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isCanadaOnlyLocation } from "./work-location.ts";
+import { isNonUsOnlyLocation } from "./work-location.ts";
 
 // Run with: npm test   (node --test --experimental-strip-types)
 //
-// Every fixture below is a real `postings.location` value. The multi-site ones are the whole
-// reason this is segment-based: at the time this was written 252 active postings named a Canadian
-// site and exactly 7 of them also named a US one, so a rule that drops on any mention of Canada
-// would have taken those 7 workable postings with it.
+// Unless a comment says otherwise, every fixture below is a real `postings.location` value. The
+// multi-site ones are the whole reason this is segment-based: at the time this was written 252
+// active postings named a Canadian site and exactly 7 of them also named a US one, so a rule that
+// drops on any mention of a foreign country would have taken those 7 workable postings with it.
 
 test("a plain Canadian city drops", () => {
-  assert.equal(isCanadaOnlyLocation("Toronto, ON, Canada"), true);
-  assert.equal(isCanadaOnlyLocation("Montreal, QC, Canada"), true);
-  assert.equal(isCanadaOnlyLocation("Halifax Regional Municipality, NS, Canada"), true);
+  assert.equal(isNonUsOnlyLocation("Toronto, ON, Canada"), true);
+  assert.equal(isNonUsOnlyLocation("Montreal, QC, Canada"), true);
+  assert.equal(isNonUsOnlyLocation("Halifax Regional Municipality, NS, Canada"), true);
 });
 
 test("a province code alone is enough — some feeds omit the country", () => {
-  assert.equal(isCanadaOnlyLocation("Toronto, ON"), true);
+  assert.equal(isNonUsOnlyLocation("Toronto, ON"), true);
 });
 
 test("a list of only Canadian sites drops", () => {
   assert.equal(
-    isCanadaOnlyLocation("Calgary, AB, Canada, St. John's, NL, Canada, Fort McMurray, AB, Canada"),
+    isNonUsOnlyLocation("Calgary, AB, Canada, St. John's, NL, Canada, Fort McMurray, AB, Canada"),
     true
   );
-  assert.equal(isCanadaOnlyLocation("Toronto, ON, Canada, Remote in Canada"), true);
+  assert.equal(isNonUsOnlyLocation("Toronto, ON, Canada, Remote in Canada"), true);
 });
 
-test("a Canadian posting that also names a US site stays", () => {
-  assert.equal(isCanadaOnlyLocation("Toronto, ON, Canada, SF"), false);
-  assert.equal(isCanadaOnlyLocation("Toronto, ON, Canada, SF, NYC"), false);
-  assert.equal(isCanadaOnlyLocation("Montreal, QC, Canada, Paris, France, NYC"), false);
-  assert.equal(isCanadaOnlyLocation("Canada, United Kingdom, United States"), false);
-  assert.equal(isCanadaOnlyLocation("Remote in USA, Remote in Canada"), false);
-  assert.equal(isCanadaOnlyLocation("London, UK, SF, Remote in USA, Remote in Canada"), false);
+test("a UK posting drops", () => {
+  // The gap this closes: these all sat in the feed as apparent opportunities because the rule
+  // only knew about Canada. Airbus, Blackstone, Marsh and AstraZeneca all post this way.
+  for (const location of [
+    "London, UK",
+    "Bristol, UK",
+    "Filton, Bristol, UK",
+    "Portsmouth, UK",
+    "Stevenage, UK",
+    "Macclesfield, UK",
+    "Newcastle upon Tyne, UK",
+    "Greater Manchester, UK",
+    "Grove, Wantage, UK",
+    "London, United Kingdom",
+    "London, UK, Bristol, UK, Livingston, UK, Belfast, UK, Stoke-on-Trent, UK, Sheffield, UK, Tottenham, London, UK, Glasgow, UK, Manchester, UK",
+  ]) {
+    assert.equal(isNonUsOnlyLocation(location), true, location);
+  }
 });
 
-test("only a US site rescues a Canadian posting, not any foreign one", () => {
+test("a numbered UK site code counts as a UK marker", () => {
+  // "London - UK2" is a real row. `\bUK\b` does not match "UK2" — a word boundary needs a
+  // non-word character after the K and a digit is a word character — so the pattern has to allow
+  // the digits explicitly.
+  assert.equal(isNonUsOnlyLocation("London - UK2"), true);
+});
+
+test("the rest of the world drops too", () => {
+  for (const location of [
+    "Paris, France",
+    "Neukirchen-Vluyn, Germany",
+    "Cambridge, UK, Berlin, Germany",
+    "London, UK, Paris, France, Berlin, Germany, Sant Cugat del Vallès, Barcelona, Spain, Munich, Germany",
+    "Seoul, South Korea",
+    "Sydney, Australia",
+    "Singapore",
+    "Bengaluru",
+    "Bucharest",
+  ]) {
+    assert.equal(isNonUsOnlyLocation(location), true, location);
+  }
+});
+
+test("a foreign posting that also names a US site stays", () => {
+  assert.equal(isNonUsOnlyLocation("Toronto, ON, Canada, SF"), false);
+  assert.equal(isNonUsOnlyLocation("Toronto, ON, Canada, SF, NYC"), false);
+  assert.equal(isNonUsOnlyLocation("Montreal, QC, Canada, Paris, France, NYC"), false);
+  assert.equal(isNonUsOnlyLocation("Canada, United Kingdom, United States"), false);
+  assert.equal(isNonUsOnlyLocation("Remote in USA, Remote in Canada"), false);
+  assert.equal(isNonUsOnlyLocation("London, UK, SF, Remote in USA, Remote in Canada"), false);
+  assert.equal(isNonUsOnlyLocation("London, UK, SF, NYC, Munich, Germany"), false);
+});
+
+test("only a US site rescues a posting, not another foreign one", () => {
   // Unworkable for the same reason Toronto is, so it drops rather than being treated as "mixed".
-  assert.equal(isCanadaOnlyLocation("Toronto, ON, Canada, London, UK"), true);
-});
-
-test("a hyphenated UK town is not read as the province code ON", () => {
-  // The bug this guards: a word-boundary regex for /\bON\b/ matches inside "Stoke-on-Trent" and
-  // sends an entirely British posting to the Canadian branch.
-  assert.equal(
-    isCanadaOnlyLocation(
-      "London, UK, Bristol, UK, Livingston, UK, Belfast, UK, Stoke-on-Trent, UK, Sheffield, UK"
-    ),
-    false
-  );
+  assert.equal(isNonUsOnlyLocation("Toronto, ON, Canada, London, UK"), true);
 });
 
 test("a bare Canadian city with no country marker still drops", () => {
   // Stripe posts exactly this, and it was the one row the province-code/country rules missed.
-  assert.equal(isCanadaOnlyLocation("Toronto"), true);
-  assert.equal(isCanadaOnlyLocation("Montreal"), true);
+  assert.equal(isNonUsOnlyLocation("Toronto"), true);
+  assert.equal(isNonUsOnlyLocation("Montreal"), true);
 });
 
 test("a bare city shared with a US one is left alone without a country marker", () => {
-  // All real values in the feed, and all of them non-Canadian.
-  assert.equal(isCanadaOnlyLocation("London, UK"), false);
-  assert.equal(isCanadaOnlyLocation("London"), false);
-  assert.equal(isCanadaOnlyLocation("Waterloo, IA"), false);
+  // All real values in the feed. London, Dublin and Cambridge name US places too — Dublin and
+  // London are both Columbus, Ohio suburbs — so a bare one is not enough to drop a posting.
+  assert.equal(isNonUsOnlyLocation("London"), false);
+  assert.equal(isNonUsOnlyLocation("Dublin"), false);
+  assert.equal(isNonUsOnlyLocation("Waterloo, IA"), false);
   assert.equal(
-    isCanadaOnlyLocation("Washington, DC, Newark, DE, Hamilton, NJ, Baltimore, MD"),
+    isNonUsOnlyLocation("Washington, DC, Newark, DE, Hamilton, NJ, Baltimore, MD"),
     false
   );
   // ...but the same city drops once the posting says where it is.
-  assert.equal(isCanadaOnlyLocation("London, ON, Canada"), true);
-  assert.equal(isCanadaOnlyLocation("Waterloo, ON, Canada"), true);
+  assert.equal(isNonUsOnlyLocation("London, ON, Canada"), true);
+  assert.equal(isNonUsOnlyLocation("London, UK"), true);
+  assert.equal(isNonUsOnlyLocation("Waterloo, ON, Canada"), true);
+});
+
+test("a US town that shares a country's name is rescued by its state", () => {
+  // Constructed, not feed rows: these are the collisions the country-name list would otherwise
+  // create, and they document why the US-signal rescue is what makes that list safe to keep broad.
+  for (const location of [
+    "Mexico, MO",
+    "Peru, IN",
+    "Malta, NY",
+    "Wales, WI",
+    "Panama City, FL",
+    "China Grove, NC",
+    "Lebanon, Indiana",
+  ]) {
+    assert.equal(isNonUsOnlyLocation(location), false, location);
+  }
+});
+
+test("US territories are US soil and stay", () => {
+  // Constructed. A candidate authorized to work in the US can work in Puerto Rico, so it is
+  // deliberately absent from the country list.
+  assert.equal(isNonUsOnlyLocation("San Juan, Puerto Rico"), false);
 });
 
 test("US locations are untouched, including bare metro shorthands", () => {
   for (const location of ["NYC", "SF", "South SF", "Washington, D.C.", "Minnesota", "Austin, TX"]) {
-    assert.equal(isCanadaOnlyLocation(location), false, location);
+    assert.equal(isNonUsOnlyLocation(location), false, location);
   }
 });
 
 test("a missing location is never treated as disqualifying", () => {
-  assert.equal(isCanadaOnlyLocation(null), false);
-  assert.equal(isCanadaOnlyLocation(undefined), false);
-  assert.equal(isCanadaOnlyLocation(""), false);
-  assert.equal(isCanadaOnlyLocation("Remote"), false);
+  assert.equal(isNonUsOnlyLocation(null), false);
+  assert.equal(isNonUsOnlyLocation(undefined), false);
+  assert.equal(isNonUsOnlyLocation(""), false);
+  assert.equal(isNonUsOnlyLocation("Remote"), false);
 });

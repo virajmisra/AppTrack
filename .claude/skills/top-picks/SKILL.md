@@ -1,0 +1,140 @@
+---
+name: top-picks
+description: Pick the five postings worth applying to next — read the live feed against the candidate's real resume and rank by evidence match, conversion odds, and what is about to expire. Use when asked for top picks, what to apply to next, best matches, or which postings not to miss out on.
+---
+
+# Top picks
+
+Answers "what should I apply to next?" with **five specific postings** — not five companies in
+the abstract, and not a re-sorted dump of the feed. The user should be able to read the answer and
+start applying, so every pick names the role, the link, and the concrete reason it is a match.
+
+The natural next step after this skill is `stage-application`, which drives the actual form.
+
+## The ranking is a reading, not a score
+
+`GET /api/shortlist` does the parts that are lookups — which postings are live and unapplied,
+which company sits in which interview tier, how old each listing is — and **ranks nothing**.
+Deciding whether someone would land a role means reading a job description against a resume and
+judging whether the experience is really there.
+
+Do not build or reach for a scorer, a keyword counter, or a weighted formula, and do not add one
+to the repo. This is the same split as confirmation-email classification (`/api/applications/reconcile`):
+the endpoint does lookups, the session does the reading. A description that says "Python" once is
+not a better match than one whose whole project is a thing the resume already shipped, and no
+count can tell those apart.
+
+## 1. Pull the candidate pool
+
+Make sure the dev server is up (`npm run dev`), then:
+
+```
+curl -s http://localhost:3000/api/shortlist > /tmp/pool.json   # use $CLAUDE_JOB_DIR/tmp in a job
+```
+
+This is exactly what the Postings tab shows — target company, technical role, US-workable
+location, not already applied to, inside the 30-day window — minus the postings the user hid. It
+runs the same `loadVisiblePostings()` the page does, so the pool and the feed cannot drift.
+Roughly 500 postings, a few hundred KB without descriptions. The response carries a
+`selectionContract`; read it, it is the authoritative version of the judging criteria below.
+
+`/api/shortlist` deliberately does **not** trigger a sync. If the feed looks stale, load `/` once
+(it auto-syncs when stale) or `curl -X POST http://localhost:3000/api/sync` first.
+
+## 2. Read the resume — every run, before ranking anything
+
+Read `resumePath` from `applicant-profile.json` (repo root, gitignored), and the profile itself for
+`location`, `school`, and `graduationDate`.
+
+The Read tool cannot open the PDF on this machine — it wants poppler, which isn't installed, and
+neither Spotlight (`mdls -name kMDItemTextContent`) nor any Python PDF module is available either.
+Render it with Quick Look instead and read the image:
+
+```
+qlmanage -t -s 1700 -o <tmpdir> "$(jq -r .resumePath applicant-profile.json)"
+```
+
+Do not install a PDF toolchain to get around this; the rendered page is perfectly legible.
+
+This is the **only** admissible evidence for an experience match. Never rank from a general
+impression of what the user knows, from a previous run's write-up, or from what a strong candidate
+would typically have — the resume is edited between runs and a stale picture produces confident,
+wrong matches. `graduationDate` matters too: a posting restricted to a graduation year that
+doesn't match is a hard disqualifier, and it is not one the eligibility gate catches.
+
+## 3. Narrow to a longlist of ~25
+
+Straight from the pool JSON, by hand. Keep postings whose title is genuinely the track the resume
+supports, favouring `ready_now` and `target` tiers, and postings that are closer to expiring. Drop:
+
+- roles whose track the resume does not support at all, whatever the tier
+- postings restricted to a graduation year, degree level, or citizenship status that doesn't fit
+- locations the user can't realistically take, judged against the profile's `location`.
+  `isNonUsOnlyLocation` has already dropped postings whose only sites are outside the US, but it
+  needs a country marker to do that — a bare foreign city name it doesn't know still reaches you.
+
+`unrated` is **not** a negative signal — it means no research pass has classified that company
+yet. Judge those on the posting, and say the tier is unknown when one makes the list.
+
+## 4. Read the longlist's descriptions
+
+```
+curl -s 'http://localhost:3000/api/shortlist?descriptions=1&company=Stripe,Ramp,Figma'
+```
+
+`?limit=n` also works. Then read each description against the resume and hold every claimed match
+to this bar:
+
+- A match is a **named** technology, system, or domain in the description that the resume can
+  actually prove — something the user could talk about for ten minutes. Name both sides.
+- Generic phrasing ("strong communication", "fast-paced team") is never a match.
+- Requirements the resume does not evidence are **gaps**. Record them; do not stretch to cover them.
+- `hasDescription: false` (github-feed postings that render client-side) means any judgement is
+  **title-only**. Rank those below anything properly read, and label them as such.
+- `descriptionTruncated: true` means the tail was cut at 6000 characters. If a decision hinges on
+  it, pull the whole thing: `scripts/db.sh 'postings?id=eq.<uuid>&select=description_text'`.
+
+Two things worth looking for specifically, because they decide picks and are easy to skim past:
+
+- **Workday descriptions open with a schema.org JSON-LD blob**, and its `validThrough` is a real
+  application deadline — better evidence of urgency than `ageDays`.
+- **Requirements the eligibility gate cannot see.** It catches clearance, graduate-only and
+  new-grad postings from the description, but not a graduation-year window that excludes the
+  profile's `graduationDate`, and not a posting whose description was never cached. Check the
+  window before a posting makes the list.
+
+## 5. Rank, then take five
+
+Weigh the three axes in `selectionContract`: **evidence match** (what the resume proves against
+what the posting asks), **conversion odds** (the interview tier, and how far the posting's bar sits
+above the resume), and **cost of missing** (`ageDays` against the 30-day window, plus any stated
+deadline or rolling-review language in the description).
+
+- **One posting per company.** Five roles at one firm is one pick, not five.
+- Tie-break toward the older posting — it leaves the feed sooner.
+- A perfect skill match at a company whose loop the candidate is not ready for is not a top pick;
+  a `reach` needs a standout reason to make the list.
+- **Do not pad to five.** If only three are genuinely worth the user's evening, give three and say
+  what the pool was short on.
+
+## 6. Report
+
+For each pick, in rank order: company — role, location, pay if known, interview tier, how old the
+posting is, and the URL. Then:
+
+- **two or three concrete matches**, each naming the resume item *and* the posting requirement it
+  answers
+- **the one real gap**, stated plainly
+- **one line on why it can't wait**, if there is a genuine reason
+
+Close by offering to stage the top picks with `stage-application`. That skill lists postings for
+approval before touching a form — never start staging off the back of this list alone.
+
+## After the user decides
+
+Nothing to clean up by hand: a posting the user applies to leaves the pool through its
+`applications` row, and one they reject leaves through the Postings tab's hide button
+(`hidePosting`). Offer to hide the ones they turn down, so the next run doesn't surface them again.
+
+If asked twice in a day, do not reshuffle the list for novelty — re-run the read, and report what
+actually changed.

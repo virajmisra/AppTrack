@@ -18,8 +18,25 @@ const CLEARANCE_CONTEXT = /required|must|active|possess|need to have|currently h
 const CLEARANCE_WILLINGNESS =
   /(willing(ness)?|abilit(y|ies)|able|eligib(le|ility))\s+(and\s+willingness\s+)?to\s+obtain|or\s+eligibility/i;
 
-const GRAD_DEGREE_TRIGGER =
-  /(currently pursuing (a |your )?(master'?s|ph\.?d\.?))|(ph\.?d\.?|master'?s)\s+(candidate|student)/i;
+/** Postings that are only open to graduate students. The second and third alternatives were added
+ * after a Nationwide "Feature Engineer Intern" sat in the feed for weeks: it says "Candidates
+ * should be pursuing a graduate degree in any of the following areas", never uses the word
+ * "master's", and so cleared a pattern that only knew how to look for a named degree. The
+ * "graduate|advanced degree" and "enrolled in a graduate program" phrasings are how most of these
+ * postings actually word it. */
+/** Both apostrophes matter. Postings are pasted out of Word and half of them carry the curly
+ * U+2019 ("Master’s"), which `'?` does not match — Cigna's and Micron's internships both cleared
+ * the gate on that alone. */
+const MASTERS = "master['’]?s";
+
+const GRAD_DEGREE_TRIGGER = new RegExp(
+  `(currently pursuing (a |your )?(${MASTERS}|ph\\.?d\\.?))` +
+    `|(ph\\.?d\\.?|${MASTERS})\\s+(candidate|student)` +
+    `|pursuing (a |an |your )?(graduate|advanced|${MASTERS}|doctoral|ph\\.?d\\.?)\\s+degree` +
+    `|enrolled in (a |an )?(graduate|${MASTERS}|doctoral|ph\\.?d\\.?)\\s+(program|degree)` +
+    `|graduate students? only`,
+  "i"
+);
 
 /** Any sign undergraduates are also in scope. A posting that names a graduate degree *alongside*
  * an undergraduate one ("undergrad or Master's student", "hire undergraduate and masters

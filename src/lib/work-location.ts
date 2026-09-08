@@ -1,9 +1,9 @@
 /** Location strings arrive as a comma-joined list of every site a posting covers — Greenhouse and
- * Lever both do this ("Toronto, ON, Canada, SF, NYC"), and the segments are a mix of cities,
- * region codes and countries with no fixed order or arity. So everything here works segment by
- * segment rather than by matching substrings against the whole string: "Stoke-on-Trent, UK"
- * contains the letters of the province code ON, and a naive word-boundary regex reads that whole
- * UK posting as Canadian. */
+ * Lever both do this ("Toronto, ON, Canada, SF"), and the segments are a mix of cities, region
+ * codes and countries with no fixed order or arity. So everything here works segment by segment
+ * rather than by matching substrings against the whole string: "Stoke-on-Trent, UK" contains the
+ * letters of the province code ON, and a naive word-boundary regex reads that whole UK posting as
+ * Canadian. */
 function splitSegments(location: string): string[] {
   return location
     .split(/[,;/]/)
@@ -52,10 +52,76 @@ const CANADIAN_CITIES = new Set([
   "quebec city", "québec city", "richmond hill", "st. john's", "fort mcmurray",
 ]);
 
+/** Country markers for everywhere else the candidate can't work. Matched with word boundaries
+ * inside a segment rather than by segment equality, because feeds write "Remote - India" and
+ * "Sant Cugat del Vallès, Barcelona, Spain" alike.
+ *
+ * Country *codes* are deliberately absent apart from the UK: almost every two-letter code collides
+ * with a US state (IN India/Indiana, DE Germany/Delaware, CA Canada/California, PA Panama/
+ * Pennsylvania), and a collision here silently deletes a whole state's postings. Names that a US
+ * place also carries are left out for the same reason — Georgia is a US state, and Lebanon,
+ * Jordan, Berlin and Vienna all name US towns. The few countries that do share a name with a small
+ * US town (Mexico, MO) are safe because a US signal in the same string rescues the posting. */
+const FOREIGN_COUNTRY_NAMES = [
+  "united kingdom", "great britain", "england", "scotland", "wales", "northern ireland", "ireland",
+  "germany", "france", "spain", "portugal", "italy", "netherlands", "belgium", "luxembourg",
+  "switzerland", "austria", "sweden", "norway", "denmark", "finland", "iceland", "poland",
+  "czechia", "czech republic", "slovakia", "slovenia", "croatia", "serbia", "romania", "bulgaria",
+  "hungary", "greece", "ukraine", "lithuania", "latvia", "estonia", "malta", "cyprus",
+  "india", "china", "japan", "south korea", "north korea", "taiwan", "hong kong", "singapore",
+  "malaysia", "thailand", "vietnam", "philippines", "indonesia", "pakistan", "bangladesh",
+  "sri lanka", "nepal", "australia", "new zealand", "israel", "turkey", "united arab emirates",
+  "saudi arabia", "qatar", "kuwait", "bahrain", "oman", "egypt", "morocco", "tunisia", "kenya",
+  "nigeria", "ghana", "south africa", "ethiopia", "mexico", "brazil", "argentina", "chile",
+  "colombia", "peru", "uruguay", "paraguay", "bolivia", "ecuador", "venezuela", "costa rica",
+  "guatemala", "honduras", "nicaragua", "el salvador", "dominican republic",
+  // Puerto Rico, Guam and the other US territories are deliberately absent: they are US soil and
+  // a candidate authorized to work in the US can work there.
+];
+
+const FOREIGN_COUNTRY_PATTERN = new RegExp(`\\b(${FOREIGN_COUNTRY_NAMES.join("|")})\\b`, "i");
+
+/** "UK" plus the site-code form these feeds use for a numbered office ("London - UK2"). The digits
+ * have to be part of the pattern because `\bUK\b` does not match "UK2" — a word boundary needs a
+ * non-word character after the K, and a digit is a word character. Anchoring on `UK` immediately
+ * followed by digits or nothing keeps "Ukraine" and "Waukesha" out of it. */
+const UK_MARKER_PATTERN = /\buk\d*\b/i;
+
+/** Non-Canadian foreign cities distinctive enough to decide a country by themselves, for feed rows
+ * that give a bare city ("Bengaluru", "Bucharest"). Held to the same bar as CANADIAN_CITIES: a name
+ * is only here if no US city shares it, which is why nearly every European city is missing.
+ * Berlin (NH), Vienna (VA), Madrid (IA), Warsaw (IN), Amsterdam (NY), Manchester (NH),
+ * Birmingham (AL), Cambridge (MA), Bristol (CT), Glasgow (KY), Belfast (ME), Dublin (OH — a
+ * Columbus suburb) and London (OH) all name real US places, so they still need a country marker.
+ * In practice every UK posting in the feed carries one. */
+const FOREIGN_CITIES = new Set([
+  "bengaluru", "bangalore", "hyderabad", "gurugram", "gurgaon", "noida", "mumbai", "chennai",
+  "kolkata", "pune", "ahmedabad", "bucharest", "istanbul", "tel aviv", "seoul", "tokyo", "osaka",
+  "kyoto", "shanghai", "beijing", "shenzhen", "guangzhou", "taipei", "singapore", "kuala lumpur",
+  "bangkok", "jakarta", "manila", "ho chi minh city", "hanoi", "sydney", "melbourne", "brisbane",
+  "canberra", "auckland", "johannesburg", "cape town", "nairobi", "lagos", "são paulo",
+  "sao paulo", "rio de janeiro", "buenos aires", "montevideo", "guadalajara", "monterrey",
+  "mexico city", "copenhagen", "reykjavik", "helsinki", "budapest", "krakow", "kraków", "wrocław",
+  "wroclaw", "gdansk", "gdańsk", "zurich", "zürich", "geneve", "genève", "munich", "münchen",
+  "frankfurt", "hamburg", "düsseldorf", "dusseldorf", "stuttgart", "eindhoven", "rotterdam",
+  "antwerp", "gothenburg", "trondheim", "tallinn", "vilnius", "riga", "sofia", "belgrade",
+  "zagreb", "ljubljana", "bratislava", "thessaloniki", "porto", "seville", "sevilla", "valencia",
+  "barcelona", "toulouse", "marseille", "lyon", "nantes", "bordeaux", "milan", "milano", "torino",
+  "bologna", "napoli", "dubai", "abu dhabi", "doha", "riyadh", "jeddah", "cairo", "casablanca",
+  "accra", "addis ababa",
+]);
+
 function isCanadianSegment(segment: string): boolean {
   if (CANADIAN_PROVINCE_CODES.has(segment.toUpperCase())) return true;
   if (CANADIAN_CITIES.has(segment.toLowerCase())) return true;
   return /\bcanada\b/i.test(segment);
+}
+
+function isForeignSegment(segment: string): boolean {
+  if (isCanadianSegment(segment)) return true;
+  if (FOREIGN_CITIES.has(segment.toLowerCase())) return true;
+  if (UK_MARKER_PATTERN.test(segment)) return true;
+  return FOREIGN_COUNTRY_PATTERN.test(segment);
 }
 
 function isUnitedStatesSegment(segment: string): boolean {
@@ -70,21 +136,22 @@ function isUnitedStatesSegment(segment: string): boolean {
   return US_STATE_NAMES.some((state) => lower === state || lower.endsWith(` ${state}`));
 }
 
-/** True when a posting names a Canadian site and no United States one, which is the case the
- * candidate cannot work: they hold US work authorization only.
+/** True when a posting names a site outside the United States and no site inside it, which is the
+ * case the candidate cannot work: they hold US work authorization only.
  *
- * Deliberately asymmetric. A Canadian signal is enough to flag a posting, but only a *US* signal
+ * Deliberately asymmetric. A foreign signal is enough to flag a posting, but only a *US* signal
  * rescues it — a posting listing Toronto and London is still unworkable, so it drops the same way
- * a Toronto-only posting does. A posting listing Toronto and SF stays, because there is a seat the
- * candidate can take.
+ * a Toronto-only posting does. A posting listing London and SF stays, because there is a seat the
+ * candidate can take. That asymmetry is also the safety net under the country list above: a name a
+ * small US town happens to share costs nothing, because the state that town sits in rescues it.
  *
  * A posting with no location at all returns false and stays visible. That mirrors the eligibility
  * gate's rule that unverifiable is never treated as disqualified — a missing location is far more
- * often a thin feed entry than a hidden Canadian office. */
-export function isCanadaOnlyLocation(location: string | null | undefined): boolean {
+ * often a thin feed entry than a hidden foreign office. */
+export function isNonUsOnlyLocation(location: string | null | undefined): boolean {
   if (!location) return false;
 
   const segments = splitSegments(location);
-  if (!segments.some(isCanadianSegment)) return false;
+  if (!segments.some(isForeignSegment)) return false;
   return !segments.some(isUnitedStatesSegment);
 }
