@@ -43,18 +43,43 @@ removed because it silently excluded good opportunities forever. Add universitie
 entities, and staffing agencies too. The only real filters are the eligibility gate and the
 technical-role check already in the pipeline.
 
-## 3. Classify unrated companies in `src/lib/company-tier.ts`
+## 3. Classify unrated companies in `company-tiers.json`
 
 Re-diff active + eligible + target-matched postings that are inside the 30-day recency window
-(`MAX_POSTING_AGE_MS` in `src/app/page.tsx`) and pass `isTechnicalRole`, against the
-`READY_NOW` / `TARGET` / `REACH` arrays.
+(`MAX_POSTING_AGE_MS` in `src/app/page.tsx`) and pass `isTechnicalRole`, against the tiers in
+`company-tiers.json` (gitignored; `src/lib/company-tier.ts` only loads it).
 
 For each company `getInterviewFit()` returns `"unrated"` for, do real WebSearch-backed research
 into its actual internship interview process (Glassdoor, LeetCode Discuss, Blind, levels.fyi,
 interview guides) and classify it against the candidate's profile — full-stack web development
 plus an LLM/NLP pipeline project; front half of NeetCode 150 done, back half not — into
-`ready_now`, `target`, or `reach`. Append to the right array with a short rationale comment in
-the existing style.
+`ready_now`, `target`, or `reach`.
+
+Append a new group to the right tier, and **write each company as an object, not a bare string**:
+
+```json
+{
+  "note": "Added by the hourly research pass (Sep 8 2026).",
+  "researchedAt": "2026-09-08",
+  "companies": [
+    {
+      "name": "Example Corp",
+      "why": "A recruiter screen, a hiring-manager call and a panel built on your own projects — behavioural throughout, with no algorithmic coding round reported.",
+      "evidence": { "difficulty": 2.7, "positivePct": 78, "medianDays": 10 },
+      "sources": ["Glassdoor"]
+    }
+  ]
+}
+```
+
+`why` is the whole point: it is what the Opportunity badge's popover and the `/research` page
+show when the user asks why a company is rated the way it is. Write it as a standalone sentence
+or three about *that* company's loop — never pack several companies' findings into the group
+`note`, which is only for what the whole batch has in common. A company added as a bare string
+still works, but the UI will correctly report that it has no write-up.
+
+Record `evidence` only for numbers actually found; a missing field means "not reported", never
+zero. Bare strings and objects can sit in the same `companies` array.
 
 Research only **15–30 companies per run** and let the backlog drain over subsequent runs; never
 try to clear the whole backlog in one pass. If a company's real process can't be found, leave it
