@@ -6,6 +6,7 @@ import { ApplicationsTable } from "@/components/applications-table";
 import { DetectedApplications } from "@/components/detected-applications";
 import { ActionNeeded } from "@/components/action-needed";
 import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
+import { compareStageProgress } from "@/lib/application-stage";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
@@ -17,8 +18,9 @@ import { createManualApplication } from "./actions";
 // It also means a row patched directly in the database shows up without waiting on a revalidate.
 export const dynamic = "force-dynamic";
 
-// Groups rows by how far along the pipeline they are, so live/active ones surface above
-// dead ones — rejected sinks to the bottom regardless of how recently it happened.
+// Only two things about `status` still matter to the ordering: whether the row is dead, and how it
+// breaks a tie. How far an application actually got is `stage_rank`, and that leads — see
+// `sortByPipeline` below.
 const STATUS_RANK: Record<ApplicationStatus, number> = {
   offer: 0,
   interview: 1,
@@ -44,7 +46,27 @@ async function loadApplications(): Promise<
     }
 
     const all = (data ?? []) as Application[];
+    // Ordered by how far each application actually got, furthest first.
+    //
+    // `status` alone cannot do this. It sorted Epic — a row that had cleared a resume screen,
+    // been sent a Rembrandt Profile and submitted it — into the same undifferentiated block as
+    // the ~146 other rows still reading 'applied', so the one application genuinely worth looking
+    // at was several screens down. `stage_rank` is the column that separates them, so it leads.
+    //
+    // Rejected still sinks to the bottom ahead of everything else, including rows that reached a
+    // late round: this ordering is about what deserves attention now, not a record of how far past
+    // applications got. Status survives only as a tie-break between rows on the same rung.
+    const isDead = (app: Application) => (app.status === "rejected" ? 1 : 0);
+
     const sortByPipeline = (a: Application, b: Application) => {
+      const deadDiff = isDead(a) - isDead(b);
+      if (deadDiff !== 0) return deadDiff;
+
+      // Reuses the fixture-tested comparator rather than restating "furthest first" here; rows
+      // with no stage recorded all compare equal and fall through to the tie-breaks below.
+      const stageDiff = compareStageProgress(a, b);
+      if (stageDiff !== 0) return stageDiff;
+
       const rankDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
       if (rankDiff !== 0) return rankDiff;
       return new Date(b.last_status_change_at).getTime() - new Date(a.last_status_change_at).getTime();

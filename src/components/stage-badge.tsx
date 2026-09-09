@@ -52,7 +52,6 @@ export function StageBadge({
           {stage.stage_label}
         </span>
       ) : null}
-      <span className="sr-only">{full}</span>
     </span>
   );
 }

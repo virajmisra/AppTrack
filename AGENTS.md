@@ -88,9 +88,14 @@ advancement is worse than none. `reconcile.ts` runs `applyStageUpdate` alongside
 `applyActionUpdate` rather than folding them together, because one email routinely does both and
 neither implies the other. The Applications table gains a **Progress** column
 (`src/components/stage-badge.tsx` — pips plus the company's own words, drawn to six rungs when the
-loop's length is unknown so uncertainty doesn't read as near-completion) and a **Progress** sort
-mode, which is the ordering that separates rows that cleared a screen from the 146 sitting
-undifferentiated in `applied`. `scripts/backfill-stage.ts` seeds rows that pre-date the column,
+loop's length is unknown so uncertainty doesn't read as near-completion), and the tab's **default
+ordering now leads on the stage**: `sortByPipeline` in `page.tsx` puts rejected rows last, then
+sorts by `compareStageProgress`, and only then falls back to `STATUS_RANK` and recency. That
+inversion is the point — sorting on `status` first put <COMPANY_9>, which had cleared a resume screen and
+submitted an assessment, into the same undifferentiated block as the ~146 other rows reading
+`applied`, several screens below the fold. A separate **Progress** sort mode existed briefly and
+was removed: it answered the same question as the default ordering while doing it slightly worse,
+floating rejected rows that had reached a late round above live ones. `scripts/backfill-stage.ts` seeds rows that pre-date the column,
 from `status` (an `oa` row demonstrably reached an assessment) and from a short hand-checked list
 of threads that were actually read; rows in `applied` with no email evidence are left null rather
 than seeded to rank 0, because "nobody has read the mail" and "we read it and it hadn't moved" are
