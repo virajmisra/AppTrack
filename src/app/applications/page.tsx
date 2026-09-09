@@ -4,10 +4,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationsTable } from "@/components/applications-table";
 import { DetectedApplications } from "@/components/detected-applications";
+import { ActionNeeded } from "@/components/action-needed";
+import { hasOpenAction } from "@/lib/application-actions";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
 import { createManualApplication } from "./actions";
+
+// The "Action needed" strip decides urgency against `nowSeed`, which is this render's clock. A
+// prerendered page would bake that seed at build time and quietly go on calling a passed deadline
+// "due today", so the page has to be rendered per request — same reason /research is dynamic.
+// It also means a row patched directly in the database shows up without waiting on a revalidate.
+export const dynamic = "force-dynamic";
 
 // Groups rows by how far along the pipeline they are, so live/active ones surface above
 // dead ones — rejected sinks to the bottom regardless of how recently it happened.
@@ -20,7 +28,12 @@ const STATUS_RANK: Record<ApplicationStatus, number> = {
 };
 
 async function loadApplications(): Promise<
-  { applications: ApplicationRowData[]; pendingDetections: Application[] } | { setupError: string }
+  | {
+      applications: ApplicationRowData[];
+      pendingDetections: Application[];
+      actionable: Application[];
+    }
+  | { setupError: string }
 > {
   try {
     const supabase = getSupabaseServerClient();
@@ -48,7 +61,11 @@ async function loadApplications(): Promise<
       .sort(sortByPipeline)
       .map((app) => ({ ...app, interviewFit: getInterviewFit(app.company, fitIndex) }));
 
-    return { applications, pendingDetections };
+    // Rows still waiting on the user, from the whole table — an action matters just as much on a
+    // row that is also queued for detection review, and the ordering is the strip's own job.
+    const actionable = all.filter(hasOpenAction);
+
+    return { applications, pendingDetections, actionable };
   } catch (err) {
     return { setupError: err instanceof Error ? err.message : "Unknown setup error" };
   }
@@ -56,6 +73,9 @@ async function loadApplications(): Promise<
 
 export default async function ApplicationsPage() {
   const result = await loadApplications();
+  // Seeded once here so the strip's urgency ordering and colours are identical in the SSR pass
+  // and the first client render; see the note in `action-needed.tsx`.
+  const nowSeed = new Date().toISOString();
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
@@ -66,6 +86,10 @@ export default async function ApplicationsPage() {
           email, or added manually.
         </p>
       </div>
+
+      {!("setupError" in result) && result.actionable.length > 0 && (
+        <ActionNeeded rows={result.actionable} nowSeed={nowSeed} />
+      )}
 
       {!("setupError" in result) && result.pendingDetections.length > 0 && (
         <DetectedApplications rows={result.pendingDetections} />

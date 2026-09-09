@@ -36,6 +36,17 @@ export interface EmailClassification {
   /** "high" only when the company and role are both unambiguous and the email plainly states
    * what happened; "low" queues the row for a one-click confirm on the Applications page. */
   confidence: "high" | "low";
+  /** What this email asks the *user* to do, in one sentence, or null when it asks nothing —
+   * which is most mail. Orthogonal to `status`: an assessment invitation and its completion
+   * receipt are both `status: "oa"`, and the difference between them is entirely here. */
+  actionNeeded?: string | null;
+  /** `yyyy-mm-dd` deadline for `actionNeeded` when the email states or implies one ("within 3
+   * days of submitting your application" against a known apply date resolves to a date). Null
+   * for a genuinely open-ended request — never guess, since an invented deadline shows red. */
+  actionDueAt?: string | null;
+  /** True when this email discharges whatever was outstanding: a completion receipt, a
+   * confirmation that the form came through, or any email making the earlier ask moot. */
+  clearsAction?: boolean;
 }
 
 const APPLICATION_STATUSES: ApplicationStatus[] = [
@@ -65,6 +76,11 @@ export function parseEmailClassification(value: unknown): EmailClassification | 
     jobUrl: optionalString(v.jobUrl),
     status: v.status,
     confidence: v.confidence,
+    // Action fields are optional: an older caller that doesn't send them simply raises and
+    // clears nothing, which is the pre-0006 behaviour.
+    actionNeeded: optionalString(v.actionNeeded),
+    actionDueAt: optionalString(v.actionDueAt),
+    clearsAction: v.clearsAction === true,
   };
 }
 
@@ -89,6 +105,9 @@ export function classificationToParsed(
     appliedOn: (email.date || new Date().toISOString()).slice(0, 10),
     confidence: classification.roleTitle ? classification.confidence : "low",
     subject: email.subject,
+    actionNeeded: classification.actionNeeded ?? null,
+    actionDueAt: classification.actionDueAt ?? null,
+    clearsAction: classification.clearsAction === true,
   };
 }
 
@@ -109,6 +128,13 @@ export interface ParsedApplicationEmail {
    * missing — the reconcile step queues it for a one-click confirm. */
   confidence: "high" | "low";
   subject: string;
+  /** Carried straight through from the session's reading; see `EmailClassification`. The
+   * heuristic parser never sets these — reading an obligation off an email is exactly the kind
+   * of judgment the marker lists get wrong — so a heuristic parse neither raises nor clears an
+   * action. */
+  actionNeeded: string | null;
+  actionDueAt: string | null;
+  clearsAction: boolean;
 }
 
 /** Third-party recruiting platforms. Mail from these is almost always transactional (a real
@@ -472,6 +498,9 @@ export function parseConfirmationEmail(email: RawEmail): ParsedApplicationEmail 
     appliedOn,
     confidence,
     subject,
+    actionNeeded: null,
+    actionDueAt: null,
+    clearsAction: false,
   };
 }
 

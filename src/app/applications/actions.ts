@@ -111,6 +111,26 @@ export async function dismissDetectedApplication(applicationId: string) {
   revalidatePath("/");
 }
 
+/** Mark an outstanding action done, from the "Action needed" strip. Deliberately not a status
+ * change: finishing an assessment says nothing about whether you passed it, so the row keeps
+ * whatever `status` it had and simply stops asking anything of you. The next email that raises
+ * something can set it again. */
+export async function clearApplicationAction(applicationId: string) {
+  const supabase = getSupabaseServerClient();
+  const { error } = await supabase
+    .from("applications")
+    .update({
+      action_needed: null,
+      action_due_at: null,
+      action_raised_at: null,
+      action_source_ref: null,
+    })
+    .eq("id", applicationId);
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/applications");
+}
+
 export async function updateApplicationStatus(applicationId: string, status: ApplicationStatus) {
   const supabase = getSupabaseServerClient();
   const now = new Date().toISOString();

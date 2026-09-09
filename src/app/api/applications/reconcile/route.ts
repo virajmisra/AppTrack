@@ -52,7 +52,27 @@ export async function GET() {
         confidence:
           "\"high\" | \"low\" — \"high\" only when company and role are both unambiguous " +
           "and the email plainly states what happened. \"low\" queues it for a one-click confirm.",
+        actionNeeded:
+          "string|null — what this email asks the USER to do, in one imperative sentence " +
+          "(\"Complete the pymetrics games\"). Null for the great majority of mail, which asks " +
+          "nothing. This is independent of `status`: an assessment invitation and its " +
+          "completion receipt are both \"oa\", and only this field tells them apart. Word the " +
+          "same task the same way across an invitation and its reminders so a re-send is " +
+          "recognised rather than overwriting the deadline the first one stated.",
+        actionDueAt:
+          "string|null — yyyy-mm-dd, when the email states or implies a deadline. Resolve " +
+          "relative wording against the email's own date (\"within 3 days of submitting your " +
+          "application\"). Null for a genuinely open-ended ask — never guess one, because a " +
+          "date that passes renders the row red and cries wolf.",
+        clearsAction:
+          "boolean — true when this email discharges whatever was outstanding: a completion " +
+          "receipt, a \"we received your form\", or anything making the earlier ask moot. A " +
+          "rejection clears the action on its own, so it need not be set there.",
       },
+      actionNote:
+        "An email about an application already in the tracker is no longer discarded — it is " +
+        "how an outstanding action gets raised and cleared. Post the whole window, including " +
+        "follow-ups to applications you know are already recorded.",
     },
   });
 }
@@ -105,7 +125,12 @@ export async function POST(request: Request) {
 
   try {
     const summary = await reconcileConfirmationEmails(emails, sinceHint);
-    if (summary.insertedConfirmed > 0 || summary.insertedPending > 0) {
+    if (
+      summary.insertedConfirmed > 0 ||
+      summary.insertedPending > 0 ||
+      summary.actionsSet > 0 ||
+      summary.actionsCleared > 0
+    ) {
       revalidatePath("/");
       revalidatePath("/applications");
     }

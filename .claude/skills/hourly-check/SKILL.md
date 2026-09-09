@@ -103,7 +103,10 @@ Then **read each email yourself** and POST it back with your reading attached:
       "roleTitle": "Spring 2027 Software Engineering Internships",
       "jobUrl": null,
       "status": "rejected",
-      "confidence": "high"
+      "confidence": "high",
+      "actionNeeded": null,
+      "actionDueAt": null,
+      "clearsAction": false
     }
 } ] }
 ```
@@ -121,13 +124,33 @@ rather than relying on this example. In short:
   turn-down is `rejected` however politely it is worded.
 - `confidence` — `high` only when company and role are both unambiguous and the email plainly
   states what happened.
+- `actionNeeded` — **what the email asks *the user* to do**, one imperative sentence
+  ("Complete the pymetrics games"), or null when it asks nothing, which is most mail. This is
+  independent of `status`: an assessment invitation and its completion receipt are both `oa`, and
+  this field is the only thing that separates them. Word the same task identically across an
+  invitation and its reminders, so a re-send is recognised instead of clobbering the deadline the
+  first one stated.
+- `actionDueAt` — `yyyy-mm-dd`, when the email states or implies one. Resolve relative wording
+  against the email's own date ("completion for the games is within 3 days of submitting your
+  application"). **Null for a genuinely open-ended ask** — an invented deadline turns the row red
+  and cries wolf.
+- `clearsAction` — true when the email discharges what was outstanding: a completion receipt, a
+  "we received your form", or anything making the earlier ask moot. A `rejected` status clears the
+  action by itself.
+
+**Post the whole window, including mail about applications already in the tracker.** Those used to
+be discarded as duplicates; they are now the only way an action gets raised or cleared. This is
+the step that catches the assessment you were invited to and never took.
 
 The endpoint resolves the company against `target-companies.json`, links a posting, and writes an
 `applications` row — high-confidence auto-confirmed, the rest queued in the amber "Detected" strip
 on the Applications page for a one-click confirm. It dedupes on the Gmail message id, so
-re-running over the same window is safe.
+re-running over the same window is safe. An email matching a row that already exists no longer
+inserts anything, but it does update that row's outstanding action — which surfaces in the
+**"Action needed" strip** at the top of the Applications page, overdue items first.
 
-This is how completed applications leave the Postings tab without anyone clicking anything.
+This is how completed applications leave the Postings tab without anyone clicking anything, and
+how the things still waiting on the user stay visible instead of decaying inside a stale `oa`.
 
 **Why you classify rather than a parser:** `src/lib/application-emails.ts` still holds a keyword
 and regex parser, and it is the fallback for any email posted *without* a `classification` — but

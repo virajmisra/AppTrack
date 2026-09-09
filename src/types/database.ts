@@ -85,6 +85,16 @@ export interface Application {
   review_state: ApplicationReviewState;
   /** Gmail message id for email-detected rows; dedupe key for the reconcile pipeline. */
   source_ref: string | null;
+  /** What the *user* still owes this application, in one sentence; null when nothing is owed.
+   * Independent of `status`, which says how far along the application is rather than who is
+   * waiting on whom. See migration 0006 and `src/lib/application-actions.ts`. */
+  action_needed: string | null;
+  /** `yyyy-mm-dd` deadline for `action_needed`, when the email stated one. Null = open-ended,
+   * which is never treated as overdue. */
+  action_due_at: string | null;
+  action_raised_at: string | null;
+  /** Gmail message id of the email that raised the action, mirroring `source_ref`. */
+  action_source_ref: string | null;
 }
 
 /** An `Application` plus its company's interview tier, resolved on the server so the client

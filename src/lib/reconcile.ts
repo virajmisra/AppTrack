@@ -13,6 +13,7 @@ import {
   type RawEmail,
   type ParsedApplicationEmail,
 } from "@/lib/application-emails";
+import { deriveActionUpdate, type ApplicationActionFields } from "@/lib/application-actions";
 import type { ApplicationStatus, Posting } from "@/types/database";
 
 const RECONCILE_WATERMARK_KEY = "last_application_reconcile_at";
@@ -71,7 +72,12 @@ type ExistingApplication = {
   job_url: string | null;
   posting_id: string | null;
   source_ref: string | null;
-};
+} & ApplicationActionFields;
+
+/** `as const` matters: supabase-js infers the row type from the *literal* select string, so a
+ * plain `string` collapses the result to an error type. */
+const EXISTING_COLUMNS =
+  "id, company, role_title, job_url, posting_id, source_ref, action_needed, action_due_at, action_raised_at, action_source_ref" as const;
 
 type CandidatePosting = Pick<Posting, "id" | "company" | "title" | "url">;
 
@@ -85,6 +91,8 @@ export interface ReconcileRowResult {
     | "inserted_pending"
     | "skipped_duplicate_email"
     | "skipped_already_tracked"
+    | "action_set"
+    | "action_cleared"
     | "error";
   postingLinked: boolean;
   detail?: string;
@@ -97,6 +105,10 @@ export interface ReconcileSummary {
   insertedPending: number;
   skippedDuplicateEmail: number;
   skippedAlreadyTracked: number;
+  /** Emails that raised a new "you still owe this" action on a row that already existed. */
+  actionsSet: number;
+  /** Emails that discharged one (a completion receipt, or a rejection closing the application). */
+  actionsCleared: number;
   errors: number;
   watermark: string;
   rows: ReconcileRowResult[];
@@ -120,23 +132,66 @@ async function setReconcileWatermark(at: string): Promise<void> {
     .upsert({ key: RECONCILE_WATERMARK_KEY, value: { at }, updated_at: new Date().toISOString() });
 }
 
-/** True if this parsed email is already represented by an application row — same confirmation
- * email, same linked posting, exact job URL, or same company + strongly-overlapping role title. */
-function alreadyTracked(
+/** The application row this parsed email already belongs to, or null — matched on the same
+ * confirmation email, the same linked posting, an exact job URL, or same company +
+ * strongly-overlapping role title.
+ *
+ * Returns the row rather than a boolean because a follow-up email about an application we already
+ * track is not noise to be dropped: it is where "you still owe them an assessment" and "you've
+ * now done it" both live. Skipping those outright is how a lapsed pymetrics invitation and a
+ * half-finished <COMPANY_9> request both went unnoticed. */
+function findTrackedApplication(
   parsed: ParsedApplicationEmail,
   linkedPostingId: string | null,
   existing: ExistingApplication[]
-): boolean {
+): ExistingApplication | null {
   const parsedCompany = normalizeCompanyName(parsed.company);
   const parsedUrl = parsed.jobUrl ? jobIdentityKey(parsed.jobUrl) : null;
 
-  return existing.some((app) => {
+  return existing.find((app) => {
     if (app.source_ref && app.source_ref === parsed.emailId) return true;
     if (linkedPostingId && app.posting_id === linkedPostingId) return true;
     if (parsedUrl && app.job_url && jobIdentityKey(app.job_url) === parsedUrl) return true;
     if (normalizeCompanyName(app.company) !== parsedCompany) return false;
     return titleOverlapRatio(parsed.roleTitle, app.role_title) >= TITLE_MATCH_THRESHOLD;
-  });
+  }) ?? null;
+}
+
+/**
+ * Apply one email's reading of what the user still owes to an application row that already
+ * exists, mutating `tracked` in place so a later email in the same batch sees the new state
+ * (an invitation and its completion receipt routinely arrive in one window — EY's landed two
+ * hours apart).
+ *
+ * Returns the outcome to report, or null when the email changed nothing.
+ */
+async function applyActionUpdate(
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  parsed: ParsedApplicationEmail,
+  tracked: ExistingApplication
+): Promise<"action_set" | "action_cleared" | null> {
+  const update = deriveActionUpdate(
+    {
+      status: parsed.status,
+      actionNeeded: parsed.actionNeeded,
+      actionDueAt: parsed.actionDueAt,
+      clearsAction: parsed.clearsAction,
+    },
+    tracked,
+    { id: parsed.emailId, date: `${parsed.appliedOn}T12:00:00Z` }
+  );
+  if (!update) return null;
+
+  const { error } = await supabase
+    .from("applications")
+    .update(update)
+    .eq("id", tracked.id);
+  // A failed action write must not fail the whole run: the row itself is correct, and the next
+  // hourly check will re-read the same email and try again.
+  if (error) return null;
+
+  Object.assign(tracked, update);
+  return update.action_needed ? "action_set" : "action_cleared";
 }
 
 /**
@@ -148,7 +203,11 @@ function alreadyTracked(
  * - High-confidence parses become `review_state: "confirmed"` rows immediately; low-confidence
  *   ones become `review_state: "pending"` for a one-click confirm on the Applications page.
  * - Idempotent: an email whose id is already on a row (or that matches an existing application)
- *   is skipped, so re-running over the same inbox window is safe.
+ *   never inserts a second row, so re-running over the same inbox window is safe.
+ * - An email about an application we already track still updates that row's outstanding action
+ *   (`action_needed` and friends) — raising one when the email asks for something, clearing it
+ *   when a completion receipt or a rejection arrives. That is the only thing a follow-up email
+ *   is allowed to change; status, company and role stay as first recorded.
  *
  * `sinceHint` (optional) seeds the watermark when no emails come back, so an empty run still
  * advances the "last checked" marker.
@@ -162,7 +221,7 @@ export async function reconcileConfirmationEmails(
   const [applicationsRes, postingsRes, canonicalNames] = await Promise.all([
     supabase
       .from("applications")
-      .select("id, company, role_title, job_url, posting_id, source_ref"),
+      .select(EXISTING_COLUMNS),
     supabase
       .from("postings")
       .select("id, company, title, url")
@@ -206,25 +265,23 @@ export async function reconcileConfirmationEmails(
     );
     const linkedPostingId = linkedPosting?.id ?? null;
 
-    if (existing.some((app) => app.source_ref === parsed.emailId)) {
+    const tracked = findTrackedApplication(parsed, linkedPostingId, existing);
+    if (tracked) {
+      // The email belongs to an application we already have. Historically this was the end of the
+      // road, which silently discarded every assessment invitation and completion receipt that
+      // arrived after the initial confirmation. Now it is the point where the row's outstanding
+      // action is raised or discharged; the row itself is still never duplicated.
+      const outcome = await applyActionUpdate(supabase, parsed, tracked);
       rows.push({
         emailId: parsed.emailId,
         company: parsed.company,
         roleTitle: parsed.roleTitle,
         status: parsed.status,
-        outcome: "skipped_duplicate_email",
-        postingLinked: Boolean(linkedPostingId),
-      });
-      continue;
-    }
-
-    if (alreadyTracked(parsed, linkedPostingId, existing)) {
-      rows.push({
-        emailId: parsed.emailId,
-        company: parsed.company,
-        roleTitle: parsed.roleTitle,
-        status: parsed.status,
-        outcome: "skipped_already_tracked",
+        outcome:
+          outcome ??
+          (tracked.source_ref === parsed.emailId
+            ? "skipped_duplicate_email"
+            : "skipped_already_tracked"),
         postingLinked: Boolean(linkedPostingId),
       });
       continue;
@@ -246,8 +303,14 @@ export async function reconcileConfirmationEmails(
         review_state: reviewState,
         source_ref: parsed.emailId,
         notes: `Auto-detected from a confirmation email ("${parsed.subject.slice(0, 120)}").`,
+        // A first email can already carry an obligation (an assessment invitation for a role we
+        // had never seen a confirmation for). `clearsAction` is meaningless on a new row.
+        action_needed: parsed.actionNeeded,
+        action_due_at: parsed.actionNeeded ? parsed.actionDueAt : null,
+        action_raised_at: parsed.actionNeeded ? email.date : null,
+        action_source_ref: parsed.actionNeeded ? parsed.emailId : null,
       })
-      .select("id, company, role_title, job_url, posting_id, source_ref")
+      .select(EXISTING_COLUMNS)
       .single();
 
     if (insertError || !inserted) {
@@ -299,6 +362,8 @@ export async function reconcileConfirmationEmails(
     insertedPending: rows.filter((r) => r.outcome === "inserted_pending").length,
     skippedDuplicateEmail: rows.filter((r) => r.outcome === "skipped_duplicate_email").length,
     skippedAlreadyTracked: rows.filter((r) => r.outcome === "skipped_already_tracked").length,
+    actionsSet: rows.filter((r) => r.outcome === "action_set").length,
+    actionsCleared: rows.filter((r) => r.outcome === "action_cleared").length,
     errors: rows.filter((r) => r.outcome === "error").length,
     watermark,
     rows,
