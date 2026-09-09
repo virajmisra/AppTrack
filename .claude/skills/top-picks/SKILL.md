@@ -117,6 +117,29 @@ deadline or rolling-review language in the description).
 - **Do not pad to five.** If only three are genuinely worth the user's evening, give three and say
   what the pool was short on.
 
+## 5a. Say what each interview loop is
+
+Every pick must describe **what that company's interview process actually consists of** — the
+rounds, their content, and roughly how long they take. The tier alone does not carry this: a
+`ready_now` label says the loop is passable, not whether it is one behavioural conversation or a
+CodeSignal round followed by a system-design hour, and that difference changes both which posting
+is worth an evening first and how the user should prepare for it.
+
+The research is normally already written. `company-tiers.json` stores a per-company `why` — a
+sentence or three on that company's real internship loop, produced by the hourly check's research
+pass — so read it out of there rather than re-searching:
+
+```
+jq -r --arg c "Verkada" '.tiers|to_entries[]|.value.groups[]?.companies[]?|select(type=="object" and .name==$c)|.why' company-tiers.json
+```
+
+When a company has **no** write-up of its own — a bare string in the tier file, or an `unrated`
+company — say the loop is not documented, rather than describing the tier's or the batch's generic
+note as though it were research into that company. That is the same honesty rule the research
+popover already follows, and the same instinct as reporting an unresearched company as "unrated"
+instead of guessing a tier. Doing a fresh WebSearch for one undocumented pick is fine; do not turn
+the ranking step into a research pass for all five.
+
 ## 6. Write `top-picks.json`
 
 The picks are not just a chat message: `top-picks.json` at the repo root is what gives those rows
@@ -138,6 +161,7 @@ being purple.
       "why": "One or two sentences. This is the line printed in purple under the title.",
       "matches": ["Posting: \"...\" / Resume: ..."],
       "gap": "The one real gap, stated plainly.",
+      "interview": "What this company's loop actually consists of — the rounds and their content.",
       "urgency": "A stated deadline, or how close it is to leaving the 30-day window."
     }
   ]
@@ -148,9 +172,10 @@ Take `postingId` and `url` straight from the pool JSON — `src/lib/top-picks.ts
 first, the URL next, and normalized company+title last, so a pick written without ids still lands
 but can be shadowed by a sibling req at the same company. `why` is the line the row itself prints, so it has to stand alone:
 name the thing that makes this posting worth an evening, not a generic compliment. `matches`,
-`gap` and `urgency` are **also user-visible** — clicking the badge opens them in a popover — so
-write them for the user rather than as an archival note to yourself, and keep `gap` honest: it is
-the one thing stopping the pick being a sure bet, shown right under the evidence for it. The file is gitignored (it names the candidate's own gaps and the repo is
+`gap`, `interview` and `urgency` are **also user-visible** — clicking the badge opens them in a
+popover — so write them for the user rather than as an archival note to yourself, and keep `gap`
+honest: it is the one thing stopping the pick being a sure bet, shown right under the evidence for
+it. The file is gitignored (it names the candidate's own gaps and the repo is
 public); `top-picks.example.json` is the committed stand-in.
 
 Fewer than five picks means fewer than five entries. Never pad the file to five any more than you
@@ -164,6 +189,7 @@ posting is, and the URL. Then:
 - **two or three concrete matches**, each naming the resume item *and* the posting requirement it
   answers
 - **the one real gap**, stated plainly
+- **what the interview loop consists of**, or that it isn't documented
 - **one line on why it can't wait**, if there is a genuine reason
 
 Close by offering to stage the top picks with `stage-application`. That skill lists postings for

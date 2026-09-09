@@ -25,6 +25,12 @@ export interface TopPick {
   matches?: string[];
   /** The one real gap, stated plainly. Recorded so a pick can't quietly overstate the fit. */
   gap?: string;
+  /** What this company's interview loop actually consists of — the rounds, their content, and how
+   * long they take. Sourced from the company's `why` write-up in `company-tiers.json` when it has
+   * one; says the loop is undocumented when it does not, rather than passing the tier's generic
+   * note off as research into this company. Optional only because a company can genuinely have no
+   * public reports, never as licence to skip it when the research exists. */
+  interview?: string;
   /** Why it can't wait — a stated deadline, or how close it is to leaving the 30-day window. */
   urgency?: string;
 }
@@ -50,6 +56,7 @@ export interface TopPickMark {
   why: string;
   matches?: string[];
   gap?: string;
+  interview?: string;
   urgency?: string;
 }
 
@@ -101,6 +108,7 @@ export function buildTopPickIndex(file: Partial<TopPicksFile> | null | undefined
       // each section on presence alone instead of re-checking for emptiness.
       ...(pick.matches?.length ? { matches: pick.matches } : {}),
       ...(pick.gap ? { gap: pick.gap } : {}),
+      ...(pick.interview ? { interview: pick.interview } : {}),
       ...(pick.urgency ? { urgency: pick.urgency } : {}),
     };
 

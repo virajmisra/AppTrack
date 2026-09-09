@@ -74,6 +74,7 @@ test("the mark carries the full reasoning, and omits the parts a pick didn't rec
         why: "Graduation window fits.",
         matches: ["Posting: LLM-powered applications / Resume: the vLLM classification pipeline."],
         gap: "They ask PyTorch first; the resume lists TensorFlow.",
+        interview: "A recruiter screen, one CoderPad round of LeetCode mediums, then a system-design hour.",
         urgency: "$55/hour is the top of the ML intern range.",
       },
       { rank: 2, company: "Zip", title: "Software Engineer Intern", postingId: "bare", why: "Stack match.", matches: [] },
@@ -83,12 +84,14 @@ test("the mark carries the full reasoning, and omits the parts a pick didn't rec
   const full = index.byPostingId.get("full");
   assert.equal(full?.matches?.length, 1);
   assert.match(full?.gap ?? "", /PyTorch/);
+  assert.match(full?.interview ?? "", /CoderPad/);
   assert.match(full?.urgency ?? "", /\$55/);
 
   const bare = index.byPostingId.get("bare");
   assert.equal(bare?.why, "Stack match.");
   assert.equal("matches" in (bare ?? {}), false, "an empty matches array should be dropped");
   assert.equal("gap" in (bare ?? {}), false);
+  assert.equal("interview" in (bare ?? {}), false);
   assert.equal("urgency" in (bare ?? {}), false);
 });
 

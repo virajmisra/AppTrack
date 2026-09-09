@@ -8,8 +8,8 @@ import type { TopPickMark } from "@/lib/top-picks";
 
 /**
  * The `★<rank>` badge, made explainable: clicking it opens the reasoning behind the pick —
- * the headline reason, the resume-item / requirement pairs behind it, the one real gap, and why
- * it can't wait.
+ * the headline reason, the resume-item / requirement pairs behind it, the one real gap, what the
+ * company's interview loop actually consists of, and why it can't wait.
  *
  * Same interaction as `CompanyResearchPopover` (click, not hover, so it works on touch and can be
  * read at leisure without the panel chasing the pointer; Base UI handles the focus trap, Escape
@@ -86,6 +86,15 @@ export function TopPickPopover({
                   Gap
                 </h3>
                 <p className="mt-1 text-xs leading-snug text-muted-foreground">{pick.gap}</p>
+              </section>
+            )}
+
+            {pick.interview && (
+              <section className="mt-3">
+                <h3 className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                  Interview process
+                </h3>
+                <p className="mt-1 text-xs leading-snug text-muted-foreground">{pick.interview}</p>
               </section>
             )}
 

@@ -13,6 +13,7 @@
         "Posting: the requirement, quoted / Resume: the item that proves it. Both sides named, or it is not a match."
       ],
       "gap": "The one real requirement the resume does not evidence, stated plainly rather than stretched to fit.",
+      "interview": "What this company's interview loop actually consists of, drawn from its write-up in company-tiers.json — e.g. a recruiter screen, one CoderPad round of LeetCode mediums and a system-design hour, over about three weeks. Say the loop is undocumented when the company has no write-up of its own.",
       "urgency": "A stated deadline, or how close the posting is to leaving the 30-day window. Omit when there is no genuine reason it can't wait."
     }
   ]
