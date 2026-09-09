@@ -95,6 +95,21 @@ export interface Application {
   action_raised_at: string | null;
   /** Gmail message id of the email that raised the action, mirroring `source_ref`. */
   action_source_ref: string | null;
+  /** How far through the company's interview process this application actually got, as an
+   * ordinal on the generic ladder in `src/lib/application-stage.ts`. Null = nothing recorded
+   * beyond the submission itself. A **high-water mark**: a rejection never lowers it, because
+   * losing at the final round and losing at the resume screen are different outcomes and this is
+   * the only column that tells them apart. See migration 0007. */
+  stage_rank: number | null;
+  /** The company's own name for that stage ("Rembrandt Profile submitted"), which the generic
+   * rung name cannot carry. */
+  stage_label: string | null;
+  /** Rounds in the whole loop when known, usually from company-tiers.json. Null = unknown, which
+   * renders as "First round" rather than a fabricated "Round 1 of 4". */
+  stage_total: number | null;
+  stage_reached_at: string | null;
+  /** Gmail message id evidencing the stage, mirroring `source_ref` and `action_source_ref`. */
+  stage_source_ref: string | null;
 }
 
 /** An `Application` plus its company's interview tier, resolved on the server so the client

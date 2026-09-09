@@ -64,11 +64,37 @@ export async function GET() {
           "relative wording against the email's own date (\"within 3 days of submitting your " +
           "application\"). Null for a genuinely open-ended ask — never guess one, because a " +
           "date that passes renders the row red and cries wolf.",
+        stageRank:
+          "number|null — 0-6, how far this application has actually got, on a ladder that makes " +
+          "companies with differently-named rounds comparable. 0 submitted (received, nobody has " +
+          "looked); 1 resume screen cleared (they reviewed it and named a next step); 2 " +
+          "assessment (an OA, personality profile or take-home issued, or submitted and under " +
+          "review); 3 first round (first live human round — recruiter or first technical); 4 " +
+          "later round (second technical, team fit, hiring manager); 5 final round (onsite, " +
+          "super day, final panel); 6 offer. This is SEPARATE from `status` and from " +
+          "`actionNeeded`: <COMPANY_9>'s \"complete the <ASSESSMENT_NAME> Profile\" advanced the stage AND " +
+          "raised an action, its \"<ASSESSMENT_NAME> Received\" cleared the action AND advanced the " +
+          "stage, and its \"we need more time\" nudge did neither. Null when the email genuinely " +
+          "says nothing about progress — never guess an advancement, and note that a rejection " +
+          "should carry the stage it died at, not 0.",
+        stageLabel:
+          "string|null — the company's own name for that stage, in a few words (\"<ASSESSMENT_NAME> " +
+          "Profile submitted\", \"CodeSignal OA issued\", \"Super Day\"). The rank alone loses " +
+          "what actually happened.",
+        stageTotal:
+          "number|null — how many rounds the whole loop has, if the email or the known process " +
+          "says. Null when unknown; do not estimate, because a wrong denominator renders as a " +
+          "confident \"Round 2 of 3\" that is simply false.",
         clearsAction:
           "boolean — true when this email discharges whatever was outstanding: a completion " +
           "receipt, a \"we received your form\", or anything making the earlier ask moot. A " +
           "rejection clears the action on its own, so it need not be set there.",
       },
+      stageNote:
+        "The stage is a high-water mark and never moves backwards, so an out-of-order nudge " +
+        "cannot undo real progress — report what the email says and let the endpoint fold it in. " +
+        "Do post follow-up mail about applications already tracked: an advancement almost always " +
+        "arrives on a row that already exists.",
       actionNote:
         "An email about an application already in the tracker is no longer discarded — it is " +
         "how an outstanding action gets raised and cleared. Post the whole window, including " +

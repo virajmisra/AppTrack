@@ -14,6 +14,7 @@ import {
   type ParsedApplicationEmail,
 } from "@/lib/application-emails";
 import { deriveActionUpdate, type ApplicationActionFields } from "@/lib/application-actions";
+import { deriveStageUpdate, stageName, type ApplicationStageFields } from "@/lib/application-stage";
 import type { ApplicationStatus, Posting } from "@/types/database";
 
 const RECONCILE_WATERMARK_KEY = "last_application_reconcile_at";
@@ -72,12 +73,12 @@ type ExistingApplication = {
   job_url: string | null;
   posting_id: string | null;
   source_ref: string | null;
-} & ApplicationActionFields;
+} & ApplicationActionFields & ApplicationStageFields;
 
 /** `as const` matters: supabase-js infers the row type from the *literal* select string, so a
  * plain `string` collapses the result to an error type. */
 const EXISTING_COLUMNS =
-  "id, company, role_title, job_url, posting_id, source_ref, action_needed, action_due_at, action_raised_at, action_source_ref" as const;
+  "id, company, role_title, job_url, posting_id, source_ref, action_needed, action_due_at, action_raised_at, action_source_ref, stage_rank, stage_label, stage_total, stage_reached_at, stage_source_ref" as const;
 
 type CandidatePosting = Pick<Posting, "id" | "company" | "title" | "url">;
 
@@ -93,6 +94,7 @@ export interface ReconcileRowResult {
     | "skipped_already_tracked"
     | "action_set"
     | "action_cleared"
+    | "stage_advanced"
     | "error";
   postingLinked: boolean;
   detail?: string;
@@ -105,6 +107,8 @@ export interface ReconcileSummary {
   insertedPending: number;
   skippedDuplicateEmail: number;
   skippedAlreadyTracked: number;
+  /** Emails that moved a tracked row further along its interview process. */
+  stagesAdvanced: number;
   /** Emails that raised a new "you still owe this" action on a row that already existed. */
   actionsSet: number;
   /** Emails that discharged one (a completion receipt, or a rejection closing the application). */
@@ -195,6 +199,40 @@ async function applyActionUpdate(
 }
 
 /**
+ * Apply one email's reading of *how far the application got* to a row that already exists,
+ * mutating `tracked` in place so a later email in the same batch compares against the new stage.
+ *
+ * This is separate from `applyActionUpdate` because the two answer different questions and move
+ * independently: <COMPANY_9>'s "complete the <ASSESSMENT_NAME> Profile" raised an action *and* advanced the
+ * stage, while its "<ASSESSMENT_NAME> Received" cleared the action and advanced the stage again, and its
+ * "we need more time" nudge did neither. Folding them together would have made one of those three
+ * wrong.
+ */
+async function applyStageUpdate(
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  parsed: ParsedApplicationEmail,
+  tracked: ExistingApplication
+): Promise<"stage_advanced" | null> {
+  const previousRank = tracked.stage_rank;
+  const update = deriveStageUpdate(
+    { stageRank: parsed.stageRank, stageLabel: parsed.stageLabel, stageTotal: parsed.stageTotal },
+    tracked,
+    { id: parsed.emailId, date: `${parsed.appliedOn}T12:00:00Z` }
+  );
+  if (!update) return null;
+
+  const { error } = await supabase.from("applications").update(update).eq("id", tracked.id);
+  // As with the action write: a failed stage write must not fail the run. The row itself is
+  // correct and the next hourly check re-reads the same email.
+  if (error) return null;
+
+  Object.assign(tracked, update);
+  // A round-count refinement is a real write but not an advancement, and reporting it as one
+  // would make the summary claim progress that did not happen.
+  return update.stage_rank !== previousRank ? "stage_advanced" : null;
+}
+
+/**
  * Turn a batch of inbound emails into `applications` rows.
  *
  * - Parses each email (`parseConfirmationEmail`); non-application mail is ignored.
@@ -270,8 +308,14 @@ export async function reconcileConfirmationEmails(
       // The email belongs to an application we already have. Historically this was the end of the
       // road, which silently discarded every assessment invitation and completion receipt that
       // arrived after the initial confirmation. Now it is the point where the row's outstanding
-      // action is raised or discharged; the row itself is still never duplicated.
-      const outcome = await applyActionUpdate(supabase, parsed, tracked);
+      // action is raised or discharged and where the row moves further along its interview
+      // process; the row itself is still never duplicated.
+      // Both run: one email routinely does both at once (<COMPANY_9>'s <ASSESSMENT_NAME> request advanced the
+      // stage *and* raised the action). The action is the more urgent thing to surface, so it
+      // wins the single `outcome` slot when both fired.
+      const stageOutcome = await applyStageUpdate(supabase, parsed, tracked);
+      const actionOutcome = await applyActionUpdate(supabase, parsed, tracked);
+      const outcome = actionOutcome ?? stageOutcome;
       rows.push({
         emailId: parsed.emailId,
         company: parsed.company,
@@ -309,6 +353,16 @@ export async function reconcileConfirmationEmails(
         action_due_at: parsed.actionNeeded ? parsed.actionDueAt : null,
         action_raised_at: parsed.actionNeeded ? email.date : null,
         action_source_ref: parsed.actionNeeded ? parsed.emailId : null,
+        // Likewise a first email can already be past submission — <COMPANY_7>'s "you have made it to
+        // the next step" was the first mail about that application we had classified at all.
+        // `stageRank: 0` is still recorded, because "submitted, and we know that's all" is a
+        // different statement from "nobody has read the mail yet".
+        stage_rank: parsed.stageRank,
+        stage_label:
+          parsed.stageRank === null ? null : parsed.stageLabel ?? stageName(parsed.stageRank),
+        stage_total: parsed.stageRank === null ? null : parsed.stageTotal,
+        stage_reached_at: parsed.stageRank === null ? null : `${parsed.appliedOn}T12:00:00Z`,
+        stage_source_ref: parsed.stageRank === null ? null : parsed.emailId,
       })
       .select(EXISTING_COLUMNS)
       .single();
@@ -362,6 +416,7 @@ export async function reconcileConfirmationEmails(
     insertedPending: rows.filter((r) => r.outcome === "inserted_pending").length,
     skippedDuplicateEmail: rows.filter((r) => r.outcome === "skipped_duplicate_email").length,
     skippedAlreadyTracked: rows.filter((r) => r.outcome === "skipped_already_tracked").length,
+    stagesAdvanced: rows.filter((r) => r.outcome === "stage_advanced").length,
     actionsSet: rows.filter((r) => r.outcome === "action_set").length,
     actionsCleared: rows.filter((r) => r.outcome === "action_cleared").length,
     errors: rows.filter((r) => r.outcome === "error").length,

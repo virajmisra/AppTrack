@@ -14,6 +14,8 @@ import {
 import { TIER_ORDER } from "@/lib/posting-filters";
 import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { StatusSelect } from "@/components/status-select";
+import { StageBadge } from "@/components/stage-badge";
+import { compareStageProgress } from "@/lib/application-stage";
 import { formatDate } from "@/lib/format";
 import type { ApplicationRowData, ApplicationSource } from "@/types/database";
 
@@ -25,10 +27,14 @@ const SOURCE_LABEL: Record<ApplicationSource, string> = {
 
 /** "pipeline" keeps the server's ordering (live rows above dead ones, rejected last);
  * "opportunity" regroups by company tier, best-first, preserving pipeline order inside a tier. */
-type SortMode = "pipeline" | "opportunity";
+/** "progress" ranks by how far each application actually got, furthest first. It is not the same
+ * as "pipeline": `status` puts every 'applied' row in one undifferentiated block, and this is the
+ * ordering that separates the ones that cleared a screen from the ones nobody has read yet. */
+type SortMode = "pipeline" | "progress" | "opportunity";
 
 const SORT_OPTIONS: SegmentedOption<SortMode>[] = [
   { value: "pipeline", label: "Pipeline" },
+  { value: "progress", label: "Progress" },
   { value: "opportunity", label: "Opportunity" },
 ];
 
@@ -39,6 +45,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicationRowData[] }) {
 
   const sorted = useMemo(() => {
     if (sortMode === "pipeline") return rows;
+    if (sortMode === "progress") return [...rows].sort(compareStageProgress);
     // `rows` arrives pipeline-sorted from the server, and Array.prototype.sort is stable, so
     // ranking on tier alone yields tier-then-pipeline without restating the pipeline comparator.
     return [...rows].sort(
@@ -65,6 +72,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicationRowData[] }) {
             <TableHead>Company</TableHead>
             <TableHead>Role</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead>Progress</TableHead>
             <TableHead>Applied</TableHead>
             <TableHead>Notes</TableHead>
             <TableHead>Source</TableHead>
@@ -98,6 +106,9 @@ export function ApplicationsTable({ rows }: { rows: ApplicationRowData[] }) {
               </TableCell>
               <TableCell>
                 <StatusSelect applicationId={application.id} status={application.status} />
+              </TableCell>
+              <TableCell>
+                <StageBadge stage={application} />
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {formatDate(application.date_applied)}

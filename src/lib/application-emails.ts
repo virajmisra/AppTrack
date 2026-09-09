@@ -47,6 +47,18 @@ export interface EmailClassification {
   /** True when this email discharges whatever was outstanding: a completion receipt, a
    * confirmation that the form came through, or any email making the earlier ask moot. */
   clearsAction?: boolean;
+  /** Where this email puts the application on the generic 0-6 ladder in `application-stage.ts`.
+   * Optional: a classification that omits it leaves the recorded stage untouched, so callers
+   * written before stages existed behave exactly as they did. Never lowers a recorded stage —
+   * `deriveStageUpdate` keeps the high-water mark, so an out-of-order "still reviewing" nudge
+   * cannot undo an assessment already submitted. */
+  stageRank?: number | null;
+  /** The company's own name for that stage ("<ASSESSMENT_NAME> Profile submitted"), which the generic
+   * rung name cannot carry. */
+  stageLabel?: string | null;
+  /** How many rounds the whole loop has, when the email or the research says so. Null = unknown,
+   * which renders as "First round" rather than a fabricated "Round 1 of 4". */
+  stageTotal?: number | null;
 }
 
 const APPLICATION_STATUSES: ApplicationStatus[] = [
@@ -81,6 +93,9 @@ export function parseEmailClassification(value: unknown): EmailClassification | 
     actionNeeded: optionalString(v.actionNeeded),
     actionDueAt: optionalString(v.actionDueAt),
     clearsAction: v.clearsAction === true,
+    stageRank: typeof v.stageRank === "number" ? v.stageRank : null,
+    stageLabel: optionalString(v.stageLabel),
+    stageTotal: typeof v.stageTotal === "number" ? v.stageTotal : null,
   };
 }
 
@@ -108,6 +123,9 @@ export function classificationToParsed(
     actionNeeded: classification.actionNeeded ?? null,
     actionDueAt: classification.actionDueAt ?? null,
     clearsAction: classification.clearsAction === true,
+    stageRank: classification.stageRank ?? null,
+    stageLabel: classification.stageLabel ?? null,
+    stageTotal: classification.stageTotal ?? null,
   };
 }
 
@@ -135,6 +153,11 @@ export interface ParsedApplicationEmail {
   actionNeeded: string | null;
   actionDueAt: string | null;
   clearsAction: boolean;
+  /** Where this email puts the application on the stage ladder; null when the email says nothing
+   * about it, which is the case for the heuristic parser and for most routine mail. */
+  stageRank: number | null;
+  stageLabel: string | null;
+  stageTotal: number | null;
 }
 
 /** Third-party recruiting platforms. Mail from these is almost always transactional (a real
@@ -501,6 +524,12 @@ export function parseConfirmationEmail(email: RawEmail): ParsedApplicationEmail 
     actionNeeded: null,
     actionDueAt: null,
     clearsAction: false,
+    // The keyword parser deliberately reads no stage. Inferring "you cleared a round" from set
+    // phrases is exactly the kind of guess that mis-files real mail, and a wrong advancement is
+    // worse than none: it would claim progress that never happened.
+    stageRank: null,
+    stageLabel: null,
+    stageTotal: null,
   };
 }
 
