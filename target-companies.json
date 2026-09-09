@@ -31,6 +31,9 @@
       "name": "Acumatica"
     },
     {
+      "name": "Acxiom"
+    },
+    {
       "name": "Adobe"
     },
     {
@@ -89,6 +92,9 @@
     },
     {
       "name": "Allegheny County"
+    },
+    {
+      "name": "Allen Control Systems"
     },
     {
       "name": "Allied Solutions"
@@ -220,6 +226,9 @@
     },
     {
       "name": "Aramark"
+    },
+    {
+      "name": "Aramco Americas"
     },
     {
       "name": "Arch Capital Group"
@@ -408,6 +417,9 @@
       "name": "BNY"
     },
     {
+      "name": "Boeing"
+    },
+    {
       "name": "Booz Allen"
     },
     {
@@ -453,6 +465,9 @@
       "name": "Brunswick"
     },
     {
+      "name": "Burlington Stores"
+    },
+    {
       "name": "Business Insider"
     },
     {
@@ -463,6 +478,9 @@
       "aliases": [
         "TikTok"
       ]
+    },
+    {
+      "name": "C.H. Robinson"
     },
     {
       "name": "C3.ai"
@@ -715,6 +733,9 @@
       "name": "Cotiviti"
     },
     {
+      "name": "COUNTRY Financial"
+    },
+    {
       "name": "Cox"
     },
     {
@@ -846,6 +867,9 @@
     },
     {
       "name": "DocuSign"
+    },
+    {
+      "name": "Dominion Energy"
     },
     {
       "name": "DoorDash"
@@ -983,6 +1007,9 @@
       "name": "Eragon"
     },
     {
+      "name": "Ercot"
+    },
+    {
       "name": "Ernst & Young",
       "aliases": [
         "EY"
@@ -1106,6 +1133,9 @@
       "name": "Flexport"
     },
     {
+      "name": "Formlabs"
+    },
+    {
       "name": "Forus"
     },
     {
@@ -1173,6 +1203,9 @@
     },
     {
       "name": "General Dynamics"
+    },
+    {
+      "name": "General Dynamics Mission Systems"
     },
     {
       "name": "General Dynamics UK"
@@ -1451,6 +1484,9 @@
       "name": "Institute of Foundation Models"
     },
     {
+      "name": "Intact"
+    },
+    {
       "name": "Integra FEC"
     },
     {
@@ -1618,6 +1654,9 @@
       "name": "LAXIR"
     },
     {
+      "name": "Léger"
+    },
+    {
       "name": "Leidos"
     },
     {
@@ -1679,9 +1718,6 @@
     },
     {
       "name": "Lyft"
-    },
-    {
-      "name": "Léger"
     },
     {
       "name": "M.C. Dean"
@@ -1763,6 +1799,9 @@
     },
     {
       "name": "Medtronic"
+    },
+    {
+      "name": "Meijer"
     },
     {
       "name": "Melius"
@@ -1901,6 +1940,9 @@
       "name": "MyEmployment"
     },
     {
+      "name": "Naïve"
+    },
+    {
       "name": "Nasdaq"
     },
     {
@@ -1925,9 +1967,6 @@
       ]
     },
     {
-      "name": "Naïve"
-    },
-    {
       "name": "NBCUniversal"
     },
     {
@@ -1935,6 +1974,9 @@
     },
     {
       "name": "Nebo"
+    },
+    {
+      "name": "Neighbor"
     },
     {
       "name": "NeoCognition"
@@ -2051,6 +2093,9 @@
       "name": "Omnis"
     },
     {
+      "name": "ONE Finance"
+    },
+    {
       "name": "ONEOK"
     },
     {
@@ -2133,6 +2178,9 @@
     },
     {
       "name": "Pentair"
+    },
+    {
+      "name": "Peraton"
     },
     {
       "name": "Perpay"
@@ -2240,6 +2288,9 @@
       "name": "Protech Automotive Solutions"
     },
     {
+      "name": "Protective Life"
+    },
+    {
       "name": "Protiviti"
     },
     {
@@ -2333,10 +2384,16 @@
       "name": "ResponsiveAds"
     },
     {
+      "name": "Revel"
+    },
+    {
       "name": "Revvity"
     },
     {
       "name": "Reyes Beverage Group"
+    },
+    {
+      "name": "RF-SMART"
     },
     {
       "name": "RFCUNY"
@@ -2477,6 +2534,9 @@
       "name": "SDSU Research Foundation"
     },
     {
+      "name": "Semgrep"
+    },
+    {
       "name": "Serval"
     },
     {
@@ -2594,6 +2654,9 @@
       "name": "Specter Aerospace"
     },
     {
+      "name": "Spirit AeroSystems"
+    },
+    {
       "name": "Spotify"
     },
     {
@@ -2684,6 +2747,9 @@
     },
     {
       "name": "T-Mobile"
+    },
+    {
+      "name": "Talos"
     },
     {
       "name": "Target",
@@ -2857,6 +2923,9 @@
       "name": "TribalScale"
     },
     {
+      "name": "Trimble"
+    },
+    {
       "name": "TRUMPF"
     },
     {
@@ -2879,6 +2948,9 @@
     },
     {
       "name": "Two Six Technologies"
+    },
+    {
+      "name": "U.S. Bank"
     },
     {
       "name": "U.S. Venture"
@@ -3010,6 +3082,9 @@
       "name": "VetsEZ"
     },
     {
+      "name": "Viam"
+    },
+    {
       "name": "Viridien"
     },
     {
@@ -3122,6 +3197,9 @@
     },
     {
       "name": "Yotta Labs"
+    },
+    {
+      "name": "Zaber Technologies"
     },
     {
       "name": "Zello"
