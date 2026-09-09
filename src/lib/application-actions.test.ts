@@ -6,6 +6,7 @@ import {
   describeActionUrgency,
   hasOpenAction,
   isSameAction,
+  localCalendarDate,
   sortByActionUrgency,
   type ApplicationActionFields,
 } from "./application-actions.ts";
@@ -78,6 +79,26 @@ test("describeActionUrgency survives an unparseable date rather than throwing", 
   assert.equal(report.urgency, "open");
   assert.equal(report.daysUntilDue, null);
   assert.equal(report.daysSinceRaised, null);
+});
+
+// The bug this catches shipped for about ten minutes: the page seeded urgency with
+// `new Date().toISOString()`, so from ~8pm ET onwards the UTC day had already rolled over and
+// every open action reported a day more lateness than it had. <COMPANY_5>'s 10-day-overdue
+// assessment rendered as 11. `localCalendarDate` is the fix, and the seed is a plain date.
+test("localCalendarDate returns the local day, not the UTC one", () => {
+  // 2026-09-08 21:30 in a UTC-5 zone is already the 9th in UTC.
+  const evening = new Date(2026, 8, 8, 21, 30, 0);
+  assert.equal(localCalendarDate(evening), "2026-09-08");
+  assert.equal(localCalendarDate(new Date(2026, 0, 5, 0, 1)), "2026-01-05");
+});
+
+test("describeActionUrgency counts whole days off a bare yyyy-mm-dd seed", () => {
+  const report = describeActionUrgency(
+    { action_due_at: "2026-08-29", action_raised_at: "2026-08-26T15:12:08Z" },
+    "2026-09-08"
+  );
+  assert.equal(report.daysUntilDue, -10);
+  assert.equal(report.daysSinceRaised, 13);
 });
 
 test("hasOpenAction ignores an empty or whitespace-only sentence", () => {

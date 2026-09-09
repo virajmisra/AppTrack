@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ApplicationsTable } from "@/components/applications-table";
 import { DetectedApplications } from "@/components/detected-applications";
 import { ActionNeeded } from "@/components/action-needed";
-import { hasOpenAction } from "@/lib/application-actions";
+import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
@@ -74,8 +74,10 @@ async function loadApplications(): Promise<
 export default async function ApplicationsPage() {
   const result = await loadApplications();
   // Seeded once here so the strip's urgency ordering and colours are identical in the SSR pass
-  // and the first client render; see the note in `action-needed.tsx`.
-  const nowSeed = new Date().toISOString();
+  // and the first client render; see the note in `action-needed.tsx`. A local calendar date
+  // rather than an ISO instant, because deadlines are days and the UTC day is the wrong day for
+  // the whole of the user's evening.
+  const nowSeed = localCalendarDate();
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">

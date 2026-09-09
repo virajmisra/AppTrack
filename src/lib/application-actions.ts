@@ -52,6 +52,25 @@ function dateOnly(iso: string): string {
 const DUE_SOON_DAYS = 2;
 
 /**
+ * Today's date in the running process's local timezone, as `yyyy-mm-dd`.
+ *
+ * Deadlines here are calendar days, so the comparison has to be against the day the *user* is
+ * living in. Seeding urgency with `new Date().toISOString()` instead compares against the UTC
+ * day, which is a different day for most of the user's evening: at 8pm ET on the 8th, UTC is
+ * already the 9th, and every open action silently gained a day of lateness. That is exactly what
+ * this returned before it existed — a 10-day-overdue assessment rendered as 11.
+ *
+ * Safe as an SSR seed because this app runs locally: the server process and the browser share a
+ * clock and a timezone, so the value the server stamps is the one the browser would compute.
+ */
+export function localCalendarDate(at: Date = new Date()): string {
+  const year = at.getFullYear();
+  const month = String(at.getMonth() + 1).padStart(2, "0");
+  const day = String(at.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * Classify an open action by how pressing it is.
  *
  * An action with no due date is never `overdue`, however old it is. Plenty of real requests carry

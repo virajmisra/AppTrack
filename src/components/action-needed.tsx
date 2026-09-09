@@ -126,11 +126,14 @@ function ActionItem({ row, nowSeed }: { row: ActionRow; nowSeed: string }) {
  * same whether the assessment invitation is unopened or the assessment was submitted weeks ago.
  * Two applications had already gone quiet inside that gap before this was built.
  *
- * `nowSeed` is the server's render time rather than `Date.now()`: urgency drives both the
+ * `nowSeed` is the server's render date rather than `Date.now()`: urgency drives both the
  * ordering and the colour of every row, so computing it from the client clock would mismatch
  * hydration. Seeding it is the same trick the Postings tab uses for date bucketing — and unlike
  * the relative-time chips, a "…" placeholder isn't an option when the value decides the layout.
- * Day-granular deadlines make the sub-second staleness of the seed irrelevant.
+ *
+ * It is a local `yyyy-mm-dd` from `localCalendarDate()`, not an ISO instant. Deadlines are
+ * calendar days, and a UTC instant makes every action a day later than it is for the whole of
+ * the user's evening.
  */
 export function ActionNeeded({ rows, nowSeed }: { rows: ActionRow[]; nowSeed: string }) {
   const sorted = useMemo(() => sortByActionUrgency(rows, nowSeed), [rows, nowSeed]);
