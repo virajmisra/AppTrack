@@ -336,6 +336,9 @@
       "name": "Barkback"
     },
     {
+      "name": "Barnes & Thornburg"
+    },
+    {
       "name": "Base Power"
     },
     {
@@ -676,6 +679,9 @@
       "name": "Cole Engineering Services"
     },
     {
+      "name": "Collier Aerospace"
+    },
+    {
       "name": "Comcast"
     },
     {
@@ -739,6 +745,9 @@
       "name": "COUNTRY Financial"
     },
     {
+      "name": "Covestro"
+    },
+    {
       "name": "Cox"
     },
     {
@@ -791,6 +800,9 @@
       ]
     },
     {
+      "name": "D2L"
+    },
+    {
       "name": "Daktronics"
     },
     {
@@ -821,6 +833,9 @@
       "name": "Definity Financial"
     },
     {
+      "name": "Dell Technologies"
+    },
+    {
       "name": "Deloitte"
     },
     {
@@ -831,6 +846,9 @@
     },
     {
       "name": "Delta Dental"
+    },
+    {
+      "name": "Delta Dental of Iowa"
     },
     {
       "name": "Denari"
@@ -873,6 +891,9 @@
     },
     {
       "name": "Dominion Energy"
+    },
+    {
+      "name": "Domino Data Lab"
     },
     {
       "name": "DoorDash"
@@ -986,6 +1007,9 @@
       "name": "Ensemble Health Partners"
     },
     {
+      "name": "Entegris"
+    },
+    {
       "name": "Entergy"
     },
     {
@@ -1089,6 +1113,9 @@
     },
     {
       "name": "FAST Enterprises"
+    },
+    {
+      "name": "Federated Insurance"
     },
     {
       "name": "Felix Magazine"
@@ -1262,6 +1289,9 @@
       "name": "Goldman Sachs"
     },
     {
+      "name": "GoMaterials"
+    },
+    {
       "name": "Google",
       "aliases": [
         "Alphabet"
@@ -1353,6 +1383,9 @@
     },
     {
       "name": "Hiverge"
+    },
+    {
+      "name": "HMH"
     },
     {
       "name": "HNTB"
@@ -1461,6 +1494,9 @@
     },
     {
       "name": "IMEG"
+    },
+    {
+      "name": "Immuta"
     },
     {
       "name": "Inbulks"
@@ -1604,6 +1640,9 @@
     },
     {
       "name": "Kastle AI"
+    },
+    {
+      "name": "Kensho"
     },
     {
       "name": "KeyBank"
@@ -1970,6 +2009,9 @@
       "name": "Nationwide"
     },
     {
+      "name": "NAV CANADA"
+    },
+    {
       "name": "Navy Federal",
       "aliases": [
         "Navy Federal Credit Union"
@@ -2060,6 +2102,9 @@
       "name": "Notion"
     },
     {
+      "name": "Nova-Tech"
+    },
+    {
       "name": "Novanta"
     },
     {
@@ -2139,6 +2184,12 @@
     },
     {
       "name": "Output Biosciences"
+    },
+    {
+      "name": "Ovintiv"
+    },
+    {
+      "name": "Pacific Fusion"
     },
     {
       "name": "PagerDuty"
@@ -2223,6 +2274,9 @@
     },
     {
       "name": "Phonic"
+    },
+    {
+      "name": "Pilot Company"
     },
     {
       "name": "PIMCO"
@@ -2316,6 +2370,9 @@
     },
     {
       "name": "PSP Investments"
+    },
+    {
+      "name": "Publicis Groupe"
     },
     {
       "name": "Pylon"
@@ -2480,6 +2537,9 @@
       "name": "S&B Engineers and Constructors"
     },
     {
+      "name": "S&P Global"
+    },
+    {
       "name": "Saab"
     },
     {
@@ -2514,6 +2574,9 @@
     },
     {
       "name": "SAP"
+    },
+    {
+      "name": "Saronic"
     },
     {
       "name": "Savannah River National Laboratory"
@@ -2567,6 +2630,9 @@
       "name": "Sherwin-Williams"
     },
     {
+      "name": "Shield AI"
+    },
+    {
       "name": "Shopify"
     },
     {
@@ -2612,6 +2678,9 @@
       "name": "Slack"
     },
     {
+      "name": "Smartly.io"
+    },
+    {
       "name": "Smiths Detection"
     },
     {
@@ -2628,6 +2697,9 @@
     },
     {
       "name": "Solid Power"
+    },
+    {
+      "name": "Solidigm"
     },
     {
       "name": "SoloPulse"
@@ -3046,6 +3118,9 @@
       "name": "Urban Science"
     },
     {
+      "name": "USAA"
+    },
+    {
       "name": "Valstad"
     },
     {
@@ -3080,6 +3155,9 @@
     },
     {
       "name": "Verizon"
+    },
+    {
+      "name": "Verizon Communications"
     },
     {
       "name": "Verkada"
