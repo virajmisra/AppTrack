@@ -339,13 +339,22 @@
       "name": "Barnes & Thornburg"
     },
     {
+      "name": "Barr"
+    },
+    {
       "name": "Base Power"
     },
     {
       "name": "Baseten"
     },
     {
+      "name": "BDC Venture Capital"
+    },
+    {
       "name": "Beacon Software"
+    },
+    {
+      "name": "Bedrock Robotics"
     },
     {
       "name": "Bee Sweet Citrus"
@@ -454,6 +463,9 @@
     },
     {
       "name": "Bree"
+    },
+    {
+      "name": "Brevan Howard"
     },
     {
       "name": "Brex"
@@ -712,6 +724,9 @@
       "name": "ConocoPhillips"
     },
     {
+      "name": "Constellation Energy"
+    },
+    {
       "name": "Continental Resources"
     },
     {
@@ -807,6 +822,9 @@
     },
     {
       "name": "Dallas College"
+    },
+    {
+      "name": "Danaher"
     },
     {
       "name": "Databricks"
@@ -1020,6 +1038,9 @@
     },
     {
       "name": "Epic Games"
+    },
+    {
+      "name": "Epiroc"
     },
     {
       "name": "EPRI"
@@ -1430,6 +1451,9 @@
       "name": "Huck Adventures"
     },
     {
+      "name": "Hudl"
+    },
+    {
       "name": "Hudson River Trading"
     },
     {
@@ -1499,6 +1523,9 @@
       "name": "Immuta"
     },
     {
+      "name": "Impulse Space"
+    },
+    {
       "name": "Inbulks"
     },
     {
@@ -1563,6 +1590,9 @@
       "name": "Internship"
     },
     {
+      "name": "Interstates"
+    },
+    {
       "name": "Intropic"
     },
     {
@@ -1576,6 +1606,9 @@
     },
     {
       "name": "ITT"
+    },
+    {
+      "name": "J.M. Smucker"
     },
     {
       "name": "Jade Global"
@@ -1645,6 +1678,9 @@
       "name": "Kensho"
     },
     {
+      "name": "Ketjen"
+    },
+    {
       "name": "KeyBank"
     },
     {
@@ -1703,6 +1739,9 @@
     },
     {
       "name": "Léger"
+    },
+    {
+      "name": "LEGO"
     },
     {
       "name": "Leidos"
@@ -2189,6 +2228,9 @@
       "name": "Ovintiv"
     },
     {
+      "name": "Paccar"
+    },
+    {
       "name": "Pacific Fusion"
     },
     {
@@ -2289,6 +2331,9 @@
     },
     {
       "name": "Plaid"
+    },
+    {
+      "name": "Planview"
     },
     {
       "name": "PNC Financial Services",
@@ -2465,6 +2510,9 @@
       "name": "RFCUNY"
     },
     {
+      "name": "Ridgeline"
+    },
+    {
       "name": "Riot Games"
     },
     {
@@ -2607,6 +2655,9 @@
     },
     {
       "name": "SECURE"
+    },
+    {
+      "name": "Securian Financial Group"
     },
     {
       "name": "Semgrep"
@@ -2914,7 +2965,13 @@
       "name": "The Hartford"
     },
     {
+      "name": "The MJ Companies"
+    },
+    {
       "name": "The Nuclear Company"
+    },
+    {
+      "name": "The Toro Company"
     },
     {
       "name": "The Trade Desk"
@@ -3224,6 +3281,9 @@
     },
     {
       "name": "WEC Energy Group"
+    },
+    {
+      "name": "Wellington Management"
     },
     {
       "name": "Wells Fargo"
