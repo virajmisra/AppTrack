@@ -13,6 +13,7 @@ import {
 } from "@/lib/description";
 import { detectEligibilitySignals, isEligibleFor } from "@/lib/eligibility";
 import { extractPayRange } from "./pay";
+import { mapWithConcurrency } from "./concurrency";
 
 /** How long synced postings are trusted before the dashboard triggers a fresh sync on load. Adjust freely. */
 export const STALE_SYNC_THRESHOLD_MS = 4 * 60 * 60 * 1000; // 4 hours
@@ -25,6 +26,11 @@ const UPSERT_CHUNK_SIZE = 500;
  * already active when this shipped backfill over several sync cycles rather than one slow run. */
 const ELIGIBILITY_BATCH_SIZE = 200;
 const ELIGIBILITY_CONCURRENCY = 10;
+
+/** How many boards are walked at once. Each one is a different employer's careers host, so this
+ * does not concentrate load on any single site — the sequential page-walk *within* one board, and
+ * the politeness argument behind it, are unchanged (see `workday.ts`). */
+const BOARD_CONCURRENCY = 8;
 
 export interface SourceSyncResult {
   source: string;
@@ -277,26 +283,29 @@ export async function runSync(): Promise<SyncSummary> {
   // GitHub feeds (hundreds of long URLs).
   const syncStartedAt = new Date().toISOString();
 
-  for (const source of sources.greenhouse) {
-    results.push(await syncBoard("greenhouse", source.name, syncStartedAt, () => fetchGreenhouseJobs(source)));
-  }
+  // Every board is an independent walk of somebody else's careers site, so the wall-clock cost of
+  // doing them one after another was almost entirely waiting. That was affordable at 48 sources
+  // and is not as the config grows to serve fields beyond software: the route has a hard
+  // 300-second `maxDuration`, and the sequential loop was the whole budget. The pool keeps the
+  // configured order in `results` — see `mapWithConcurrency`.
+  const boards: { source: "greenhouse" | "lever" | "workday"; name: string; fetch: () => Promise<NormalizedPosting[]> }[] = [
+    ...sources.greenhouse.map((s) => ({ source: "greenhouse" as const, name: s.name, fetch: () => fetchGreenhouseJobs(s) })),
+    ...sources.lever.map((s) => ({ source: "lever" as const, name: s.name, fetch: () => fetchLeverPostings(s) })),
+    ...sources.workday.map((s) => ({ source: "workday" as const, name: s.name, fetch: () => fetchWorkdayPostings(s) })),
+  ];
 
-  for (const source of sources.lever) {
-    results.push(await syncBoard("lever", source.name, syncStartedAt, () => fetchLeverPostings(source)));
-  }
-
-  for (const source of sources.workday) {
-    results.push(await syncBoard("workday", source.name, syncStartedAt, () => fetchWorkdayPostings(source)));
-  }
+  results.push(
+    ...(await mapWithConcurrency(boards, BOARD_CONCURRENCY, (board) =>
+      syncBoard(board.source, board.name, syncStartedAt, board.fetch)
+    ))
+  );
 
   // GitHub feeds: companies are dynamic (thousands of them), so fetch+filter every configured
   // feed, upsert the combined set, then deactivate any source='github-feed' row not refreshed
   // in this run.
-  const githubPostingsRaw: NormalizedPosting[] = [];
-  for (const source of sources.githubFeeds) {
-    const postings = await fetchGithubFeedPostings(source);
-    githubPostingsRaw.push(...postings);
-  }
+  const githubPostingsRaw = (
+    await mapWithConcurrency(sources.githubFeeds, BOARD_CONCURRENCY, (source) => fetchGithubFeedPostings(source))
+  ).flat();
   const githubPostings = dedupeByConflictKey(githubPostingsRaw);
 
   for (const batch of chunk(githubPostings, UPSERT_CHUNK_SIZE)) {
