@@ -69,12 +69,30 @@ function coordinatesOf(source: WorkdaySource): WorkdayCoordinates {
 
 /** Workday answers a 500 now and then under a full sync — Truist returns 200 to the same request
  * from curl moments later — so a single retry is the difference between a board contributing and
- * a board being skipped for the run. Only 5xx is retried: a 400 or 404 means the coordinates are
- * wrong and asking again will not change that. */
+ * a board being skipped for the run. 5xx and 429 are retried; a 400, 404 or 422 means the
+ * coordinates are wrong and asking again will not change that.
+ *
+ * 429 is here because Workday's CXS edge rate-limits by caller rather than by tenant: probing a
+ * few dozen *different* boards at once reliably produces `429 Too Many Requests` from tenants that
+ * answer fine on their own. Boards are now walked concurrently (see `BOARD_CONCURRENCY` in
+ * sync.ts), so without this a busy sync would silently drop whichever boards happened to collide. */
 const RETRY_DELAY_MS = 1_500;
+const RATE_LIMIT_DELAY_MS = 5_000;
+const MAX_RETRY_DELAY_MS = 30_000;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** How long to wait before retrying. A `Retry-After` header is honoured when the server sends one,
+ * bounded so a hostile or mistaken value cannot stall the whole sync past its 300-second budget. */
+function retryDelayMs(res: Response): number {
+  const header = res.headers.get("retry-after");
+  const seconds = header ? Number(header) : NaN;
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(seconds * 1_000, MAX_RETRY_DELAY_MS);
+  }
+  return res.status === 429 ? RATE_LIMIT_DELAY_MS : RETRY_DELAY_MS;
 }
 
 async function fetchPage(
@@ -84,8 +102,8 @@ async function fetchPage(
 ): Promise<WorkdaySearchResponse> {
   const res = await requestPage(source, offset, appliedFacets);
 
-  if (res.status >= 500) {
-    await sleep(RETRY_DELAY_MS);
+  if (res.status >= 500 || res.status === 429) {
+    await sleep(retryDelayMs(res));
     const retry = await requestPage(source, offset, appliedFacets);
     if (!retry.ok) {
       throw new Error(

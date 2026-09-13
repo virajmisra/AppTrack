@@ -36,8 +36,12 @@ const EXCLUDE_ANY = ["senior", "staff", "principal", "lead", "phd", "mba"];
 
 const PAGE_SIZE = 20; // Workday rejects anything above 20 with a 400.
 const MAX_PAGES = 40; // Matches `workday.ts`, so the probe walks exactly what a sync would.
-const CONCURRENCY = 6;
+/** Deliberately modest. Workday's CXS edge rate-limits by caller rather than by tenant, so
+ * probing many different boards at once produces 429s from tenants that answer fine alone. */
+const CONCURRENCY = 4;
 const TIMEOUT_MS = 20_000;
+const MAX_ATTEMPTS = 4;
+const BACKOFF_MS = 6_000;
 
 interface Candidate {
   name: string;
@@ -64,7 +68,25 @@ interface Verdict extends Candidate {
   error?: string;
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Retries 429 and 5xx with a growing wait, honouring `Retry-After`. Mirrors what `workday.ts`
+ * does during a sync, so a board this script reports as unreachable is one a sync would also fail
+ * to reach, rather than one this script simply asked for too quickly. */
 async function request(url: string, init?: RequestInit): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    const res = await rawRequest(url, init);
+    if (res.status !== 429 && res.status < 500) return res;
+    if (attempt >= MAX_ATTEMPTS) return res;
+    const header = Number(res.headers.get("retry-after"));
+    const wait = Number.isFinite(header) && header >= 0 ? Math.min(header * 1_000, 30_000) : BACKOFF_MS * attempt;
+    await sleep(wait);
+  }
+}
+
+async function rawRequest(url: string, init?: RequestInit): Promise<Response> {
   return fetch(url, {
     ...init,
     cache: "no-store",
