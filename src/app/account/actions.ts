@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/paginate";
 import { isOwner, requireSessionUser } from "@/lib/auth";
 import { createApiToken } from "@/lib/api-auth";
 
@@ -44,10 +45,16 @@ export async function claimLegacyRows() {
   // Hidden postings move storage as well as owner: `postings.hidden_at` is a column on the shared
   // posting row, so leaving them there would hide those postings from every other user. The column
   // is read but never written after this point.
-  const { data: hidden, error: hiddenError } = await supabase
-    .from("postings")
-    .select("id")
-    .not("hidden_at", "is", null);
+  // Paged: this claim runs once, so a read truncated at PostgREST's silent 1,000-row ceiling
+  // would drop the rest of the hides with no second chance to notice.
+  const { data: hidden, error: hiddenError } = await fetchAllRows<{ id: string }>((from, to) =>
+    supabase
+      .from("postings")
+      .select("id")
+      .not("hidden_at", "is", null)
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
   if (hiddenError) throw new Error(hiddenError.message);
 
   if (hidden && hidden.length > 0) {

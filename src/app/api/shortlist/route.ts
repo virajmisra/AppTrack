@@ -26,7 +26,10 @@ import { normalizeCompanyName } from "@/lib/target-companies";
  *   ?limit=n            cap the number of postings returned.
  *   ?includeHidden=1    also return postings the user hid ("looked at it, not applying").
  *
- * Local-only app, so no auth — same posture as /api/sync.
+ * Authenticated: the pool it returns is one person's feed. The normal caller is a Claude Code
+ * session running the `top-picks` skill, which has no cookie jar, so a bearer token is accepted
+ * alongside a session — see `src/lib/api-auth.ts`. The middleware lets this route past its cookie
+ * gate precisely so that token can be read here.
  */
 
 /** Enough of a description to judge required skills and stack against a resume, without turning a

@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/paginate";
 import { jobIdentityKey } from "@/lib/postings";
 import { normalizeCompanyName, loadCanonicalCompanyNames } from "@/lib/target-companies";
 import {
@@ -18,6 +19,16 @@ import { deriveStageUpdate, stageName, type ApplicationStageFields } from "@/lib
 import type { ApplicationStatus, Posting } from "@/types/database";
 
 const RECONCILE_WATERMARK_KEY = "last_application_reconcile_at";
+
+/** The watermark is per user, because it is a bookmark into one person's mailbox.
+ *
+ * A single shared key meant whoever reconciled first moved the "since" bound for everybody: the
+ * next user's hourly check would ask Gmail for a window that had already been consumed and quietly
+ * find nothing, so their confirmations were never recorded. Single-user mode keeps the original
+ * bare key so the existing row carries over untouched. */
+function watermarkKey(userId: string | null): string {
+  return userId ? `${RECONCILE_WATERMARK_KEY}:${userId}` : RECONCILE_WATERMARK_KEY;
+}
 
 /** Resolve a company name read out of an email (which may be a spaceless ATS slug like
  * "company3", a domain-titleized "Company20", or a clean "<COMPANY_13>") to the
@@ -118,22 +129,22 @@ export interface ReconcileSummary {
   rows: ReconcileRowResult[];
 }
 
-export async function getReconcileWatermark(): Promise<string | null> {
+export async function getReconcileWatermark(userId: string | null = null): Promise<string | null> {
   const supabase = getSupabaseServerClient();
   const { data, error } = await supabase
     .from("app_meta")
     .select("value")
-    .eq("key", RECONCILE_WATERMARK_KEY)
+    .eq("key", watermarkKey(userId))
     .maybeSingle();
   if (error || !data) return null;
   return (data.value as { at: string }).at ?? null;
 }
 
-async function setReconcileWatermark(at: string): Promise<void> {
+async function setReconcileWatermark(at: string, userId: string | null): Promise<void> {
   const supabase = getSupabaseServerClient();
   await supabase
     .from("app_meta")
-    .upsert({ key: RECONCILE_WATERMARK_KEY, value: { at }, updated_at: new Date().toISOString() });
+    .upsert({ key: watermarkKey(userId), value: { at }, updated_at: new Date().toISOString() });
 }
 
 /** The application row this parsed email already belongs to, or null — matched on the same
@@ -261,14 +272,27 @@ export async function reconcileConfirmationEmails(
   // email could match another user's application row and update it — and the dedupe on
   // `source_ref`, now unique per user rather than globally, would compare against rows that are
   // none of this caller's business.
-  const existingQuery = supabase.from("applications").select(EXISTING_COLUMNS);
-
+  // Both reads are paged: PostgREST caps an unranged response at 1,000 rows without saying so, and
+  // there are 3,315 active postings — so the posting-linking lookup below was matching against the
+  // first 1,000 of them and every email about a posting outside that slice was recorded unlinked.
+  // Each query orders by its primary key so the page boundaries are stable. See paginate.ts.
   const [applicationsRes, postingsRes, canonicalNames] = await Promise.all([
-    userId ? existingQuery.eq("user_id", userId) : existingQuery,
-    supabase
-      .from("postings")
-      .select("id, company, title, url")
-      .eq("is_active", true),
+    fetchAllRows<ExistingApplication>((from, to) => {
+      const query = supabase
+        .from("applications")
+        .select(EXISTING_COLUMNS)
+        .order("id", { ascending: true })
+        .range(from, to);
+      return userId ? query.eq("user_id", userId) : query;
+    }),
+    fetchAllRows<CandidatePosting>((from, to) =>
+      supabase
+        .from("postings")
+        .select("id, company, title, url")
+        .eq("is_active", true)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
     loadCanonicalCompanyNames(),
   ]);
 
@@ -424,7 +448,7 @@ export async function reconcileConfirmationEmails(
   }
 
   const watermark = maxEmailDate ?? new Date().toISOString();
-  await setReconcileWatermark(watermark);
+  await setReconcileWatermark(watermark, userId);
 
   return {
     received: emails.length,

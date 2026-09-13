@@ -9,6 +9,7 @@ import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
 import { compareStageProgress } from "@/lib/application-stage";
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/paginate";
 import { getViewer } from "@/lib/auth";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
@@ -44,8 +45,17 @@ async function loadApplications(userId: string | null): Promise<
 
     // Scoped to the viewer. `userId === null` is single-user mode, where there is exactly one
     // person's data in the table — see `Viewer` in src/lib/auth.ts.
-    const query = supabase.from("applications").select("*");
-    const { data, error } = await (userId ? query.eq("user_id", userId) : query);
+    //
+    // Paged, because PostgREST silently answers an unranged request with at most 1,000 rows and
+    // this table only grows. Ordered by primary key so the page boundaries are stable.
+    const { data, error } = await fetchAllRows<Application>((from, to) => {
+      const query = supabase
+        .from("applications")
+        .select("*")
+        .order("id", { ascending: true })
+        .range(from, to);
+      return userId ? query.eq("user_id", userId) : query;
+    });
 
     if (error) {
       return { setupError: `Query failed: ${error.message}` };

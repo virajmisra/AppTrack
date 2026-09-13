@@ -22,11 +22,24 @@ function isPublic(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
-/** `/api/sync` is machine-triggered — a cron, or a Claude session running the hourly check — and
- * carries a shared secret rather than a session cookie. It is checked in the route handler itself;
- * gating it on a cookie here would make it unreachable. */
-function isMachineRoute(pathname: string): boolean {
-  return pathname === "/api/sync";
+/** Routes that carry their own credential instead of a session cookie.
+ *
+ * `/api/sync` takes a shared secret (a cron, or a Claude session running the hourly check);
+ * `/api/shortlist` and `/api/applications/reconcile` take a bearer token, because the session
+ * calling them reads the user's Gmail and resume with its own tools and has no cookie jar. Each
+ * checks that credential in its own handler and answers 401 on its own.
+ *
+ * They have to be exempt here, and leaving them out was not a smaller gate but no gate at all in
+ * the other direction: a caller holding a valid token has no cookie, so the redirect below
+ * answered it with a 302 to /login. The whole `api-auth.ts` token path was unreachable, which
+ * broke the `hourly-check` and `top-picks` skills against any deployment with accounts turned on.
+ * An `Authorization` header can only be read where it is sent, and that is the handler. */
+const SELF_AUTHENTICATING_ROUTES = ["/api/sync", "/api/shortlist", "/api/applications/reconcile"];
+
+function isSelfAuthenticating(pathname: string): boolean {
+  return SELF_AUTHENTICATING_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
 }
 
 export async function middleware(request: NextRequest) {
@@ -65,7 +78,7 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  if (!user && !isPublic(pathname) && !isMachineRoute(pathname)) {
+  if (!user && !isPublic(pathname) && !isSelfAuthenticating(pathname)) {
     const redirect = request.nextUrl.clone();
     redirect.pathname = "/login";
     // Preserve where they were headed so sign-in returns them there rather than to the root.

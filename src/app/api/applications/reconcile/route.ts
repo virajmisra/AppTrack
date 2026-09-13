@@ -17,11 +17,21 @@ import type { RawEmail } from "@/lib/application-emails";
  *         Turns confirmations into `applications` rows (high-confidence auto-confirmed, the rest
  *         queued for review) and returns a `ReconcileSummary`.
  *
- * Local-only app, so no auth — same posture as /api/sync.
+ * Both verbs authenticate. The normal caller is a Claude Code session reading its owner's Gmail,
+ * which has no cookie jar, so a bearer token is accepted alongside a session — see
+ * `src/lib/api-auth.ts`. The middleware lets this route past its cookie gate precisely so that
+ * token can be read here.
  */
 
-export async function GET() {
-  const watermark = await getReconcileWatermark();
+export async function GET(request: Request) {
+  // The watermark is a bookmark into one person's mailbox, so it needs a viewer to belong to —
+  // and is not something to hand an anonymous caller.
+  const viewer = await getApiViewer(request);
+  if (!viewer) {
+    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  }
+
+  const watermark = await getReconcileWatermark(viewer.userId);
   const since = watermark ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   return NextResponse.json({
     watermark,
@@ -130,9 +140,8 @@ function toRawEmail(value: unknown): RawEmail | null {
 }
 
 export async function POST(request: Request) {
-  // Accepts a session cookie or a bearer token: the caller is normally a Claude Code session
-  // reading its owner's Gmail, which has no cookie jar. Unauthenticated, this endpoint would let
-  // anyone write arbitrary application rows into somebody's tracker.
+  // Unauthenticated, this endpoint would let anyone write arbitrary application rows into
+  // somebody's tracker.
   const viewer = await getApiViewer(request);
   if (!viewer) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });

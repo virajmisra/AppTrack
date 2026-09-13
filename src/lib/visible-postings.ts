@@ -1,5 +1,6 @@
 import "server-only";
 import { getSupabaseServerClient } from "./supabase/server";
+import { fetchAllRows } from "./paginate";
 import { dedupePostings } from "./postings";
 import { loadTargetCompanyNames } from "./target-companies";
 import { loadRoleFamilies } from "./load-role-families";
@@ -49,20 +50,36 @@ export async function loadVisiblePostings(
   const roleFamilyIds = profile.roleFamilyIds;
   const supabase = getSupabaseServerClient();
 
-  // `userId === null` is single-user mode, where there is exactly one person's data in the
-  // database and an unfiltered query is correct. It cannot occur once auth is configured — see
-  // `Viewer` in src/lib/auth.ts.
-  const applicationsQuery = supabase.from("applications").select("posting_id, company, role_title, job_url");
+  // Both reads below are paged. PostgREST answers an unranged request with at most 1,000 rows and
+  // reports no error, and `postings` passed that long ago — so this chain was narrowing the first
+  // 1,000 of 3,315 active postings and the tab was showing a third of the feed. See paginate.ts.
   const [postingsRes, applicationsRes, hiddenIds, targetCompanyNames, allRoleFamilies] = await Promise.all([
-    supabase
-      .from("postings")
-      .select("*")
-      .eq("is_active", true)
-      // Deliberately no `.eq("is_eligible", true)`: that column is one candidate's verdict, and a
-      // graduate student must be able to see the graduate-only postings it excludes. Eligibility
-      // is decided below, per profile, from the signal columns migration 0008 added.
-      .order("posted_at", { ascending: false }),
-    userId ? applicationsQuery.eq("user_id", userId) : applicationsQuery,
+    fetchAllRows<Posting>((from, to) =>
+      supabase
+        .from("postings")
+        .select("*")
+        .eq("is_active", true)
+        // Deliberately no `.eq("is_eligible", true)`: that column is one candidate's verdict, and a
+        // graduate student must be able to see the graduate-only postings it excludes. Eligibility
+        // is decided below, per profile, from the signal columns migration 0008 added.
+        .order("posted_at", { ascending: false })
+        // `id` breaks the ties `posted_at` leaves — plenty of postings share a date and others
+        // carry none — so every request cuts the pages in the same place. Without a total order a
+        // row can land on two pages, or on neither.
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    // `userId === null` is single-user mode, where there is exactly one person's data in the
+    // database and an unfiltered query is correct. It cannot occur once auth is configured — see
+    // `Viewer` in src/lib/auth.ts.
+    fetchAllRows<ApplicationLink>((from, to) => {
+      const query = supabase
+        .from("applications")
+        .select("posting_id, company, role_title, job_url")
+        .order("id", { ascending: true })
+        .range(from, to);
+      return userId ? query.eq("user_id", userId) : query;
+    }),
     loadHiddenPostingIds(userId),
     loadTargetCompanyNames(roleFamilyIds),
     loadRoleFamilies(),
@@ -128,10 +145,24 @@ async function loadHiddenPostingIds(userId: string | null): Promise<Set<string>>
   const supabase = getSupabaseServerClient();
 
   if (!userId) {
-    const { data } = await supabase.from("postings").select("id").not("hidden_at", "is", null);
-    return new Set((data ?? []).map((row: { id: string }) => row.id));
+    const { data } = await fetchAllRows<{ id: string }>((from, to) =>
+      supabase
+        .from("postings")
+        .select("id")
+        .not("hidden_at", "is", null)
+        .order("id", { ascending: true })
+        .range(from, to)
+    );
+    return new Set((data ?? []).map((row) => row.id));
   }
 
-  const { data } = await supabase.from("posting_hides").select("posting_id").eq("user_id", userId);
-  return new Set((data ?? []).map((row: { posting_id: string }) => row.posting_id));
+  const { data } = await fetchAllRows<{ posting_id: string }>((from, to) =>
+    supabase
+      .from("posting_hides")
+      .select("posting_id")
+      .eq("user_id", userId)
+      .order("posting_id", { ascending: true })
+      .range(from, to)
+  );
+  return new Set((data ?? []).map((row) => row.posting_id));
 }

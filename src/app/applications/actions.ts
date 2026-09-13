@@ -170,11 +170,20 @@ export async function updateApplicationStatus(applicationId: string, status: App
   const { userId } = await getViewer();
   const now = new Date().toISOString();
 
-  const { error: updateError } = await scopeToUser(
+  const { data: updated, error: updateError } = await scopeToUser(
     supabase.from("applications").update({ status, last_status_change_at: now }).eq("id", applicationId),
     userId
-  );
+  ).select("id");
   if (updateError) throw new Error(updateError.message);
+
+  // A scoped update that matches nothing is not an error — PostgREST reports success having
+  // changed no rows, which is what happens when the id belongs to somebody else or to a row that
+  // is already gone. Returning early matters because the insert below is *not* scoped: falling
+  // through would stamp a status event onto another user's application and report a status change
+  // that never happened.
+  if (!updated || updated.length === 0) {
+    throw new Error("That application could not be updated.");
+  }
 
   const { error: eventError } = await supabase
     .from("application_status_events")
