@@ -252,14 +252,19 @@ async function applyStageUpdate(
  */
 export async function reconcileConfirmationEmails(
   emails: RawEmail[],
-  sinceHint?: string
+  sinceHint?: string,
+  userId: string | null = null
 ): Promise<ReconcileSummary> {
   const supabase = getSupabaseServerClient();
 
+  // Scoped to whoever's mailbox these emails came from. Without this, one user's confirmation
+  // email could match another user's application row and update it — and the dedupe on
+  // `source_ref`, now unique per user rather than globally, would compare against rows that are
+  // none of this caller's business.
+  const existingQuery = supabase.from("applications").select(EXISTING_COLUMNS);
+
   const [applicationsRes, postingsRes, canonicalNames] = await Promise.all([
-    supabase
-      .from("applications")
-      .select(EXISTING_COLUMNS),
+    userId ? existingQuery.eq("user_id", userId) : existingQuery,
     supabase
       .from("postings")
       .select("id, company, title, url")
@@ -336,6 +341,7 @@ export async function reconcileConfirmationEmails(
     const { data: inserted, error: insertError } = await supabase
       .from("applications")
       .insert({
+        user_id: userId,
         posting_id: linkedPostingId,
         company: parsed.company,
         role_title: parsed.roleTitle,
@@ -384,14 +390,25 @@ export async function reconcileConfirmationEmails(
     // dedupes against the row we just wrote.
     existing.push(inserted as ExistingApplication);
 
-    const events: { application_id: string; status: ApplicationStatus; changed_at: string }[] = [
-      { application_id: inserted.id, status: "applied", changed_at: `${parsed.appliedOn}T12:00:00Z` },
+    const events: {
+      application_id: string;
+      status: ApplicationStatus;
+      changed_at: string;
+      user_id: string | null;
+    }[] = [
+      {
+        application_id: inserted.id,
+        status: "applied",
+        changed_at: `${parsed.appliedOn}T12:00:00Z`,
+        user_id: userId,
+      },
     ];
     if (parsed.status !== "applied") {
       events.push({
         application_id: inserted.id,
         status: parsed.status,
         changed_at: `${parsed.appliedOn}T18:00:00Z`,
+        user_id: userId,
       });
     }
     await supabase.from("application_status_events").insert(events);

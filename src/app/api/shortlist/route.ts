@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getApiViewer } from "@/lib/api-auth";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import { normalizeCompanyName } from "@/lib/target-companies";
@@ -86,6 +87,14 @@ interface ShortlistPosting {
 
 export async function GET(request: Request) {
   try {
+    // A Claude Code session has no cookie jar, so this accepts a bearer token as well as a
+    // session — see src/lib/api-auth.ts. The pool it returns is one person's feed, so serving it
+    // to an unauthenticated caller would be handing out that person's shortlist.
+    const viewer = await getApiViewer(request);
+    if (!viewer) {
+      return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+    }
+
     const params = new URL(request.url).searchParams;
     const withDescriptions = params.get("descriptions") === "1";
     const includeHidden = params.get("includeHidden") === "1";
@@ -98,13 +107,13 @@ export async function GET(request: Request) {
         .filter((name) => name.length > 0)
     );
 
-    const [{ postings, totalActiveCount }, fitIndex] = await Promise.all([
-      loadVisiblePostings(),
+    const [{ postings, totalActiveCount, hiddenPostingIds }, fitIndex] = await Promise.all([
+      loadVisiblePostings(viewer.profile, viewer.userId),
       loadInterviewFits(),
     ]);
 
     const now = Date.now();
-    let selected = postings.filter((posting) => includeHidden || posting.hidden_at == null);
+    let selected = postings.filter((posting) => includeHidden || !hiddenPostingIds.has(posting.id));
     if (companyFilter.size > 0) {
       selected = selected.filter((posting) =>
         companyFilter.has(normalizeCompanyName(posting.company))

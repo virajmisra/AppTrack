@@ -7,7 +7,9 @@ import { DetectedApplications } from "@/components/detected-applications";
 import { ActionNeeded } from "@/components/action-needed";
 import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
 import { compareStageProgress } from "@/lib/application-stage";
+import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/auth";
 import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
 import { createManualApplication } from "./actions";
@@ -29,7 +31,7 @@ const STATUS_RANK: Record<ApplicationStatus, number> = {
   rejected: 4,
 };
 
-async function loadApplications(): Promise<
+async function loadApplications(userId: string | null): Promise<
   | {
       applications: ApplicationRowData[];
       pendingDetections: Application[];
@@ -39,7 +41,11 @@ async function loadApplications(): Promise<
 > {
   try {
     const supabase = getSupabaseServerClient();
-    const { data, error } = await supabase.from("applications").select("*");
+
+    // Scoped to the viewer. `userId === null` is single-user mode, where there is exactly one
+    // person's data in the table — see `Viewer` in src/lib/auth.ts.
+    const query = supabase.from("applications").select("*");
+    const { data, error } = await (userId ? query.eq("user_id", userId) : query);
 
     if (error) {
       return { setupError: `Query failed: ${error.message}` };
@@ -94,7 +100,10 @@ async function loadApplications(): Promise<
 }
 
 export default async function ApplicationsPage() {
-  const result = await loadApplications();
+  const viewer = await getViewer();
+  if (!viewer.onboarded) redirect("/onboarding");
+
+  const result = await loadApplications(viewer.userId);
   // Seeded once here so the strip's urgency ordering and colours are identical in the SSR pass
   // and the first client render; see the note in `action-needed.tsx`. A local calendar date
   // rather than an ISO instant, because deadlines are days and the UTC day is the wrong day for

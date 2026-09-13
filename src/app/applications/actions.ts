@@ -2,16 +2,35 @@
 
 import { revalidatePath } from "next/cache";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getViewer } from "@/lib/auth";
 import type { ApplicationStatus } from "@/types/database";
+
+/** Every action below writes or mutates one person's application record, so each resolves the
+ * viewer first and scopes its query to them.
+ *
+ * `userId` is null only in single-user mode, where there is exactly one person's data and an
+ * unscoped query is correct — see `Viewer` in src/lib/auth.ts. These helpers exist so that
+ * distinction is made in one place rather than re-derived in each of the six actions, because the
+ * failure mode of getting it wrong is one user mutating another's row by id.
+ *
+ * Note these actions are reachable as POST endpoints by anyone who can reach the app, so the id
+ * arguments are attacker-controllable. Scoping by `user_id` is what makes a guessed id useless. */
+// Untyped because the Supabase client itself is (`createClient<any>` — see supabase/server.ts):
+// a generic here makes TypeScript walk the query-builder's recursive types and give up with
+// "Type instantiation is excessively deep". Nothing is lost, since the rows were never typed.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function scopeToUser(query: any, userId: string | null): any {
+  return userId ? query.eq("user_id", userId) : query;
+}
 
 export async function markPostingApplied(postingId: string) {
   const supabase = getSupabaseServerClient();
+  const { userId } = await getViewer();
 
-  const { data: existing, error: existingError } = await supabase
-    .from("applications")
-    .select("id")
-    .eq("posting_id", postingId)
-    .maybeSingle();
+  const { data: existing, error: existingError } = await scopeToUser(
+    supabase.from("applications").select("id").eq("posting_id", postingId),
+    userId
+  ).maybeSingle();
   if (existingError) throw new Error(existingError.message);
   if (existing) return; // already applied to this posting — no-op
 
@@ -30,6 +49,7 @@ export async function markPostingApplied(postingId: string) {
       role_title: posting.title,
       job_url: posting.url,
       status: "applied",
+      user_id: userId,
     })
     .select("id")
     .single();
@@ -37,7 +57,7 @@ export async function markPostingApplied(postingId: string) {
 
   const { error: eventError } = await supabase
     .from("application_status_events")
-    .insert({ application_id: application.id, status: "applied" });
+    .insert({ application_id: application.id, status: "applied", user_id: userId });
   if (eventError) throw new Error(eventError.message);
 
   revalidatePath("/");
@@ -56,6 +76,7 @@ export async function createManualApplication(formData: FormData) {
   }
 
   const supabase = getSupabaseServerClient();
+  const { userId } = await getViewer();
 
   const { data: application, error: insertError } = await supabase
     .from("applications")
@@ -65,6 +86,7 @@ export async function createManualApplication(formData: FormData) {
       job_url: jobUrl,
       status: "applied",
       notes,
+      user_id: userId,
       ...(dateApplied ? { date_applied: dateApplied } : {}),
     })
     .select("id")
@@ -73,7 +95,7 @@ export async function createManualApplication(formData: FormData) {
 
   const { error: eventError } = await supabase
     .from("application_status_events")
-    .insert({ application_id: application.id, status: "applied" });
+    .insert({ application_id: application.id, status: "applied", user_id: userId });
   if (eventError) throw new Error(eventError.message);
 
   revalidatePath("/applications");
@@ -83,11 +105,15 @@ export async function createManualApplication(formData: FormData) {
  * treated like any other tracked application from here on. */
 export async function confirmDetectedApplication(applicationId: string) {
   const supabase = getSupabaseServerClient();
-  const { error } = await supabase
-    .from("applications")
-    .update({ review_state: "confirmed" })
-    .eq("id", applicationId)
-    .eq("review_state", "pending");
+  const { userId } = await getViewer();
+  const { error } = await scopeToUser(
+    supabase
+      .from("applications")
+      .update({ review_state: "confirmed" })
+      .eq("id", applicationId)
+      .eq("review_state", "pending"),
+    userId
+  );
   if (error) throw new Error(error.message);
 
   revalidatePath("/applications");
@@ -99,12 +125,16 @@ export async function confirmDetectedApplication(applicationId: string) {
  * a manually-added or already-confirmed row can't be removed this way. */
 export async function dismissDetectedApplication(applicationId: string) {
   const supabase = getSupabaseServerClient();
-  const { error } = await supabase
-    .from("applications")
-    .delete()
-    .eq("id", applicationId)
-    .eq("review_state", "pending")
-    .eq("source", "email");
+  const { userId } = await getViewer();
+  const { error } = await scopeToUser(
+    supabase
+      .from("applications")
+      .delete()
+      .eq("id", applicationId)
+      .eq("review_state", "pending")
+      .eq("source", "email"),
+    userId
+  );
   if (error) throw new Error(error.message);
 
   revalidatePath("/applications");
@@ -117,15 +147,19 @@ export async function dismissDetectedApplication(applicationId: string) {
  * something can set it again. */
 export async function clearApplicationAction(applicationId: string) {
   const supabase = getSupabaseServerClient();
-  const { error } = await supabase
-    .from("applications")
-    .update({
-      action_needed: null,
-      action_due_at: null,
-      action_raised_at: null,
-      action_source_ref: null,
-    })
-    .eq("id", applicationId);
+  const { userId } = await getViewer();
+  const { error } = await scopeToUser(
+    supabase
+      .from("applications")
+      .update({
+        action_needed: null,
+        action_due_at: null,
+        action_raised_at: null,
+        action_source_ref: null,
+      })
+      .eq("id", applicationId),
+    userId
+  );
   if (error) throw new Error(error.message);
 
   revalidatePath("/applications");
@@ -133,17 +167,18 @@ export async function clearApplicationAction(applicationId: string) {
 
 export async function updateApplicationStatus(applicationId: string, status: ApplicationStatus) {
   const supabase = getSupabaseServerClient();
+  const { userId } = await getViewer();
   const now = new Date().toISOString();
 
-  const { error: updateError } = await supabase
-    .from("applications")
-    .update({ status, last_status_change_at: now })
-    .eq("id", applicationId);
+  const { error: updateError } = await scopeToUser(
+    supabase.from("applications").update({ status, last_status_change_at: now }).eq("id", applicationId),
+    userId
+  );
   if (updateError) throw new Error(updateError.message);
 
   const { error: eventError } = await supabase
     .from("application_status_events")
-    .insert({ application_id: applicationId, status });
+    .insert({ application_id: applicationId, status, user_id: userId });
   if (eventError) throw new Error(eventError.message);
 
   revalidatePath("/applications");

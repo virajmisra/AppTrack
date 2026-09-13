@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/", label: "Postings" },
   { href: "/applications", label: "Applications" },
   { href: "/research", label: "Research" },
+  { href: "/account", label: "Account" },
 ];
 
 export function NavLinks() {

@@ -23,6 +23,9 @@ export interface VisiblePostings {
   postings: Posting[];
   /** Active postings before any display-layer filtering, for the "N synced, none match" copy. */
   totalActiveCount: number;
+  /** Which of `postings` this viewer has hidden. A set rather than a column on the row, because
+   * hiding is one person's decision about a posting everyone else can still see. */
+  hiddenPostingIds: Set<string>;
 }
 
 /** `posted_at ?? first_seen_at` in epoch ms — what the tab sorts and buckets on. */
@@ -40,11 +43,17 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * postings the user can't take (see the `stage-application` skill's note on the location filter).
  */
 export async function loadVisiblePostings(
-  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE
+  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
+  userId: string | null = null
 ): Promise<VisiblePostings> {
   const roleFamilyIds = profile.roleFamilyIds;
   const supabase = getSupabaseServerClient();
-  const [postingsRes, applicationsRes, targetCompanyNames, allRoleFamilies] = await Promise.all([
+
+  // `userId === null` is single-user mode, where there is exactly one person's data in the
+  // database and an unfiltered query is correct. It cannot occur once auth is configured — see
+  // `Viewer` in src/lib/auth.ts.
+  const applicationsQuery = supabase.from("applications").select("posting_id, company, role_title, job_url");
+  const [postingsRes, applicationsRes, hiddenIds, targetCompanyNames, allRoleFamilies] = await Promise.all([
     supabase
       .from("postings")
       .select("*")
@@ -53,7 +62,8 @@ export async function loadVisiblePostings(
       // graduate student must be able to see the graduate-only postings it excludes. Eligibility
       // is decided below, per profile, from the signal columns migration 0008 added.
       .order("posted_at", { ascending: false }),
-    supabase.from("applications").select("posting_id, company, role_title, job_url"),
+    userId ? applicationsQuery.eq("user_id", userId) : applicationsQuery,
+    loadHiddenPostingIds(userId),
     loadTargetCompanyNames(roleFamilyIds),
     loadRoleFamilies(),
   ]);
@@ -105,5 +115,23 @@ export async function loadVisiblePostings(
     })
     .sort((a, b) => postedTimestamp(b) - postedTimestamp(a));
 
-  return { postings, totalActiveCount: deduped.length };
+  return { postings, totalActiveCount: deduped.length, hiddenPostingIds: hiddenIds };
+}
+
+/** Which postings this viewer has hidden.
+ *
+ * Two storage locations, for one transition. `postings.hidden_at` (migration 0005) is a column on
+ * the *shared* posting, so under accounts it would hide a row from everybody; `posting_hides`
+ * (migration 0009) records it per user. The old column is still read in single-user mode so that
+ * existing hides are not silently forgotten before `claimLegacyRows` migrates them. */
+async function loadHiddenPostingIds(userId: string | null): Promise<Set<string>> {
+  const supabase = getSupabaseServerClient();
+
+  if (!userId) {
+    const { data } = await supabase.from("postings").select("id").not("hidden_at", "is", null);
+    return new Set((data ?? []).map((row: { id: string }) => row.id));
+  }
+
+  const { data } = await supabase.from("posting_hides").select("posting_id").eq("user_id", userId);
+  return new Set((data ?? []).map((row: { posting_id: string }) => row.posting_id));
 }

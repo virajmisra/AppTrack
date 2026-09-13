@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { SyncButton } from "@/components/sync-button";
 import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
@@ -5,6 +6,7 @@ import { getLastSyncedAt, isSyncStale, runSync } from "@/lib/sync";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
 import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
 import { loadTopPicks } from "@/lib/load-top-picks";
+import { getViewer, type Viewer } from "@/lib/auth";
 import { getTopPick, type TopPickIndex } from "@/lib/top-picks";
 import type { Posting, PostingRowData } from "@/types/database";
 
@@ -51,6 +53,7 @@ async function ensureFreshData(): Promise<{ lastSyncedAt: string | null; syncErr
  * `load-top-picks.ts` stay server-side. */
 function toRowData(
   posting: Posting,
+  hiddenPostingIds: Set<string>,
   fitIndex: InterviewFitIndex,
   topPicks: TopPickIndex
 ): PostingRowData {
@@ -64,24 +67,24 @@ function toRowData(
     postedTs: postedTimestamp(posting),
     approximate: posting.posted_at == null,
     interviewFit: getInterviewFit(posting.company, fitIndex),
-    hidden: posting.hidden_at != null,
+    hidden: hiddenPostingIds.has(posting.id),
     topPick: getTopPick(posting, topPicks),
   };
 }
 
-async function loadActivePostings(): Promise<LoadedPostings | { setupError: string }> {
+async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { setupError: string }> {
   try {
     const { lastSyncedAt, syncError } = await ensureFreshData();
 
     // The whole display-layer chain — target companies, technical roles, US-only locations,
     // already-applied matches, the recency window — lives in loadVisiblePostings so /api/shortlist
     // ranks exactly what this tab shows.
-    const [{ postings, totalActiveCount }, fitIndex, topPicks] = await Promise.all([
-      loadVisiblePostings(),
+    const [{ postings, totalActiveCount, hiddenPostingIds }, fitIndex, topPicks] = await Promise.all([
+      loadVisiblePostings(viewer.profile, viewer.userId),
       loadInterviewFits(),
       loadTopPicks(),
     ]);
-    const fitPostings = postings.map((posting) => toRowData(posting, fitIndex, topPicks));
+    const fitPostings = postings.map((posting) => toRowData(posting, hiddenPostingIds, fitIndex, topPicks));
 
     // Hidden postings are deliberately still in this array, carrying `hidden: true`. The explorer
     // filters them out of the default view and can reveal them without a refetch; counting them
@@ -102,7 +105,13 @@ async function loadActivePostings(): Promise<LoadedPostings | { setupError: stri
 }
 
 export default async function Home() {
-  const result = await loadActivePostings();
+  const viewer = await getViewer();
+
+  // A signed-in user with no role families has not finished the survey, and their feed would be
+  // empty for a reason nothing on the page explains. Send them to finish it instead.
+  if (!viewer.onboarded) redirect("/onboarding");
+
+  const result = await loadActivePostings(viewer);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">

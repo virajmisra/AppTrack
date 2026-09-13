@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getApiViewer } from "@/lib/api-auth";
 import { revalidatePath } from "next/cache";
 import { reconcileConfirmationEmails, getReconcileWatermark } from "@/lib/reconcile";
 import { gmailConfirmationQuery, parseEmailClassification } from "@/lib/application-emails";
@@ -129,6 +130,14 @@ function toRawEmail(value: unknown): RawEmail | null {
 }
 
 export async function POST(request: Request) {
+  // Accepts a session cookie or a bearer token: the caller is normally a Claude Code session
+  // reading its owner's Gmail, which has no cookie jar. Unauthenticated, this endpoint would let
+  // anyone write arbitrary application rows into somebody's tracker.
+  const viewer = await getApiViewer(request);
+  if (!viewer) {
+    return NextResponse.json({ error: "Not authorized." }, { status: 401 });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
@@ -150,7 +159,7 @@ export async function POST(request: Request) {
   const sinceHint = typeof body.since === "string" ? body.since : undefined;
 
   try {
-    const summary = await reconcileConfirmationEmails(emails, sinceHint);
+    const summary = await reconcileConfirmationEmails(emails, sinceHint, viewer.userId);
     if (
       summary.insertedConfirmed > 0 ||
       summary.insertedPending > 0 ||
