@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser, isAuthConfigured, isOwner } from "@/lib/auth";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
@@ -24,6 +25,15 @@ export default async function AccountPage() {
   if (!user) redirect("/login?next=/account");
 
   const supabase = getSupabaseServiceClient();
+
+  // Whether the resume review has been done. Read as a presence check rather than a value: the
+  // page only needs to know which of the two invitations below to word.
+  const { data: profileRow } = await supabase
+    .from("profiles")
+    .select("resume_assessment")
+    .eq("id", user.id)
+    .maybeSingle();
+  const hasResumeAssessment = Boolean(profileRow?.resume_assessment);
 
   const { data: tokens } = await supabase
     .from("api_tokens")
@@ -57,6 +67,24 @@ export default async function AccountPage() {
         }))}
         unclaimedApplications={unclaimed}
       />
+
+      {/* The resume review's permanent home. Onboarding hands off to it once, which is the wrong
+          moment for anyone who does not have their resume open, so it needs somewhere to be found
+          later. Not in the nav: it is a one-time step, not a fifth place to spend time. */}
+      <section className="mt-8 border-t pt-6">
+        <h2 className="text-sm font-medium">Resume review</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {hasResumeAssessment
+            ? "Saved. It calibrates which companies read as Ready now rather than Reach, and gives a top-picks run something to weigh each posting against."
+            : "Not done yet. Optional — it calibrates which companies read as Ready now rather than Reach, and your resume is never uploaded."}
+        </p>
+        <Link
+          href="/onboarding/resume"
+          className="mt-3 inline-block text-sm underline underline-offset-4 hover:text-foreground"
+        >
+          {hasResumeAssessment ? "Review or replace it" : "Start the resume review"}
+        </Link>
+      </section>
     </main>
   );
 }

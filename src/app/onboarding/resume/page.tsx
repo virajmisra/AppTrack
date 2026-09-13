@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
@@ -53,6 +54,16 @@ export default async function ResumeReviewPage() {
         prompt={prompt}
         existing={(row?.resume_assessment as ResumeAssessment | null) ?? null}
       />
+
+      {/* Onboarding redirects here, so there has to be a way onward that does not require
+          finishing — the review needs a resume to hand, which plenty of people will not have at
+          the moment they sign up. Account links back here whenever they do. */}
+      <p className="mt-10 border-t pt-6 text-sm text-muted-foreground">
+        <Link href="/" className="underline underline-offset-4 hover:text-foreground">
+          Go to postings
+        </Link>
+        {" — you can come back to this from Account at any time."}
+      </p>
     </main>
   );
 }

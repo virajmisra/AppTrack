@@ -85,5 +85,9 @@ export async function saveOnboarding(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/applications");
-  redirect("/");
+  // On to the resume review rather than straight to the feed. It is optional and says so, but it
+  // was previously reachable only by typing the URL: nothing linked to it, so the one step that
+  // calibrates Ready now against Reach was invisible to every new user. This is the moment it
+  // makes sense in, since the fields it weighs a resume against were just chosen.
+  redirect("/onboarding/resume");
 }
