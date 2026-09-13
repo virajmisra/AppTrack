@@ -6469,28 +6469,6 @@
       ]
     },
     {
-      "name": "Nio",
-      "tenant": "nio",
-      "site": "NIO_Careers",
-      "wdNum": 3,
-      "requireAllGroups": [
-        [
-          "intern",
-          "internship",
-          "co-op",
-          "coop"
-        ]
-      ],
-      "excludeAny": [
-        "senior",
-        "staff",
-        "principal",
-        "lead",
-        "phd",
-        "mba"
-      ]
-    },
-    {
       "name": "NiSource",
       "tenant": "nisource",
       "site": "NiSource",
