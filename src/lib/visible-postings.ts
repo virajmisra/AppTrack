@@ -2,6 +2,8 @@ import "server-only";
 import { getSupabaseServerClient } from "./supabase/server";
 import { dedupePostings } from "./postings";
 import { loadTargetCompanyNames } from "./target-companies";
+import { loadRoleFamilies } from "./load-role-families";
+import { selectRoleFamilies } from "./role-families";
 import { postingFitsGoals } from "./posting-fit";
 import { isNonUsOnlyLocation } from "./work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "./application-match";
@@ -35,9 +37,17 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * would drift, and a filter silently missing from one copy is exactly how a queue ends up full of
  * postings the user can't take (see the `stage-application` skill's note on the location filter).
  */
-export async function loadVisiblePostings(): Promise<VisiblePostings> {
+/** The role families assumed when no profile says otherwise. This is the one candidate the
+ * tracker served before it had accounts, and keeping it as the default means the feed is
+ * unchanged for them while the profile work lands. Migration 0008 replaces this with
+ * `profile.role_families`. */
+export const DEFAULT_ROLE_FAMILY_IDS = ["software"] as const;
+
+export async function loadVisiblePostings(
+  roleFamilyIds: readonly string[] = DEFAULT_ROLE_FAMILY_IDS
+): Promise<VisiblePostings> {
   const supabase = getSupabaseServerClient();
-  const [postingsRes, applicationsRes, targetCompanyNames] = await Promise.all([
+  const [postingsRes, applicationsRes, targetCompanyNames, allRoleFamilies] = await Promise.all([
     supabase
       .from("postings")
       .select("*")
@@ -45,8 +55,11 @@ export async function loadVisiblePostings(): Promise<VisiblePostings> {
       .eq("is_eligible", true)
       .order("posted_at", { ascending: false }),
     supabase.from("applications").select("posting_id, company, role_title, job_url"),
-    loadTargetCompanyNames(),
+    loadTargetCompanyNames(roleFamilyIds),
+    loadRoleFamilies(),
   ]);
+
+  const roleFamilies = selectRoleFamilies(allRoleFamilies, roleFamilyIds);
 
   if (postingsRes.error) {
     throw new Error(
@@ -62,7 +75,7 @@ export async function loadVisiblePostings(): Promise<VisiblePostings> {
   const deduped = dedupePostings((postingsRes.data ?? []) as Posting[]);
 
   const postings = deduped
-    .filter((posting) => postingFitsGoals(posting, targetCompanyNames))
+    .filter((posting) => postingFitsGoals(posting, targetCompanyNames, roleFamilies))
     // The candidate holds US work authorization only, so a posting with no US seat isn't an
     // opportunity at all. Filtered here rather than at ingestion, like every other display-layer
     // rule, so the stored set stays usable if that ever changes.

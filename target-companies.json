@@ -1220,7 +1220,7 @@
       "name": "Fundwell"
     },
     {
-      "name": "Fussball Club Cincinnati LLC (“FC Cincinnati”)"
+      "name": "Fussball Club Cincinnati LLC (\u201cFC Cincinnati\u201d)"
     },
     {
       "name": "G-Research"
@@ -1269,6 +1269,9 @@
     },
     {
       "name": "General Intuition &amp; Medal"
+    },
+    {
+      "name": "General Mills"
     },
     {
       "name": "General Motors",
@@ -1744,9 +1747,6 @@
       "name": "LAXIR"
     },
     {
-      "name": "Léger"
-    },
-    {
       "name": "LEGO"
     },
     {
@@ -1811,6 +1811,9 @@
     },
     {
       "name": "Lyft"
+    },
+    {
+      "name": "L\u00e9ger"
     },
     {
       "name": "M.C. Dean"
@@ -2033,9 +2036,6 @@
       "name": "MyEmployment"
     },
     {
-      "name": "Naïve"
-    },
-    {
       "name": "Nasdaq"
     },
     {
@@ -2061,6 +2061,9 @@
       "aliases": [
         "Navy Federal Credit Union"
       ]
+    },
+    {
+      "name": "Na\u00efve"
     },
     {
       "name": "NBCUniversal"
@@ -3098,6 +3101,9 @@
     },
     {
       "name": "Two Six Technologies"
+    },
+    {
+      "name": "Tyson Foods"
     },
     {
       "name": "U.S. Bank"
