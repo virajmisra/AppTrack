@@ -18,6 +18,20 @@ board, and a throw aborts the entire sync — one dead token takes down every so
 tokens do not work: of ~50 Lever candidates probed, only 4 had the public v0 API enabled, and
 5 of 28 Greenhouse candidates 404'd.
 
+## Which AppTrack this talks to
+
+Every command below uses `$APPTRACK`, which is the local dev server by default:
+
+```bash
+APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+AUTH=(${APPTRACK_TOKEN:+-H "Authorization: Bearer $APPTRACK_TOKEN"})
+```
+
+Against a hosted, multi-user deployment, set `APPTRACK_URL` and `APPTRACK_TOKEN` (create a token on
+the Account page — see `DEPLOYING.md`). The token is what tells the server whose feed and whose
+applications these are; without it a hosted instance answers 401. Locally, where sign-in is off,
+the token is unnecessary and `AUTH` expands to nothing.
+
 ## Adding a company to an existing provider
 
 **1. Probe the token.** It must return a JSON array (Lever) or a `jobs` array (Greenhouse):
@@ -42,6 +56,28 @@ curl -s "https://boards-api.greenhouse.io/v1/boards/<token>/jobs" \
 
 Prefer boards with current matches. A strong target company with zero matches right now is
 still reasonable to add — postings are seasonal — but note it rather than adding many at once.
+
+**3. Add the entry**, copying the `requireAllGroups` / `excludeAny` block verbatim from a
+neighbouring entry so filtering stays uniform:
+
+```json
+{ "name": "<Display Name>", "boardToken": "<token>",
+  "requireAllGroups": [["intern", "internship", "co-op", "coop"], ["software engineer", "..."]],
+  "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"] }
+```
+
+`name` is what lands in `postings.company` and is matched against `target-companies.json` by
+`normalizeCompanyName` (exact match after normalisation, deliberately not substring), so it must
+match the allowlist spelling. Add it to `target-companies.json` too if it is not already there.
+
+**4. Sync and confirm** the new entry appears with a non-zero `fetched`:
+
+```bash
+curl -s -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"} | jq '.results[] | select(.source | test("<Name>"))'
+```
+
+**5. Run it twice.** On the second sync the new source's `deactivated` should be ~0 — anything
+else means the per-company deactivation scope is wrong and it is expiring its own rows.
 
 ## Adding a Workday board
 
@@ -110,27 +146,6 @@ place. If a foreign one appears, the board is probably not advertising a country
 whose list deliberately excludes names the US also uses (Paris, Rome, Moscow and St Petersburg are
 all US cities too).
 
-**3. Add the entry**, copying the `requireAllGroups` / `excludeAny` block verbatim from a
-neighbouring entry so filtering stays uniform:
-
-```json
-{ "name": "<Display Name>", "boardToken": "<token>",
-  "requireAllGroups": [["intern", "internship", "co-op", "coop"], ["software engineer", "..."]],
-  "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"] }
-```
-
-`name` is what lands in `postings.company` and is matched against `target-companies.json` by
-`normalizeCompanyName` (exact match after normalisation, deliberately not substring), so it must
-match the allowlist spelling. Add it to `target-companies.json` too if it is not already there.
-
-**4. Sync and confirm** the new entry appears with a non-zero `fetched`:
-
-```bash
-curl -s -X POST http://localhost:3000/api/sync | jq '.results[] | select(.source | test("<Name>"))'
-```
-
-**5. Run it twice.** On the second sync the new source's `deactivated` should be ~0 — anything
-else means the per-company deactivation scope is wrong and it is expiring its own rows.
 
 ## Adding a GitHub feed
 

@@ -89,7 +89,8 @@ test("missing or invalid required fields fail with a message a person can act on
   assert.throws(() => parseResumeAssessment("not json at all", []), /does not look like JSON/);
   assert.throws(() => parseResumeAssessment("{ broken", []), /does not look like JSON|could not be parsed/);
 
-  const { score: _score, ...noScore } = GOOD;
+  const noScore: Record<string, unknown> = { ...GOOD };
+  delete noScore.score;
   assert.throws(() => parseResumeAssessment(JSON.stringify(noScore), []), /numeric "score"/);
 
   assert.throws(

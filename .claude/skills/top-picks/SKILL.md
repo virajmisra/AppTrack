@@ -11,6 +11,20 @@ start applying, so every pick names the role, the link, and the concrete reason 
 
 The natural next step after this skill is `stage-application`, which drives the actual form.
 
+## Which AppTrack this talks to
+
+Every command below uses `$APPTRACK`, which is the local dev server by default:
+
+```bash
+APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+AUTH=(${APPTRACK_TOKEN:+-H "Authorization: Bearer $APPTRACK_TOKEN"})
+```
+
+Against a hosted, multi-user deployment, set `APPTRACK_URL` and `APPTRACK_TOKEN` (create a token on
+the Account page — see `DEPLOYING.md`). The token is what tells the server whose feed and whose
+applications these are; without it a hosted instance answers 401. Locally, where sign-in is off,
+the token is unnecessary and `AUTH` expands to nothing.
+
 ## The ranking is a reading, not a score
 
 `GET /api/shortlist` does the parts that are lookups — which postings are live and unapplied,
@@ -29,7 +43,7 @@ count can tell those apart.
 Make sure the dev server is up (`npm run dev`), then:
 
 ```
-curl -s http://localhost:3000/api/shortlist > /tmp/pool.json   # use $CLAUDE_JOB_DIR/tmp in a job
+curl -s "${AUTH[@]}" "$APPTRACK/api/shortlist" > /tmp/pool.json   # use $CLAUDE_JOB_DIR/tmp in a job
 ```
 
 This is exactly what the Postings tab shows — target company, technical role, US-workable
@@ -39,7 +53,7 @@ Roughly 500 postings, a few hundred KB without descriptions. The response carrie
 `selectionContract`; read it, it is the authoritative version of the judging criteria below.
 
 `/api/shortlist` deliberately does **not** trigger a sync. If the feed looks stale, load `/` once
-(it auto-syncs when stale) or `curl -X POST http://localhost:3000/api/sync` first.
+(it auto-syncs when stale) or `curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}` first.
 
 ## 2. Read the resume — every run, before ranking anything
 
@@ -79,7 +93,7 @@ yet. Judge those on the posting, and say the tier is unknown when one makes the 
 ## 4. Read the longlist's descriptions
 
 ```
-curl -s 'http://localhost:3000/api/shortlist?descriptions=1&company=Stripe,Ramp,Figma'
+curl -s "${AUTH[@]}" "$APPTRACK/api/shortlist?descriptions=1&company=Stripe,Ramp,Figma"
 ```
 
 `?limit=n` also works. Then read each description against the resume and hold every claimed match

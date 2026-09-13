@@ -1,0 +1,129 @@
+# Hosting AppTrack for other people
+
+AppTrack runs in one of two modes, and it decides which by looking at whether the public Supabase
+credentials are configured:
+
+| | Single-user | Multi-user |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_*` set | no | yes |
+| Sign-in | none | Google, invite-only |
+| Whose data is shown | everything in the database | the signed-in user's rows only |
+| Protected by | nothing — assumes localhost | row-level security |
+
+That choice is made on the presence of the credentials rather than on a flag so the failure is
+secure: a deployment that has them is gated, and one that does not cannot silently believe it is.
+A local checkout with no `NEXT_PUBLIC_*` values keeps working exactly as it always has.
+
+Everything below is the multi-user path.
+
+## 1. Run the migrations
+
+There is no migration runner. Run each file in `supabase/migrations/` once, in order, in the
+Supabase SQL editor. `0009_multi_user.sql` and `0010_api_tokens.sql` are what create accounts,
+ownership and row-level security.
+
+Check it took:
+
+```sql
+select tablename, rowsecurity from pg_tables
+ where schemaname = 'public' order by tablename;
+```
+
+Every table should report `rowsecurity = true`.
+
+## 2. Turn on Google sign-in
+
+In the Supabase dashboard, **Authentication → Providers → Google**: enable it and paste in a client
+ID and secret from a Google Cloud OAuth 2.0 credential. In that Google credential, the authorised
+redirect URI is the one Supabase shows on the same screen — `https://<project-ref>.supabase.co/auth/v1/callback`,
+*not* your own domain.
+
+Then, under **Authentication → URL Configuration**, set the Site URL to your deployed origin and add
+`https://<your-domain>/auth/callback` to the redirect allowlist. Sign-in fails with a redirect error
+if this is missed.
+
+## 3. Invite people
+
+Supabase will happily create an account for anyone who completes a Google sign-in, so the gate is
+the app's own `invites` table. An address that is not in it gets signed straight back out and the
+orphaned account is deleted.
+
+```sql
+insert into invites (email, note) values
+  ('you@example.com',    'owner'),
+  ('friend@example.com', 'mech eng');
+```
+
+Store addresses lower-cased — the app lower-cases before comparing, but the primary key does not.
+
+## 4. Set the environment
+
+| Variable | Why |
+|---|---|
+| `SUPABASE_URL` | Server-side database access. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Bypasses RLS. Server-side only — never expose it. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Browser sign-in. Turning this on is what enables auth. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser sign-in. Safe to expose: RLS is what protects the data, not this string. |
+| `OWNER_EMAIL` | The one account allowed to adopt rows that pre-date accounts. Unset disables the claim. |
+| `SYNC_SECRET` | Required to trigger `/api/sync`. **Set this in production.** |
+
+`SYNC_SECRET` matters more than it looks. `/api/sync` writes the shared corpus and makes several
+hundred outbound requests; left open on a public URL it is a free denial-of-wallet against every job
+board in `sources.json`.
+
+## 5. Deploy
+
+Vercel needs no configuration beyond the environment variables — `vercel.json` already declares the
+sync cron (every four hours, matching the staleness threshold the Postings tab warns on). Vercel
+Cron sends a `GET` with `Authorization: Bearer $CRON_SECRET`, so set `CRON_SECRET` to the same value
+as `SYNC_SECRET`.
+
+The page no longer syncs inline on load. It used to, which was fine for one person and is wrong for
+several: a sync takes about 150 seconds, so whoever loaded a stale page first paid for it with a
+blank screen, and several users hitting a stale page would each start their own sync against the
+same boards.
+
+## 6. First sign-in
+
+Sign in as `OWNER_EMAIL`, complete the onboarding survey, then go to **Account**. If the database
+has rows that pre-date accounts, an "Adopt the pre-account records" panel appears there — it assigns
+the existing applications and status events to you and moves hidden postings out of the shared
+`postings.hidden_at` column into your own `posting_hides` rows. It is idempotent and only ever
+touches rows that still belong to nobody, so it cannot take a second user's data.
+
+## 7. Connect a Claude Code session (optional)
+
+Only needed for the automated features: the hourly check, Gmail reconciliation and top picks. A
+friend without Claude Code still gets the feed, the filters, the tiers and manual tracking — they
+just do not get those.
+
+On **Account**, create an API token. It is shown once and stored only as a SHA-256 hash, so a lost
+token is revoked and replaced rather than recovered. Then point the skills at the deployment:
+
+```bash
+export APPTRACK_URL=https://your-domain
+export APPTRACK_TOKEN=apptrack_...
+
+curl -s "$APPTRACK_URL/api/shortlist" -H "Authorization: Bearer $APPTRACK_TOKEN"
+```
+
+## What is still shared between users
+
+Worth being explicit, because some of it is deliberate and some of it is unfinished.
+
+**Deliberately shared.** The `postings` corpus — it is identical for everyone, and one sync serving
+twenty people at no extra cost is what makes this cheap to host. Also `sources.json`,
+`role-families.json` and `target-companies.json`, which are hand-edited config describing job
+markets rather than people.
+
+**Still shared, and should not be.** `company-tiers.json` and `top-picks.json` are read from the
+filesystem, so every user currently sees the owner's. The research half of the tier file is
+genuinely shared — how a company's interview loop works is a fact about the company — but the
+Ready now / Target / Reach *assignment* is a judgement about one person's preparation, and top picks
+are entirely personal. Migration 0009 creates `user_top_picks` for this; the loaders have not been
+moved onto it yet.
+
+**Never shared, and never uploaded.** `applicant-profile.json` and `applicant-credentials.json` stay
+on each person's own machine. The credentials file holds plaintext ATS passwords and has no business
+in a shared database, which is why the `stage-application` skill remains a local, Claude-Code-only
+workflow.

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { SyncButton } from "@/components/sync-button";
 import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
-import { getLastSyncedAt, isSyncStale, runSync } from "@/lib/sync";
+import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
 import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
 import { loadTopPicks } from "@/lib/load-top-picks";
@@ -24,28 +24,24 @@ interface LoadedPostings {
    * state below uses it; the explorer stopped showing a "N of M" line. */
   totalActiveCount: number;
   lastSyncedAt: string | null;
-  syncError: string | null;
+  /** The scheduled sync has not run recently. Shown as a note rather than fixed inline. */
+  stale: boolean;
   /** Server clock at load time — seeds the client explorer's date bucketing so SSR and the
    * first client render agree before the browser's own clock takes over. */
   nowSeed: number;
 }
 
-/** Auto-refreshes postings from sources when the last sync is older than the staleness
- * threshold, so the feed doesn't silently go stale just because nobody clicked "Sync now". */
-async function ensureFreshData(): Promise<{ lastSyncedAt: string | null; syncError: string | null }> {
+/** Reports how fresh the feed is. It no longer *makes* it fresh.
+ *
+ * This used to run the sync inline when the data was older than the staleness threshold, which was
+ * reasonable for one person on one laptop and is wrong now for two separate reasons. A full sync
+ * takes about 150 seconds, so whoever happened to load the page first paid for it with a blank
+ * screen; and with several users, several of them load a stale page at once and each starts their
+ * own sync against the same boards. Syncing is now a scheduled job (see vercel.json) plus the
+ * manual "Sync now" button, and the page only says when it last happened. */
+async function readFreshness(): Promise<{ lastSyncedAt: string | null; stale: boolean }> {
   const lastSyncedAt = await getLastSyncedAt();
-  if (!isSyncStale(lastSyncedAt)) {
-    return { lastSyncedAt, syncError: null };
-  }
-
-  try {
-    const summary = await runSync();
-    return { lastSyncedAt: summary.synced_at, syncError: null };
-  } catch (err) {
-    // Don't let a broken source (e.g. one Greenhouse board 404ing) take down the whole
-    // dashboard — fall back to whatever was last synced and surface the error instead.
-    return { lastSyncedAt, syncError: err instanceof Error ? err.message : "Auto-sync failed" };
-  }
+  return { lastSyncedAt, stale: isSyncStale(lastSyncedAt) };
 }
 
 /** Projects a full `Posting` down to the slim, serializable shape the client explorer needs.
@@ -74,7 +70,7 @@ function toRowData(
 
 async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { setupError: string }> {
   try {
-    const { lastSyncedAt, syncError } = await ensureFreshData();
+    const { lastSyncedAt, stale } = await readFreshness();
 
     // The whole display-layer chain — target companies, technical roles, US-only locations,
     // already-applied matches, the recency window — lives in loadVisiblePostings so /api/shortlist
@@ -96,7 +92,7 @@ async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { se
       hiddenCount,
       totalActiveCount,
       lastSyncedAt,
-      syncError,
+      stale,
       nowSeed: Date.now(),
     };
   } catch (err) {
@@ -130,10 +126,13 @@ export default async function Home() {
         </div>
       ) : (
         <>
-          {result.syncError && (
-            <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm">
-              <p className="font-medium">Auto-sync failed, showing last known data</p>
-              <p className="mt-1 text-muted-foreground">{result.syncError}</p>
+          {result.stale && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+              <p className="font-medium">These postings may be out of date</p>
+              <p className="mt-1 text-muted-foreground">
+                The scheduled sync has not run in the last few hours. &quot;Sync now&quot; refreshes
+                them, which takes a couple of minutes.
+              </p>
             </div>
           )}
           {result.postings.length === 0 ? (

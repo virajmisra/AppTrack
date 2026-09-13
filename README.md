@@ -1,17 +1,23 @@
 # AppTrack
 
-A job board for one person. It collects software engineering internship postings from company
-job boards, narrows them to the ones worth applying to, and tracks the applications.
+A job board for you and a few people you invite. It collects internship postings from company
+job boards, narrows them to the ones each person could actually get, and tracks the applications.
 
 ## What it does
 
-- Pulls postings from Greenhouse, Lever and public GitHub internship feeds — 31 company boards
-  and 2 feeds, around 2,000 active postings at any time.
-- Narrows them to technical roles at companies on a hand-curated allowlist.
-- Reads each posting's description to drop the ones an undergraduate can't apply to (security
-  clearance required, graduate students only) and to pull out the pay range.
+- Pulls postings from Greenhouse, Lever, Workday and public GitHub internship feeds — 46 company
+  boards and 2 feeds, around 3,300 active postings at any time.
+- Narrows them to each person's field. Software, mechanical and manufacturing engineering, supply
+  chain and operations, and business/finance/consulting are the fields it ships with; they live in
+  `role-families.json` and are meant to be edited.
+- Reads each posting's description for who may apply — clearance required, graduate students only,
+  post-graduation roles — and records those as facts about the posting, so an undergraduate and a
+  graduate student reading the same feed get different, correct answers. Pulls out the pay range
+  from the same text.
 - Tracks applications, picking most of them up automatically from confirmation emails.
 - Hides postings once you've applied — or once you've decided you won't.
+- Runs single-user on a laptop, or multi-user behind invite-only Google sign-in. See
+  [`DEPLOYING.md`](DEPLOYING.md).
 
 ## Running it
 
@@ -38,8 +44,14 @@ Three files are meant to be edited by hand as gaps show up:
 | File | What it holds |
 | --- | --- |
 | `sources.json` | Which job boards to pull from |
+| `role-families.json` | Which job titles count as which field |
 | `target-companies.json` | Which companies are worth applying to |
 | `company-tiers.json` | Optional. How demanding each company's interview loop is, used to sort postings. See `company-tiers.example.json` for the shape — without it, everything reads as unrated. |
+
+## Hosting it for other people
+
+[`DEPLOYING.md`](DEPLOYING.md) covers turning on accounts: migrations, Google sign-in, the invite
+allowlist, the sync cron, and what is still shared between users.
 
 ## Architecture
 

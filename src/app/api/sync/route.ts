@@ -9,7 +9,11 @@ import { isAuthorizedSync } from "@/lib/api-auth";
  * hundreds of outbound requests, so on a public URL an open endpoint is a free denial-of-wallet
  * against every job board in sources.json. With SYNC_SECRET unset the route stays open, so the
  * local workflow and the existing skills keep working unchanged. */
-export async function POST(request: Request) {
+/** A full sync walks every configured board page by page and takes roughly 150 seconds, which is
+ * past the default serverless limit on most hosts. */
+export const maxDuration = 300;
+
+async function handle(request: Request) {
   if (!isAuthorizedSync(request)) {
     return NextResponse.json({ error: "Not authorized." }, { status: 401 });
   }
@@ -21,4 +25,18 @@ export async function POST(request: Request) {
     const message = err instanceof Error ? err.message : "Sync failed";
     return NextResponse.json({ error: message }, { status: 500 });
   }
+}
+
+export async function POST(request: Request) {
+  return handle(request);
+}
+
+/** GET does the same thing, which is a deliberate exception to "GET does not mutate".
+ *
+ * Vercel Cron invokes a job with a GET carrying `Authorization: Bearer $CRON_SECRET`, and there is
+ * no way to make it send a POST. The mutation is therefore reachable by GET, but only by a caller
+ * holding SYNC_SECRET — so it is not drive-by triggerable, which is the property that rule exists
+ * to protect. With SYNC_SECRET unset this route is open either way and the distinction is moot. */
+export async function GET(request: Request) {
+  return handle(request);
 }

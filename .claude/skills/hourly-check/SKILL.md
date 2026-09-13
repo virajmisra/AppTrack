@@ -12,12 +12,26 @@ directories before, so never use a path baked into an old prompt.
 Run the steps in order. Several are independent, but step 3 depends on step 2 having widened the
 allowlist first, and step 5 depends on every step before it.
 
+## Which AppTrack this talks to
+
+Every command below uses `$APPTRACK`, which is the local dev server by default:
+
+```bash
+APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+AUTH=(${APPTRACK_TOKEN:+-H "Authorization: Bearer $APPTRACK_TOKEN"})
+```
+
+Against a hosted, multi-user deployment, set `APPTRACK_URL` and `APPTRACK_TOKEN` (create a token on
+the Account page — see `DEPLOYING.md`). The token is what tells the server whose feed and whose
+applications these are; without it a hosted instance answers 401. Locally, where sign-in is off,
+the token is unnecessary and `AUTH` expands to nothing.
+
 ## 1. Sync
 
 Make sure the dev server is up (`npm run dev`), then:
 
 ```
-curl -X POST http://localhost:3000/api/sync
+curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}
 ```
 
 The response summarises per-source `fetched`/`deactivated` counts plus an `eligibility` block. A
@@ -88,7 +102,7 @@ unrated rather than guessing.
 ## 4. Reconcile applications from Gmail
 
 ```
-curl http://localhost:3000/api/applications/reconcile   # -> { watermark, since, suggestedQuery, classificationContract }
+curl "${AUTH[@]}" "$APPTRACK/api/applications/reconcile"   # -> { watermark, since, suggestedQuery, classificationContract }
 ```
 
 Run that Gmail search with this session's own Gmail tools and fetch each thread's plaintext body.
