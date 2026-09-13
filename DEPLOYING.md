@@ -74,7 +74,7 @@ board in `sources.json`.
 ## 5. Deploy
 
 Vercel needs no configuration beyond the environment variables — `vercel.json` already declares the
-sync cron (every four hours, matching the staleness threshold the Postings tab warns on). Vercel
+sync cron. Note the Hobby plan allows a cron only **once per day**, so `vercel.json` is set to a daily run and `.github/workflows/sync.yml` carries the real four-hourly cadence (free, and matching the staleness threshold the Postings tab warns on). It needs two repository secrets, `APPTRACK_URL` and `SYNC_SECRET`. Vercel
 Cron sends a `GET` with `Authorization: Bearer $CRON_SECRET`, so set `CRON_SECRET` to the same value
 as `SYNC_SECRET`.
 
