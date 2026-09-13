@@ -2,31 +2,12 @@ import "server-only";
 import type { GithubFeedSource } from "./sources";
 import type { NormalizedPosting } from "./postings";
 import { normalizeUrl } from "./postings";
-import { titleMatchesFilters } from "./keyword-filter";
-import { isFutureOrCurrentTerm } from "./terms";
-
-interface SimplifyEntry {
-  id: string;
-  company_name: string;
-  title: string;
-  category: string;
-  terms?: string[];
-  active: boolean;
-  url: string;
-  locations?: string[];
-  date_posted?: number;
-}
-
-interface VanshEntry {
-  id: string;
-  company_name: string;
-  title: string;
-  season?: string | null;
-  active: boolean;
-  url: string;
-  locations?: string[];
-  date_posted?: number;
-}
+import {
+  passesCategorizedFilters,
+  passesKeywordFilters,
+  type SimplifyEntry,
+  type VanshEntry,
+} from "./github-feed-entry";
 
 function toPostedAt(dateSeconds: number | undefined): string | null {
   if (!dateSeconds) return null;
@@ -50,26 +31,6 @@ function normalizeEntry(
     posted_at: toPostedAt(entry.date_posted),
     raw,
   };
-}
-
-function passesCategorizedFilters(entry: SimplifyEntry, categories: string[], excludeAny: string[]): boolean {
-  if (!entry.active) return false;
-
-  const allowed = categories.some((c) => c.toLowerCase() === entry.category?.toLowerCase());
-  if (!allowed) return false;
-
-  if (!titleMatchesFilters(entry.title, [], excludeAny)) return false;
-
-  const terms = entry.terms ?? [];
-  const meaningfulTerms = terms.filter((t) => t.toUpperCase() !== "N/A");
-  if (meaningfulTerms.length === 0) return true;
-
-  return meaningfulTerms.some((t) => isFutureOrCurrentTerm(t));
-}
-
-function passesKeywordFilters(entry: VanshEntry, requireAllGroups: string[][], excludeAny: string[]): boolean {
-  if (!entry.active) return false;
-  return titleMatchesFilters(entry.title, requireAllGroups, excludeAny);
 }
 
 export async function fetchGithubFeedPostings(source: GithubFeedSource): Promise<NormalizedPosting[]> {

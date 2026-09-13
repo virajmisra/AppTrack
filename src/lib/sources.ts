@@ -48,7 +48,9 @@ interface CategorizedGithubFeedSource {
   name: string;
   url: string;
   schema: "categorized";
-  /** Allowlist matched against the feed entry's `category` field. */
+  /** Allowlist matched against the feed entry's `category` field. **Empty means every category**,
+   * the same way an empty `requireAllGroups` imposes no title requirement — see
+   * `passesCategorizedFilters`, which also explains why both feeds are configured that way. */
   categories: string[];
   /** Job is dropped if any of these keywords appear in the title (category alone doesn't screen out e.g. "PhD Intern"). */
   excludeAny: string[];
@@ -58,6 +60,9 @@ interface KeywordGithubFeedSource {
   name: string;
   url: string;
   schema: "keyword";
+  /** Term-only, like the Greenhouse, Lever and Workday entries: a role-keyword group here would
+   * make the stored corpus software-specific, and the field a posting belongs to is decided per
+   * user at the display layer by `role-families.json`. */
   requireAllGroups: string[][];
   excludeAny: string[];
 }

@@ -960,14 +960,7 @@
       "name": "Simplify",
       "url": "https://raw.githubusercontent.com/SimplifyJobs/Summer2027-Internships/dev/.github/scripts/listings.json",
       "schema": "categorized",
-      "categories": [
-        "Software",
-        "AI/ML/Data",
-        "Product",
-        "Software Engineering",
-        "Data Science, AI & Machine Learning",
-        "Product Management"
-      ],
+      "categories": [],
       "excludeAny": [
         "phd",
         "senior",
@@ -986,24 +979,6 @@
           "internship",
           "co-op",
           "coop"
-        ],
-        [
-          "software engineer",
-          "software engineering",
-          "swe",
-          "full stack",
-          "frontend",
-          "backend",
-          "platform engineer",
-          "machine learning",
-          "ml engineer",
-          "data engineer",
-          "data scientist",
-          "ai engineer",
-          "applied scientist",
-          "product manager",
-          "product management",
-          "apm"
         ]
       ],
       "excludeAny": [
