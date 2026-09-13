@@ -599,12 +599,2072 @@
         "phd",
         "mba"
       ]
+    },
+    {
+      "name": "Anduril",
+      "boardToken": "andurilindustries",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Appian",
+      "boardToken": "appian",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Aquatic",
+      "boardToken": "aquaticcapitalmanagement",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Argmax",
+      "boardToken": "argmax",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Astera Labs",
+      "boardToken": "asteraearlycareer2026",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Astranis",
+      "boardToken": "astranis",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Atoms",
+      "boardToken": "cssmerge",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Audax Group",
+      "boardToken": "audaxgroup",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Brave",
+      "boardToken": "brave",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Celonis",
+      "boardToken": "celonis",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Chicago Trading Company",
+      "boardToken": "ctccampusboard",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Compeer Financial",
+      "boardToken": "compeerfinancial",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Cresta",
+      "boardToken": "cresta",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Doctors Without Borders",
+      "boardToken": "msfcareers",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Docugami",
+      "boardToken": "docugami",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DRW",
+      "boardToken": "drweng",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DV Group",
+      "boardToken": "dvtrading",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Eudia",
+      "boardToken": "eudia",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Eulerity",
+      "boardToken": "eulerity",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Evolver",
+      "boardToken": "evolver",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Faraday Future",
+      "boardToken": "faradayfuture",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "FGS Global",
+      "boardToken": "fgsglobal",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Freeform",
+      "boardToken": "freeformfuturecorp",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Fussball Club Cincinnati LLC (\u201cFC Cincinnati\u201d)",
+      "boardToken": "fccincinnati",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Gallup",
+      "boardToken": "gallup",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Garda Capital Partners",
+      "boardToken": "gardacp",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Geneva Trading",
+      "boardToken": "genevatrading",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Geotab",
+      "boardToken": "internshiplist2000",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Hone Health",
+      "boardToken": "honehealth",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "HP IQ",
+      "boardToken": "hpiq",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Hudl",
+      "boardToken": "hudl",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ID.me",
+      "boardToken": "idmeuniversityrecruiting",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "InstaLILY",
+      "boardToken": "instalilyai",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Instead",
+      "boardToken": "instead",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Integra FEC",
+      "boardToken": "integrainterns",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Kodiak Robotics",
+      "boardToken": "kodiak",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Later",
+      "boardToken": "later",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Lila Sciences",
+      "boardToken": "lilasciences",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Marshall Wace",
+      "boardToken": "mwinternshipprogram",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Maven Securities",
+      "boardToken": "mavensecuritiesholdingltd",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Medical Informatics Engineering",
+      "boardToken": "medicalinformaticsengineering",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Meridian Partners",
+      "boardToken": "morsecorpcoop",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "National Information Solutions Cooperative",
+      "boardToken": "testnisc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Neuralink",
+      "boardToken": "neuralink",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NewsBreak",
+      "boardToken": "newsbreak",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Optiver",
+      "boardToken": "optiverprivate",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Pacific Fusion",
+      "boardToken": "pacificfusion",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "PDT Partners",
+      "boardToken": "pdtpartners",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Perpay",
+      "boardToken": "perpay",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Phoenix Contact",
+      "boardToken": "phoenixcontact",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Postman",
+      "boardToken": "postman",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "QuEra Computing",
+      "boardToken": "queracomputinginc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Rendezvous Robotics",
+      "boardToken": "rendezvousrobotics",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "RF-SMART",
+      "boardToken": "rfsmart",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sage",
+      "boardToken": "sage49",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Samsung",
+      "boardToken": "samsungresearchamericainternship",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Schonfeld",
+      "boardToken": "schonfeld",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SchoolMint",
+      "boardToken": "schoolmint",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Seven Research",
+      "boardToken": "sevenresearch",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sezzle",
+      "boardToken": "sezzle",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SHEIN",
+      "boardToken": "shein",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SK Hynix Memory Solution",
+      "boardToken": "skhynixmemorysolutionsamericainc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Skillz",
+      "boardToken": "skillzinc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Smartly.io",
+      "boardToken": "smartlyio",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Solid Power",
+      "boardToken": "solidpower",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SpaceX",
+      "boardToken": "spacex",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Syska Hennessy Group",
+      "boardToken": "syskahennessy",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Tanium",
+      "boardToken": "tanium",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Tenstorrent",
+      "boardToken": "tenstorrentuniversity",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The MJ Companies",
+      "boardToken": "themjcos",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Nuclear Company",
+      "boardToken": "thenuclearcompany",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TransMarket Group",
+      "boardToken": "transmarketgroup",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TribalScale",
+      "boardToken": "tribalscale",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Truveta",
+      "boardToken": "truveta",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Varda Space",
+      "boardToken": "vardaspace",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Viam",
+      "boardToken": "viamrobotics",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Visier Solutions",
+      "boardToken": "visiersolutionsinc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "WhiteWater Midstream",
+      "boardToken": "whitewatermidstream",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Workato",
+      "boardToken": "workato",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Xaira Therapeutics",
+      "boardToken": "xairatherapeutics",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "XPENG Motors",
+      "boardToken": "xpengmotors",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ],
   "lever": [
     {
       "name": "Palantir",
       "boardToken": "palantir",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Acceldata",
+      "boardToken": "acceldata",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "AnaVation",
+      "boardToken": "anavationllc",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Belvedere Trading",
+      "boardToken": "belvederetrading",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CALSTART",
+      "boardToken": "calstart",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Elk Valley Resources",
+      "boardToken": "evr",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "EV Realty",
+      "boardToken": "evrealty-us",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GoMaterials",
+      "boardToken": "gomaterials",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Hermeus",
+      "boardToken": "hermeus",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Immuta",
+      "boardToken": "immuta",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Institute of Foundation Models",
+      "boardToken": "ifm-us",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Major League Baseball",
+      "boardToken": "redsox",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Neighbor",
+      "boardToken": "neighbor",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Parkdepot",
+      "boardToken": "salesdemo-jr",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Penta Group",
+      "boardToken": "pentagrp",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Protective Life",
+      "boardToken": "protective",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Shield AI",
+      "boardToken": "shieldai",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ShyftLabs",
+      "boardToken": "shyftlabs",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SoloPulse",
+      "boardToken": "solopulseco",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Thea Energy",
+      "boardToken": "thea.energy",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Toyota Research Institute",
+      "boardToken": "tri",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Veeva",
+      "boardToken": "veeva",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Xsolla",
+      "boardToken": "xsolla",
       "requireAllGroups": [
         [
           "intern",
@@ -936,6 +2996,5154 @@
       "name": "American Fidelity",
       "tenant": "americanfidelity",
       "site": "External",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ABB",
+      "tenant": "abb",
+      "site": "external_career_page",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Acxiom",
+      "tenant": "acxiomllc",
+      "site": "AcxiomUSA",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "AIG",
+      "tenant": "aig",
+      "site": "aig",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Air Products",
+      "tenant": "airproducts",
+      "site": "AP0001",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Airbus",
+      "tenant": "ag",
+      "site": "Airbus",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Alberta Investment Management Corporation",
+      "tenant": "aimco",
+      "site": "AIMCoCareers",
+      "wdNum": 10,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Allied Solutions",
+      "tenant": "alliedsolutions",
+      "site": "Allied_External",
+      "wdNum": 501,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ambarella",
+      "tenant": "ambarella",
+      "site": "ambarella",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Amcor",
+      "tenant": "amcor",
+      "site": "amcor_external_career_site",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ameren",
+      "tenant": "ameren",
+      "site": "External",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ameriprise Financial",
+      "tenant": "ameriprise",
+      "site": "Ameriprise",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Amgen",
+      "tenant": "amgen",
+      "site": "careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ancestry",
+      "tenant": "ancestry",
+      "site": "Careers",
+      "wdNum": 501,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Andersen Corporation",
+      "tenant": "andersen",
+      "site": "Andersen_External_Career_Site",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Anheuser-Busch",
+      "tenant": "abinbev",
+      "site": "USA",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Aptiv",
+      "tenant": "aptiv",
+      "site": "aptiv_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Arch Capital Group",
+      "tenant": "archgroup",
+      "site": "careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ardian",
+      "tenant": "ardian",
+      "site": "ArdianCareers",
+      "wdNum": 103,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Argonne National Laboratory",
+      "tenant": "argonne",
+      "site": "EDU_PUB",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "AT&T",
+      "tenant": "att",
+      "site": "ATTCollege",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Auto-Owners Insurance",
+      "tenant": "aoins",
+      "site": "AutoOwners",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Baird",
+      "tenant": "baird",
+      "site": "careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Bank of Montreal",
+      "tenant": "bmo",
+      "site": "Privileged",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Barr",
+      "tenant": "barr",
+      "site": "barrcareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Blackstone",
+      "tenant": "blackstone",
+      "site": "Blackstone_Campus_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Blue Origin",
+      "tenant": "blueorigin",
+      "site": "blueorigin",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "BlueCross BlueShield of Nebraska",
+      "tenant": "nebraskablue",
+      "site": "BCBSNE",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Boeing",
+      "tenant": "boeing",
+      "site": "EXTERNAL_CAREERS",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Booz Allen",
+      "tenant": "bah",
+      "site": "bah_jobs",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "BorgWarner",
+      "tenant": "borgwarner",
+      "site": "BorgWarner_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "BP",
+      "tenant": "bpinternational",
+      "site": "bpEarlyCareers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "BRG",
+      "tenant": "thinkbrg",
+      "site": "BRG_External_Career_Site",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Brookfield",
+      "tenant": "brookfield",
+      "site": "brookfieldprivate",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Brunswick",
+      "tenant": "brunswick",
+      "site": "search",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Burlington Stores",
+      "tenant": "burlington",
+      "site": "BurlingtonCareers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "C.H. Robinson",
+      "tenant": "chrobinson",
+      "site": "CHRobinson",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Cadence Design Systems",
+      "tenant": "cadence",
+      "site": "External_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CAE",
+      "tenant": "cae",
+      "site": "career",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Campbell Soup Company",
+      "tenant": "campbellsoup",
+      "site": "externalcareers_globalsite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Canadian Solar",
+      "tenant": "canadiansolar",
+      "site": "CanadianSolar",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Canadian Tire",
+      "tenant": "canadiantirecorporation",
+      "site": "Enterprise_External_Careers_Site",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CCC Intelligent Solutions",
+      "tenant": "cccis",
+      "site": "broadbean_external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Centific",
+      "tenant": "centific",
+      "site": "Centific_Global",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Chamberlain Group",
+      "tenant": "chamberlain",
+      "site": "Chamberlain_Group",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Chemours",
+      "tenant": "chemours",
+      "site": "Chemours",
+      "wdNum": 103,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Chevron",
+      "tenant": "chevron",
+      "site": "University",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Church & Dwight",
+      "tenant": "churchdwight",
+      "site": "chdcareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CIBC",
+      "tenant": "cibc",
+      "site": "campus",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Cigna Group",
+      "tenant": "cigna",
+      "site": "cignacareers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Cisive",
+      "tenant": "cisive",
+      "site": "Cisive",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Clarios",
+      "tenant": "clarios",
+      "site": "clarioscareers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Clorox",
+      "tenant": "clorox",
+      "site": "InviteClorox",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CNO Financial Group",
+      "tenant": "cnoinc",
+      "site": "Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Commerce Bank",
+      "tenant": "commercebank",
+      "site": "CommerceJobs",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Conagra Brands",
+      "tenant": "conagrabrands",
+      "site": "Careers_US",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ConocoPhillips",
+      "tenant": "conocophillips",
+      "site": "External",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Constellation Brands",
+      "tenant": "cbrands",
+      "site": "CBI_External_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Continental Resources",
+      "tenant": "clr",
+      "site": "CLR_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Copart",
+      "tenant": "copart",
+      "site": "copart",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "COUNTRY Financial",
+      "tenant": "countryfinancial",
+      "site": "COUNTRYCorporateInternships",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Covestro",
+      "tenant": "covestro",
+      "site": "cov_external",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Cox",
+      "tenant": "cox",
+      "site": "Cox_External_Career_Site_1",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Crowe",
+      "tenant": "crowe",
+      "site": "external_careers",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Customers Bank",
+      "tenant": "customersbank",
+      "site": "customersbankcareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "CVS Health",
+      "tenant": "cvshealth",
+      "site": "Private_Postings_Intern_Conversion_ONLY",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Danaher",
+      "tenant": "danaher",
+      "site": "danaherjobs",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Dee Zee",
+      "tenant": "deezee",
+      "site": "DeeZee_Careers",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Delta Dental",
+      "tenant": "rhsc",
+      "site": "delta_dental_of_michigan",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Diamondback Energy",
+      "tenant": "diamondbackenergy",
+      "site": "DBE",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Dimensional Fund Advisors",
+      "tenant": "dimensional",
+      "site": "dfa_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DIRECTV",
+      "tenant": "directv",
+      "site": "careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Dow Chemical Company",
+      "tenant": "dow",
+      "site": "ExternalCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DraftKings",
+      "tenant": "draftkings",
+      "site": "Campus_Career_Portal",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DriveTime",
+      "tenant": "drivetime",
+      "site": "DriveTime",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "DuCharme, McMillen & Associates",
+      "tenant": "dmainc",
+      "site": "dma",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ecolab",
+      "tenant": "ecolab",
+      "site": "ecolab_external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Entegris",
+      "tenant": "entegris",
+      "site": "entegriscareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Equifax",
+      "tenant": "equifax",
+      "site": "UR_External",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ercot",
+      "tenant": "ercot",
+      "site": "ercot_careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Eversource Energy",
+      "tenant": "eversource",
+      "site": "ExternalSite",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Excellus BCBS",
+      "tenant": "lthc",
+      "site": "ExcellusBCBSCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Expedia Group",
+      "tenant": "expedia",
+      "site": "private",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Fannie Mae",
+      "tenant": "fanniemae",
+      "site": "FannieMaeCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Fenwick & West",
+      "tenant": "fenwick",
+      "site": "Fenwick_External_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Fidelity Investments",
+      "tenant": "fmr",
+      "site": "targeted",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Fifth Third Bank",
+      "tenant": "fifththird",
+      "site": "53careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "First National Bank",
+      "tenant": "fnbcorp",
+      "site": "FNBCORP",
+      "wdNum": 501,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "First Quality",
+      "tenant": "firstquality",
+      "site": "firstquality",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Freddie Mac",
+      "tenant": "freddiemac",
+      "site": "External",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "FTI Consulting",
+      "tenant": "fticonsulting",
+      "site": "FTIConsultingCareersPrivate",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "G-Research",
+      "tenant": "gresearch",
+      "site": "G-Research",
+      "wdNum": 103,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GE Aerospace",
+      "tenant": "geaerospace",
+      "site": "ge_externalsite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GE Appliances",
+      "tenant": "haier",
+      "site": "ge_appliances",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GE Healthcare",
+      "tenant": "gehc",
+      "site": "GEHC_ExternalSite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GE Vernova",
+      "tenant": "gevernova",
+      "site": "only_confidential_executive_recruiting",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Genentech",
+      "tenant": "roche",
+      "site": "ROG-A2O-GENE",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Genworth Financial",
+      "tenant": "gnw",
+      "site": "GNW",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "GlobalFoundries",
+      "tenant": "globalfoundries",
+      "site": "External",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Greenheck Group",
+      "tenant": "greenheckgroup",
+      "site": "external",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Hewlett Packard",
+      "tenant": "hp",
+      "site": "externalcareersite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "HMH",
+      "tenant": "hmhw",
+      "site": "hmh_careers",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "HNTB",
+      "tenant": "hntb",
+      "site": "hntb_university_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Hy-Vee",
+      "tenant": "hyvee",
+      "site": "HyVeeCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "IAT Insurance Group",
+      "tenant": "iatinsurancegroup",
+      "site": "iat",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Iberdrola Group",
+      "tenant": "iberdrola",
+      "site": "iberdrola",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ICF International",
+      "tenant": "icf",
+      "site": "icfexternal_career_site",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "IDEX",
+      "tenant": "idexcorp",
+      "site": "idex_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "IGS Energy",
+      "tenant": "igsenergy",
+      "site": "IGS",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ingredion",
+      "tenant": "ingredion",
+      "site": "IngredionCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Intact",
+      "tenant": "intactfc",
+      "site": "intactfc",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Intel",
+      "tenant": "intel",
+      "site": "external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Intelcom | Dragonfly",
+      "tenant": "intelcomgroup",
+      "site": "Intelcom",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Interdigital",
+      "tenant": "interdigital",
+      "site": "InterDigital_Intern",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "International Rescue Committee (IRC)",
+      "tenant": "theirc",
+      "site": "External_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "J.B. Hunt",
+      "tenant": "jbhunt",
+      "site": "Careers",
+      "wdNum": 501,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Jade Global",
+      "tenant": "jadeglobal",
+      "site": "jade_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Johns Manville",
+      "tenant": "jm",
+      "site": "External",
+      "wdNum": 103,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Johnson & Johnson",
+      "tenant": "jj",
+      "site": "JJ",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Kensho",
+      "tenant": "spgi",
+      "site": "Kensho_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ketjen",
+      "tenant": "albemarle",
+      "site": "ketjenexternal",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Kimberly-Clark",
+      "tenant": "kimberlyclark",
+      "site": "GLOBAL",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "KLA",
+      "tenant": "kla",
+      "site": "UR",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Kokosing",
+      "tenant": "kokosing",
+      "site": "Kokosing_External_Career_Site",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Kraft Heinz",
+      "tenant": "heinz",
+      "site": "KraftHeinz_Careers_UR",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Lamb Weston",
+      "tenant": "lambweston",
+      "site": "lamb_external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Land O'Lakes",
+      "tenant": "landolakes",
+      "site": "landolakes",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Louisiana Blue",
+      "tenant": "bcbsla",
+      "site": "Generation_Blue",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Louisiana State University (LSU)",
+      "tenant": "lsu",
+      "site": "lsuwaiver",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "LPL Financial Holdings",
+      "tenant": "lplfinancial",
+      "site": "university",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Manulife Financial",
+      "tenant": "manulife",
+      "site": "MFCJH_Jobs",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Marsh",
+      "tenant": "mmc",
+      "site": "mmc",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Marvell",
+      "tenant": "marvell",
+      "site": "MarvellCareers2",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Mary Free Bed Rehabilitation Hospital",
+      "tenant": "maryfreebed",
+      "site": "mfb",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Mastercard",
+      "tenant": "mastercard",
+      "site": "Campus",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "McGill University",
+      "tenant": "mcgill",
+      "site": "McGill_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "McKesson",
+      "tenant": "mckesson",
+      "site": "External_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Medline",
+      "tenant": "medline",
+      "site": "Medline",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Meijer",
+      "tenant": "meijer",
+      "site": "Meijer",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Menasha Corporation",
+      "tenant": "menasha",
+      "site": "menashacorp",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Mercer University",
+      "tenant": "merceruniversity",
+      "site": "student",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Merck",
+      "tenant": "msd",
+      "site": "searchjobs",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Miami University",
+      "tenant": "miamioh",
+      "site": "miamioh-staff",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Michelin",
+      "tenant": "michelinhr",
+      "site": "Michelin",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Micron Technology",
+      "tenant": "micron",
+      "site": "External",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Mizuho Securities USA",
+      "tenant": "mizuho",
+      "site": "Mizuho_Confidential",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "MKS Instruments",
+      "tenant": "mksinst",
+      "site": "MKSCareersUniversity",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Moderna",
+      "tenant": "modernatx",
+      "site": "M_tx",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Momentive",
+      "tenant": "momentive",
+      "site": "MC",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Monolithic Power Systems",
+      "tenant": "monolithicpower",
+      "site": "MPS_Careers",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Mosaic",
+      "tenant": "mosaic",
+      "site": "mosaic",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Motorola",
+      "tenant": "motorolasolutions",
+      "site": "Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "National Laboratory of the Rockies",
+      "tenant": "nrel",
+      "site": "NLR",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NBT Bank",
+      "tenant": "nbtbancorp",
+      "site": "NBT-B",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Newrez",
+      "tenant": "newrez",
+      "site": "NRZ",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nexstar",
+      "tenant": "nexstar",
+      "site": "nexstar",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nidec",
+      "tenant": "nidec",
+      "site": "nidec",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nike",
+      "tenant": "nike",
+      "site": "nke",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nio",
+      "tenant": "nio",
+      "site": "NIO_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NiSource",
+      "tenant": "nisource",
+      "site": "NiSource",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nissan",
+      "tenant": "alliance",
+      "site": "nissanjobs",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NJM Insurance Group",
+      "tenant": "njm",
+      "site": "njm",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Northeastern University",
+      "tenant": "northeastern",
+      "site": "careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Northwestern Mutual",
+      "tenant": "northwesternmutual",
+      "site": "corporate-careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Novanta",
+      "tenant": "novanta",
+      "site": "Novanta-Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NXP Semiconductors",
+      "tenant": "nxp",
+      "site": "careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Occidental Petroleum",
+      "tenant": "oxy",
+      "site": "Corporate",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ONEOK",
+      "tenant": "oneok",
+      "site": "ONEOK_Early_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ontario Teachers' Pension Plan",
+      "tenant": "otppb",
+      "site": "OntarioTeachers_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Oshkosh",
+      "tenant": "oshkoshcorporation",
+      "site": "Oshkosh",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ovintiv",
+      "tenant": "ovintiv",
+      "site": "ovintivcareers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Pentair",
+      "tenant": "pentair",
+      "site": "pentair_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "PGIM",
+      "tenant": "pru",
+      "site": "pgim_careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Philips",
+      "tenant": "philips",
+      "site": "jobs-and-careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "PIMCO",
+      "tenant": "pimco",
+      "site": "pimco-careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "POET",
+      "tenant": "poet",
+      "site": "POET",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Polaris",
+      "tenant": "polaris",
+      "site": "PolarisJobs",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Prudential Financial",
+      "tenant": "pru",
+      "site": "Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Repsol",
+      "tenant": "repsol",
+      "site": "Repsol",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "RFCUNY",
+      "tenant": "rfcuny",
+      "site": "RFCUNY",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Rockwell Automation",
+      "tenant": "rockwellautomation",
+      "site": "External_Rockwell_Automation",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "ROCKWOOL Group",
+      "tenant": "rockwoolgroup",
+      "site": "ROCKWOOL",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "RSM",
+      "tenant": "rsm",
+      "site": "RSMCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Ryan Companies",
+      "tenant": "ryancompanies",
+      "site": "ryancompanies",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "S&P Global",
+      "tenant": "spgi",
+      "site": "SPGI_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Saab",
+      "tenant": "saabusa",
+      "site": "saab_careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sanofi",
+      "tenant": "sanofi",
+      "site": "SanofiCareers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Schweitzer Engineering Laboratories",
+      "tenant": "selinc",
+      "site": "SEL",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Securian Financial Group",
+      "tenant": "hq",
+      "site": "Securian_External",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sierra Nevada Corporation",
+      "tenant": "snc",
+      "site": "snc_external_career_site",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SiFive",
+      "tenant": "sifive",
+      "site": "sifivecareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Solar Turbines",
+      "tenant": "cat",
+      "site": "solarturbines",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sony",
+      "tenant": "sonyglobal",
+      "site": "SonyGlobalCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "SOTI",
+      "tenant": "soti",
+      "site": "SOTI-Next-Gen",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Stryker",
+      "tenant": "stryker",
+      "site": "StrykerCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Sun Life",
+      "tenant": "sunlife",
+      "site": "Campus",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Swift",
+      "tenant": "swift",
+      "site": "join-swift",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Synchrony Financial",
+      "tenant": "synchronyfinancial",
+      "site": "University",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Tarrant Regional Water District",
+      "tenant": "trwd",
+      "site": "TRWDCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TC Energy",
+      "tenant": "tcenergy",
+      "site": "CAREER_SITE_TC",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TD Bank",
+      "tenant": "td",
+      "site": "TD_Bank_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Techtronic Industries",
+      "tenant": "tti",
+      "site": "tti_pe",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Tencent",
+      "tenant": "tencent",
+      "site": "Tencent_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Terex",
+      "tenant": "terex",
+      "site": "terexcareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Texas A&M International University",
+      "tenant": "tamus",
+      "site": "TAMIU_Student_Employment",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Campbell's Company",
+      "tenant": "campbellsoup",
+      "site": "ExternalCareers_GlobalSite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Federal Reserve System",
+      "tenant": "rb",
+      "site": "FRS",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Hartford",
+      "tenant": "thehartford",
+      "site": "Careers_External",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Toro Company",
+      "tenant": "ttc",
+      "site": "Toro_External_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "The Walt Disney Company",
+      "tenant": "disney",
+      "site": "disneycareerdc",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "thyssenkrupp",
+      "tenant": "thyssenkruppmaterialsna",
+      "site": "1",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TreeHouse Foods",
+      "tenant": "treehouse",
+      "site": "TreeHouseCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Trimble",
+      "tenant": "trimble",
+      "site": "TrimbleCareers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "TRUMPF",
+      "tenant": "trumpf",
+      "site": "TRUMPF_Students",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "UHY",
+      "tenant": "uhyus",
+      "site": "uhy",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Uline",
+      "tenant": "uline",
+      "site": "Uline_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "UMB",
+      "tenant": "umb",
+      "site": "UMBExternal",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Unilever",
+      "tenant": "unilever",
+      "site": "Unilever_Early_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "University of Nevada, Reno",
+      "tenant": "nshe",
+      "site": "UNR-external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "University of Texas at Austin",
+      "tenant": "utaustin",
+      "site": "utstudent",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "University of Virginia",
+      "tenant": "uva",
+      "site": "uvastudentjobs",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "USAA",
+      "tenant": "usaa",
+      "site": "USAAJOBSWD",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Vanguard",
+      "tenant": "vanguard",
+      "site": "vanguard_external",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Verdantas",
+      "tenant": "verdantas",
+      "site": "Verdantas",
+      "wdNum": 108,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Vermeer",
+      "tenant": "vermeer",
+      "site": "externalcareersite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Viridien",
+      "tenant": "cgg",
+      "site": "viridiencareers",
+      "wdNum": 103,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Vitalant",
+      "tenant": "vitalant",
+      "site": "Careers",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Walmart",
+      "tenant": "walmart",
+      "site": "WalmartExternal",
+      "wdNum": 504,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Wegmans",
+      "tenant": "wegmans",
+      "site": "Wegmans",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Wellington Management",
+      "tenant": "wellington",
+      "site": "Campus",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Winland Foods",
+      "tenant": "winlandfoods",
+      "site": "external",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Woodward Governor",
+      "tenant": "woodward",
+      "site": "woodward",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Xcel Energy",
+      "tenant": "xcelenergy",
+      "site": "External",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Xylem",
+      "tenant": "xylem",
+      "site": "xylem-careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Zoetis",
+      "tenant": "zoetis",
+      "site": "zoetis",
       "wdNum": 5,
       "requireAllGroups": [
         [

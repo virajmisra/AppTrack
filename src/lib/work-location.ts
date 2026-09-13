@@ -114,7 +114,58 @@ const FOREIGN_CITIES = new Set([
   "barcelona", "toulouse", "marseille", "lyon", "nantes", "bordeaux", "milan", "milano", "torino",
   "bologna", "napoli", "dubai", "abu dhabi", "doha", "riyadh", "jeddah", "cairo", "casablanca",
   "accra", "addis ababa",
+  // Added when ingestion widened past software: these are the bare city names the Workday boards
+  // of Barclays, Philips, GE Aerospace and GE Vernova actually write, none of which carries a
+  // country marker. Each one clears the same bar as the rest of this list — no US city shares the
+  // name. The ambiguous ones those same boards produce are still deliberately absent and still
+  // need a country marker: Amsterdam (NY), Madrid (IA), Berlin (NH), Genoa (IL and NV),
+  // Manchester (NH), Birmingham (AL), Northampton (MA), Stockholm (WI), Geneva (NY and IL),
+  // Baden (PA), Glasgow (KY), Paris (TX and KY) and Dublin (OH) all name real US places.
+  "canary wharf", "knutsford", "suresnes", "lodz", "łódź", "warszawa", "drachten", "batam island",
+  "varginha", "barueri", "suzhou", "queretaro", "querétaro", "subang", "brindisi", "carrara",
+  "pomigliano d'arco", "huixquilucan de degollado", "monaco",
 ]);
+
+/** ISO 3166-1 alpha-3 country codes, matched only as a **prefix on a site-code segment**.
+ *
+ * Workday tenants that advertise no country facet write their locations this way, and
+ * `splitSegments` does not break on " - ", so the country never becomes a segment of its own and
+ * nothing else in this file ever sees it: Merck's "IRL - Carlow - Carlow", Ecolab's
+ * "MYS - Johor - Johor Bharu", GE Healthcare's "HUN02-01-Budapest-Vaci Greens C". Five such boards
+ * put 226 foreign postings into the feed.
+ *
+ * Three-letter codes are safe here in a way the two-letter codes above are not, for two reasons.
+ * They are matched only at the head of a segment and only when a separator follows, and the real
+ * corpus carries exactly three non-country prefixes in that position — Target's
+ * "NCD-0375 Brooklyn Park", Micron's "MTI - WASHINGTON  DC" and NJM's "NJM - Trenton" — none of
+ * which is an ISO code. The list is still held to this file's usual bar: it covers the countries
+ * these boards actually post from rather than all 249 codes, and `PHL` is deliberately absent
+ * because it is both the Philippines and Philadelphia's airport code, with Philadelphia much the
+ * likelier to appear. `USA` is absent because it is the US signal, not a foreign one, and the US
+ * territories are absent because they are US soil. */
+const FOREIGN_COUNTRY_CODES = new Set([
+  // Observed in the corpus.
+  "IRL", "SGP", "CHL", "MYS", "HUN", "COL", "RUS", "POL", "PER", "FIN", "IND", "IDN", "NLD",
+  "PAN", "HKG", "UAE",
+  // The rest of the countries the same boards post from. Each one is the alpha-3 of a country
+  // already named in FOREIGN_COUNTRY_NAMES above.
+  "GBR", "DEU", "FRA", "ESP", "ITA", "BEL", "LUX", "CHE", "AUT", "SWE", "NOR", "DNK", "ISL",
+  "CZE", "SVK", "SVN", "HRV", "SRB", "ROU", "BGR", "GRC", "UKR", "LTU", "LVA", "EST", "MLT",
+  "PRT", "TUR", "ISR", "ARE", "SAU", "QAT", "KWT", "BHR", "OMN", "EGY", "MAR", "TUN", "KEN",
+  "NGA", "GHA", "ZAF", "ETH", "CHN", "JPN", "KOR", "TWN", "THA", "VNM", "PAK", "BGD", "LKA",
+  "NPL", "AUS", "NZL", "BRA", "ARG", "URY", "PRY", "BOL", "ECU", "VEN", "CRI", "GTM", "HND",
+  "NIC", "SLV", "DOM", "MEX", "CAN",
+]);
+
+/** `^ABC` followed by a separator or a digit: "IRL - Carlow" and "HUN02-01-Budapest" both, but not
+ * GE Healthcare's US rows, whose same slot holds a two-letter state ("IL03-01-Chicago-500 W Monroe
+ * St") and so never matches three letters. */
+const COUNTRY_CODE_PREFIX_PATTERN = /^([a-z]{3})(?=\s*[-\u2013\u2014]|\d)/i;
+
+function hasForeignCountryCodePrefix(segment: string): boolean {
+  const match = COUNTRY_CODE_PREFIX_PATTERN.exec(segment);
+  return match !== null && FOREIGN_COUNTRY_CODES.has(match[1].toUpperCase());
+}
 
 function isCanadianSegment(segment: string): boolean {
   if (CANADIAN_PROVINCE_CODES.has(segment.toUpperCase())) return true;
@@ -126,6 +177,7 @@ function isForeignSegment(segment: string): boolean {
   if (isCanadianSegment(segment)) return true;
   if (FOREIGN_CITIES.has(segment.toLowerCase())) return true;
   if (UK_MARKER_PATTERN.test(segment)) return true;
+  if (hasForeignCountryCodePrefix(segment)) return true;
   return FOREIGN_COUNTRY_PATTERN.test(segment);
 }
 

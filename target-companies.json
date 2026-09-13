@@ -180,6 +180,9 @@
       "name": "Ancestry"
     },
     {
+      "name": "Andersen Corporation"
+    },
+    {
       "name": "Anduril"
     },
     {
@@ -444,6 +447,9 @@
       ]
     },
     {
+      "name": "BorgWarner"
+    },
+    {
       "name": "Bosch Home Comfort"
     },
     {
@@ -606,6 +612,9 @@
       "name": "Chicago Trading Company"
     },
     {
+      "name": "Church & Dwight"
+    },
+    {
       "name": "CIBC"
     },
     {
@@ -712,6 +721,9 @@
       "name": "Composio"
     },
     {
+      "name": "Conagra Brands"
+    },
+    {
       "name": "Concentric"
     },
     {
@@ -725,6 +737,9 @@
     },
     {
       "name": "ConocoPhillips"
+    },
+    {
+      "name": "Constellation Brands"
     },
     {
       "name": "Constellation Energy"
@@ -1502,6 +1517,9 @@
       "name": "ID.me"
     },
     {
+      "name": "IDEX"
+    },
+    {
       "name": "iFLIP4"
     },
     {
@@ -1617,6 +1635,9 @@
       "name": "ITT"
     },
     {
+      "name": "J.B. Hunt"
+    },
+    {
       "name": "J.M. Smucker"
     },
     {
@@ -1696,6 +1717,9 @@
       "name": "Keysight Technologies"
     },
     {
+      "name": "Kimberly-Clark"
+    },
+    {
       "name": "Kinaxis"
     },
     {
@@ -1720,6 +1744,9 @@
       "name": "KPMG"
     },
     {
+      "name": "Kraft Heinz"
+    },
+    {
       "name": "Kroger"
     },
     {
@@ -1727,6 +1754,9 @@
       "aliases": [
         "L3Harris"
       ]
+    },
+    {
+      "name": "Lamb Weston"
     },
     {
       "name": "Land O'Lakes"
@@ -2112,6 +2142,9 @@
     },
     {
       "name": "NiSource"
+    },
+    {
+      "name": "Nissan"
     },
     {
       "name": "Niural"
@@ -2561,6 +2594,9 @@
       "name": "Rockefeller Capital Management"
     },
     {
+      "name": "Rockwell Automation"
+    },
+    {
       "name": "ROCKWOOL Group"
     },
     {
@@ -2935,6 +2971,9 @@
       "name": "Tenstorrent"
     },
     {
+      "name": "Terex"
+    },
+    {
       "name": "Terranova"
     },
     {
@@ -3070,6 +3109,9 @@
       "name": "Travelers"
     },
     {
+      "name": "TreeHouse Foods"
+    },
+    {
       "name": "Trend Micro"
     },
     {
@@ -3137,6 +3179,9 @@
     },
     {
       "name": "Unify"
+    },
+    {
+      "name": "Unilever"
     },
     {
       "name": "United Airlines"
@@ -3301,6 +3346,9 @@
       "name": "WEC Energy Group"
     },
     {
+      "name": "Wegmans"
+    },
+    {
       "name": "Wellington Management"
     },
     {
@@ -3367,6 +3415,9 @@
       "name": "Xsolla"
     },
     {
+      "name": "Xylem"
+    },
+    {
       "name": "Yotta Labs"
     },
     {
@@ -3386,6 +3437,9 @@
     },
     {
       "name": "Zipline"
+    },
+    {
+      "name": "Zoetis"
     },
     {
       "name": "Zoom"
