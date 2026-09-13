@@ -100,7 +100,54 @@ Fetching the company's careers page and looking for a `myworkdayjobs.com` link a
 large industrials are not on Workday at all — Deere, Cargill, Cummins and Emerson all use
 Phenom- or SuccessFactors-style sites — so record that and move on rather than hunting.
 
-**2. Verify it answers.** The listing endpoint is a POST, not a GET:
+**Mine the feeds before you search.** The two GitHub feeds in `sources.json` hold tens of
+thousands of real posting URLs, and a Workday, Greenhouse or Lever URL among them *is* a set of
+coordinates read off a working board — which is exactly what the rule above asks for, without a
+single web search. Matching `https://{tenant}.wd{N}.myworkdayjobs.com/(en-US/)?{site}` over both
+listing files and `postings.url` yielded 1,110 companies' Workday coordinates in one pass. Two
+cautions: the URL that happened to be in the feed may point at a *regional* site (The Home Depot
+mined as `CareerDepotCanada` when `CareerDepot` is the US one) or a narrow one (Unilever as
+`Unilever_Experienced_Professionals` rather than `Unilever_Early_Careers`), and site names are
+case-sensitive. Always confirm with `scripts/probe-sources.ts` and read its `sampleLocations`
+before adding.
+
+**These employers are not reachable by any adapter this repo has.** Checked directly, so do not
+re-hunt them:
+
+| ATS | Companies found on it |
+|---|---|
+| SAP SuccessFactors | XPO, GXO Logistics, Union Pacific, Norfolk Southern, Cargill, Bunge, Nutrien, The Hershey Company, McCormick, Flowers Foods, Kellanova, Molson Coors, Colgate-Palmolive, Reckitt, Newell Brands, Ferrero, Under Armour, Crocs, Tractor Supply |
+| iCIMS | PepsiCo, Costco, Dollar General, Ulta Beauty, Post Holdings, Danone North America, Hanesbrands, Energizer Holdings, Reyes Beverage Group, Bob Evans Farms |
+| Oracle Cloud HCM / Taleo | CSX, Kroger, Albertsons, Macy's, AutoZone, Bath & Body Works, Hormel Foods, Penske Truck Leasing, Schneider National, McLane Company |
+| SmartRecruiters | Expeditors International, Red Bull, Syngenta |
+| IBM Kenexa BrassRing | Archer Daniels Midland, Publix, Performance Food Group |
+| Phenom | DHL Supply Chain, O'Reilly Automotive, U.S. Venture |
+| Eightfold | Keurig Dr Pepper, Bimbo Bakeries USA |
+| Avature | Ralph Lauren, Ross Stores |
+| Other | Best Buy (ServiceNow), Ahold Delhaize USA (AppVault), Utz Brands (ADP), Knight-Swift (Jobvite), Landstar (Dayforce), Dot Foods (jboard.io), FedEx (Paradox AI) |
+
+**SuccessFactors is the highest-leverage adapter this repo does not have** — it alone would reach
+four of the six largest freight and rail employers plus most of the agriculture and packaged-food
+names, which is precisely the supply-chain gap. It has no stable public JSON endpoint of the shape
+the three existing adapters use, so it needs real work rather than a config entry. SmartRecruiters
+is the easiest of the rest: `https://api.smartrecruiters.com/v1/companies/{id}/postings` is public
+and JSON.
+
+FedEx deserves its own note, because its Workday tenant looks like a false negative and is not one.
+`fedex.wd1` is real and answers, but every US site is a targeted portal that returns
+`{"total":0,"jobPostings":[]}` even on a blank `searchText` — only the non-US sites (`FXE-EU_External`,
+`FXE_APAC_External`, `FXE-MEISA-External`, `FXE-LAC_External_Career_Site`,
+`FXE-Canada_External_Career_Site`) serve the search API. US roles run through Paradox AI on
+`careers.fedex.com`.
+
+**2. Verify it answers.** For more than a couple of boards, use
+`node --experimental-strip-types scripts/probe-sources.ts candidates.json verdicts.json` — it runs
+the same request and the same `titleMatchesFilters` screening a sync would, walks the same pages,
+applies the same US country facet, and reports the number of postings that would actually be
+ingested along with sample titles and locations. It retries 429 and 5xx with backoff, so a board it
+calls unreachable is one a sync would also fail to reach.
+
+By hand, for one board — the listing endpoint is a POST, not a GET:
 
 ```bash
 curl -s -X POST "https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs" \
