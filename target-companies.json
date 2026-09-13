@@ -49,6 +49,9 @@
       "name": "AeroVironment"
     },
     {
+      "name": "AES"
+    },
+    {
       "name": "Affirm"
     },
     {
@@ -79,6 +82,9 @@
       "name": "Akuna Capital University"
     },
     {
+      "name": "Al Warren Oil Company"
+    },
+    {
       "name": "Alayacare"
     },
     {
@@ -86,6 +92,12 @@
     },
     {
       "name": "Albertsons"
+    },
+    {
+      "name": "Alcoa"
+    },
+    {
+      "name": "Alertus Technologies"
     },
     {
       "name": "AlixPartners"
@@ -156,6 +168,12 @@
       "name": "American Institutes for Research"
     },
     {
+      "name": "AMERICAN SYSTEMS"
+    },
+    {
+      "name": "American University"
+    },
+    {
       "name": "Ameriprise Financial"
     },
     {
@@ -187,6 +205,9 @@
     },
     {
       "name": "Anheuser-Busch"
+    },
+    {
+      "name": "Anthelion Capital"
     },
     {
       "name": "Anthropic"
@@ -255,6 +276,9 @@
       "name": "Arlo"
     },
     {
+      "name": "Arrowstreet Capital"
+    },
+    {
       "name": "Arthur J. Gallagher & Co."
     },
     {
@@ -306,13 +330,28 @@
       "name": "Audax Group"
     },
     {
+      "name": "Austin Community College District"
+    },
+    {
       "name": "Auto-Owners Insurance"
     },
     {
       "name": "Autodesk"
     },
     {
+      "name": "Avery Dennison"
+    },
+    {
+      "name": "Avis Budget Group"
+    },
+    {
       "name": "Axiomatic AI"
+    },
+    {
+      "name": "Axon"
+    },
+    {
+      "name": "AXQ Capital"
     },
     {
       "name": "BAE Systems"
@@ -396,6 +435,9 @@
       "name": "Black Cape"
     },
     {
+      "name": "BlackEdge Capital"
+    },
+    {
       "name": "Blackhawk Network Holdings"
     },
     {
@@ -424,6 +466,9 @@
     },
     {
       "name": "Blue Origin"
+    },
+    {
+      "name": "Blue Robotics"
     },
     {
       "name": "BlueCross BlueShield of Nebraska"
@@ -546,6 +591,9 @@
       ]
     },
     {
+      "name": "Capula"
+    },
+    {
       "name": "Carbon Engineering Ltd."
     },
     {
@@ -591,6 +639,9 @@
       "name": "Cerebras"
     },
     {
+      "name": "CesiumAstro"
+    },
+    {
       "name": "Chamberlain Group"
     },
     {
@@ -604,6 +655,9 @@
     },
     {
       "name": "Chevron"
+    },
+    {
+      "name": "Chevron Corporation"
     },
     {
       "name": "Chewy"
@@ -628,6 +682,9 @@
     },
     {
       "name": "Circleback"
+    },
+    {
+      "name": "Cirrus Logic"
     },
     {
       "name": "Cisco"
@@ -703,6 +760,9 @@
       "name": "Cole Engineering Services"
     },
     {
+      "name": "Colgate-Palmolive"
+    },
+    {
       "name": "Collier Aerospace"
     },
     {
@@ -713,6 +773,9 @@
     },
     {
       "name": "Commercial Metals"
+    },
+    {
+      "name": "Commure"
     },
     {
       "name": "Compeer Financial"
@@ -728,6 +791,9 @@
     },
     {
       "name": "Conduent"
+    },
+    {
+      "name": "Cone Health"
     },
     {
       "name": "Confluent"
@@ -766,6 +832,9 @@
       "name": "Corpay"
     },
     {
+      "name": "Corteva"
+    },
+    {
       "name": "Costco",
       "aliases": [
         "Costco Wholesale"
@@ -782,6 +851,9 @@
     },
     {
       "name": "Cox"
+    },
+    {
+      "name": "Cozey"
     },
     {
       "name": "Creatify Lab"
@@ -899,10 +971,16 @@
       "name": "Dexmate"
     },
     {
+      "name": "Dialogue"
+    },
+    {
       "name": "Diamondback Energy"
     },
     {
       "name": "Dick's Sporting Goods"
+    },
+    {
+      "name": "DimeHealth AI"
     },
     {
       "name": "Dimensional Fund Advisors"
@@ -912,6 +990,9 @@
     },
     {
       "name": "Discord"
+    },
+    {
+      "name": "Diversified Automation"
     },
     {
       "name": "Dmg Media"
@@ -942,6 +1023,9 @@
     },
     {
       "name": "DraftKings"
+    },
+    {
+      "name": "Draper"
     },
     {
       "name": "DriveTime"
@@ -992,6 +1076,9 @@
       "name": "Ecolab"
     },
     {
+      "name": "EdgeTrace"
+    },
+    {
       "name": "Edison International"
     },
     {
@@ -999,6 +1086,9 @@
     },
     {
       "name": "Egra"
+    },
+    {
+      "name": "Eight Sleep"
     },
     {
       "name": "Elastic"
@@ -1019,6 +1109,9 @@
       "name": "Eluvio"
     },
     {
+      "name": "EMC Insurance"
+    },
+    {
       "name": "Emerging Tech"
     },
     {
@@ -1032,6 +1125,9 @@
     },
     {
       "name": "Encephalo Investments"
+    },
+    {
+      "name": "Energy Transfer Partners"
     },
     {
       "name": "ENFOS"
@@ -1088,6 +1184,9 @@
       "name": "Etched"
     },
     {
+      "name": "Ether.fi"
+    },
+    {
       "name": "ETHGlobal"
     },
     {
@@ -1110,6 +1209,9 @@
     },
     {
       "name": "Everstream Analytics"
+    },
+    {
+      "name": "Evolito"
     },
     {
       "name": "Evolver"
@@ -1178,6 +1280,9 @@
       "name": "Figma"
     },
     {
+      "name": "Figure"
+    },
+    {
       "name": "Filtration Group"
     },
     {
@@ -1191,6 +1296,12 @@
     },
     {
       "name": "First Quality"
+    },
+    {
+      "name": "Fiserv"
+    },
+    {
+      "name": "Five Rings"
     },
     {
       "name": "Five Rings Capital"
@@ -1247,6 +1358,9 @@
       "name": "Garda Capital Partners"
     },
     {
+      "name": "Garmin"
+    },
+    {
       "name": "Gartner"
     },
     {
@@ -1274,7 +1388,13 @@
       "name": "Genentech"
     },
     {
+      "name": "General Astronautics"
+    },
+    {
       "name": "General Dynamics"
+    },
+    {
+      "name": "General Dynamics Information Technology"
     },
     {
       "name": "General Dynamics Mission Systems"
@@ -1284,6 +1404,9 @@
     },
     {
       "name": "General Intuition &amp; Medal"
+    },
+    {
+      "name": "General Matter"
     },
     {
       "name": "General Mills"
@@ -1379,6 +1502,9 @@
       "name": "Gusto"
     },
     {
+      "name": "H&CO"
+    },
+    {
       "name": "Hadrian"
     },
     {
@@ -1406,10 +1532,16 @@
       "name": "Hermeus"
     },
     {
+      "name": "Heron Power"
+    },
+    {
       "name": "Hewlett Packard",
       "aliases": [
         "HP"
       ]
+    },
+    {
+      "name": "Hexagon AB"
     },
     {
       "name": "HEXAWARE"
@@ -1445,6 +1577,9 @@
       ]
     },
     {
+      "name": "Homebase"
+    },
+    {
       "name": "Hone Health"
     },
     {
@@ -1461,6 +1596,9 @@
     },
     {
       "name": "HP IQ"
+    },
+    {
+      "name": "HPR"
     },
     {
       "name": "HPR (Hyannis Port Research)"
@@ -1487,6 +1625,9 @@
       "name": "Humana"
     },
     {
+      "name": "Humanscale"
+    },
+    {
       "name": "Hunt Oil Company"
     },
     {
@@ -1509,6 +1650,9 @@
     },
     {
       "name": "IBM"
+    },
+    {
+      "name": "ibotta"
     },
     {
       "name": "ICF International"
@@ -1562,6 +1706,9 @@
       "name": "incident.io"
     },
     {
+      "name": "InfiniteQuant"
+    },
+    {
       "name": "Infojini"
     },
     {
@@ -1581,6 +1728,9 @@
     },
     {
       "name": "Institute of Foundation Models"
+    },
+    {
+      "name": "Insulet"
     },
     {
       "name": "Intact"
@@ -1665,6 +1815,9 @@
       ]
     },
     {
+      "name": "Johnson Electric"
+    },
+    {
       "name": "Jones Lang LaSalle"
     },
     {
@@ -1699,6 +1852,9 @@
       "name": "K1"
     },
     {
+      "name": "K2 Space"
+    },
+    {
       "name": "Kastle"
     },
     {
@@ -1706,6 +1862,9 @@
     },
     {
       "name": "Kensho"
+    },
+    {
+      "name": "Kepler Communications"
     },
     {
       "name": "Ketjen"
@@ -1729,6 +1888,9 @@
       "name": "KLA"
     },
     {
+      "name": "Klaviyo"
+    },
+    {
       "name": "Koch Industries"
     },
     {
@@ -1739,6 +1901,9 @@
     },
     {
       "name": "Kokosing"
+    },
+    {
+      "name": "KOSTAL Group"
     },
     {
       "name": "KPMG"
@@ -1754,6 +1919,9 @@
       "aliases": [
         "L3Harris"
       ]
+    },
+    {
+      "name": "LabCorp"
     },
     {
       "name": "Lamb Weston"
@@ -1772,6 +1940,9 @@
       "aliases": [
         "LLNL"
       ]
+    },
+    {
+      "name": "Lawrence Livermore National Laboratory (LLNL)"
     },
     {
       "name": "LAXIR"
@@ -1793,6 +1964,9 @@
       "aliases": [
         "Levi's"
       ]
+    },
+    {
+      "name": "Lexington Medical"
     },
     {
       "name": "Liberty Mutual"
@@ -1837,6 +2011,9 @@
       ]
     },
     {
+      "name": "Lumentum"
+    },
+    {
       "name": "Luminance"
     },
     {
@@ -1859,6 +2036,9 @@
     },
     {
       "name": "Major League Baseball"
+    },
+    {
+      "name": "Man Group"
     },
     {
       "name": "Manulife Financial"
@@ -1897,6 +2077,9 @@
       "name": "Mastercard"
     },
     {
+      "name": "Mathtech"
+    },
+    {
       "name": "Maven Securities"
     },
     {
@@ -1921,10 +2104,16 @@
       "name": "Medline"
     },
     {
+      "name": "Medpace"
+    },
+    {
       "name": "Medpace, Inc."
     },
     {
       "name": "Medtronic"
+    },
+    {
+      "name": "MegazoneCloud"
     },
     {
       "name": "Meijer"
@@ -2030,10 +2219,16 @@
       "name": "Monolithic Power Systems"
     },
     {
+      "name": "Monolithic Power Systems, Inc."
+    },
+    {
       "name": "Montenson"
     },
     {
       "name": "Montgomery Investment Technology, Inc."
+    },
+    {
+      "name": "Moog"
     },
     {
       "name": "Moon"
@@ -2052,6 +2247,9 @@
     },
     {
       "name": "MPR Associates"
+    },
+    {
+      "name": "MSA Safety"
     },
     {
       "name": "Mujin"
@@ -2108,6 +2306,9 @@
       "name": "Neighbor"
     },
     {
+      "name": "Nelnet"
+    },
+    {
       "name": "NeoCognition"
     },
     {
@@ -2135,6 +2336,9 @@
       "name": "Nidec"
     },
     {
+      "name": "Nightwing"
+    },
+    {
       "name": "Nike"
     },
     {
@@ -2154,6 +2358,9 @@
     },
     {
       "name": "Nokia"
+    },
+    {
+      "name": "Nomagic"
     },
     {
       "name": "Nordstrom"
@@ -2192,6 +2399,9 @@
       "name": "Novogradac"
     },
     {
+      "name": "Nucor"
+    },
+    {
       "name": "Nvidia"
     },
     {
@@ -2205,6 +2415,9 @@
       "aliases": [
         "Oxy"
       ]
+    },
+    {
+      "name": "OceanComm"
     },
     {
       "name": "Oceanus Marine Technologies"
@@ -2232,6 +2445,9 @@
     },
     {
       "name": "ONEOK"
+    },
+    {
+      "name": "OnLogic"
     },
     {
       "name": "onsemi"
@@ -2294,6 +2510,9 @@
       "name": "Panasonic Holdings"
     },
     {
+      "name": "Paragon"
+    },
+    {
       "name": "Parkdepot"
     },
     {
@@ -2307,6 +2526,9 @@
     },
     {
       "name": "PDT Partners"
+    },
+    {
+      "name": "Peak Energy"
     },
     {
       "name": "Pella"
@@ -2387,6 +2609,9 @@
       "name": "POET"
     },
     {
+      "name": "Point72"
+    },
+    {
       "name": "Polaris"
     },
     {
@@ -2409,6 +2634,9 @@
       "aliases": [
         "PwC"
       ]
+    },
+    {
+      "name": "PricewaterhouseCoopers (PwC)"
     },
     {
       "name": "Primer"
@@ -2489,10 +2717,16 @@
       "name": "QuEra Computing"
     },
     {
+      "name": "Radix Trading"
+    },
+    {
       "name": "Ragle Inc"
     },
     {
       "name": "Rainmaker"
+    },
+    {
+      "name": "Ramiel Capital"
     },
     {
       "name": "Ramp"
@@ -2511,6 +2745,9 @@
     },
     {
       "name": "Reddit"
+    },
+    {
+      "name": "Redwood Materials"
     },
     {
       "name": "RegDesk"
@@ -2552,6 +2789,9 @@
       "name": "RFCUNY"
     },
     {
+      "name": "Rho"
+    },
+    {
       "name": "Ridgeline"
     },
     {
@@ -2591,7 +2831,13 @@
       "name": "Roblox"
     },
     {
+      "name": "RoboForce"
+    },
+    {
       "name": "Rockefeller Capital Management"
+    },
+    {
+      "name": "Rocket Lab USA"
     },
     {
       "name": "Rockwell Automation"
@@ -2768,7 +3014,13 @@
       "name": "Skydio"
     },
     {
+      "name": "SkyGig"
+    },
+    {
       "name": "Skyward"
+    },
+    {
+      "name": "Skyworks"
     },
     {
       "name": "Slack"
@@ -2852,6 +3104,12 @@
       "name": "Squarespace"
     },
     {
+      "name": "Stand Together"
+    },
+    {
+      "name": "Stanley Black & Decker"
+    },
+    {
       "name": "Star Dental Partners"
     },
     {
@@ -2870,6 +3128,9 @@
       "name": "Steven's Capital Management"
     },
     {
+      "name": "Stevens Capital Management"
+    },
+    {
       "name": "Stoke Space"
     },
     {
@@ -2877,6 +3138,9 @@
     },
     {
       "name": "Stryker"
+    },
+    {
+      "name": "Stryten"
     },
     {
       "name": "StudyFetch"
@@ -2900,6 +3164,9 @@
     },
     {
       "name": "Susquehanna International Group"
+    },
+    {
+      "name": "Susquehanna Investment Group"
     },
     {
       "name": "Sweatpals"
@@ -2927,6 +3194,9 @@
     },
     {
       "name": "T-Mobile"
+    },
+    {
+      "name": "T. Rowe Price"
     },
     {
       "name": "Talos"
@@ -2977,6 +3247,9 @@
       "name": "Terranova"
     },
     {
+      "name": "Terranox AI"
+    },
+    {
       "name": "Tesla"
     },
     {
@@ -3011,6 +3284,9 @@
     },
     {
       "name": "The Federal Reserve System"
+    },
+    {
+      "name": "The Friedkin Group"
     },
     {
       "name": "The Hartford"
@@ -3091,6 +3367,12 @@
       "name": "Tokyo Electron"
     },
     {
+      "name": "Tower Research"
+    },
+    {
+      "name": "Tower Research Capital"
+    },
+    {
       "name": "Toyota Research Institute"
     },
     {
@@ -3106,6 +3388,9 @@
       "name": "TransMarket Group"
     },
     {
+      "name": "Trata"
+    },
+    {
       "name": "Travelers"
     },
     {
@@ -3118,6 +3403,9 @@
       "name": "TribalScale"
     },
     {
+      "name": "Trillium"
+    },
+    {
       "name": "Trimble"
     },
     {
@@ -3125,6 +3413,9 @@
     },
     {
       "name": "Truveta"
+    },
+    {
+      "name": "TTP"
     },
     {
       "name": "Tuckernuck"
@@ -3238,6 +3529,9 @@
       "name": "USAA"
     },
     {
+      "name": "V2X"
+    },
+    {
       "name": "Valstad"
     },
     {
@@ -3247,7 +3541,13 @@
       "name": "Varda Space"
     },
     {
+      "name": "Varda Space Industries"
+    },
+    {
       "name": "Vaxcyte"
+    },
+    {
+      "name": "Veeam Software"
     },
     {
       "name": "Veeva",
@@ -3271,6 +3571,9 @@
       "name": "Verition Fund Management"
     },
     {
+      "name": "Verition Fund Management LLC"
+    },
+    {
       "name": "Verizon"
     },
     {
@@ -3292,7 +3595,13 @@
       "name": "Viam"
     },
     {
+      "name": "Viking Global"
+    },
+    {
       "name": "Viridien"
+    },
+    {
+      "name": "Virtu"
     },
     {
       "name": "Virtu Financial"
@@ -3313,6 +3622,18 @@
       "name": "VMware"
     },
     {
+      "name": "Voloridge"
+    },
+    {
+      "name": "Voloridge Investment Management"
+    },
+    {
+      "name": "Voltus"
+    },
+    {
+      "name": "VWH Capital Management"
+    },
+    {
       "name": "W.W. Grainger",
       "aliases": [
         "Grainger"
@@ -3323,6 +3644,12 @@
       "aliases": [
         "Walgreens Boots Alliance"
       ]
+    },
+    {
+      "name": "Walleye Capital"
+    },
+    {
+      "name": "WallStreetQuants"
     },
     {
       "name": "Walmart",
@@ -3361,6 +3688,9 @@
       "name": "Western & Southern Financial Group"
     },
     {
+      "name": "Western Digital"
+    },
+    {
       "name": "Westinghouse Electric Company"
     },
     {
@@ -3377,6 +3707,9 @@
     },
     {
       "name": "Williams-Sonoma"
+    },
+    {
+      "name": "WindBorne Systems"
     },
     {
       "name": "Winland Foods"
@@ -3397,10 +3730,19 @@
       "name": "Workday"
     },
     {
+      "name": "WSP"
+    },
+    {
       "name": "Xaira Therapeutics"
     },
     {
+      "name": "Xantium"
+    },
+    {
       "name": "Xcel Energy"
+    },
+    {
+      "name": "Xcimer Energy"
     },
     {
       "name": "Xpansiv"
