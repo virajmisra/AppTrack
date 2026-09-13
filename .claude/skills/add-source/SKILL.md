@@ -82,6 +82,13 @@ curl -s -X POST ".../jobs" ... -d '{"appliedFacets":{},"limit":20,"offset":0,"se
   | jq -r '.jobPostings[].title' | grep -iE 'intern|co-?op'
 ```
 
+Two things worth knowing before you commit a board. `searchText` only narrows how many pages get
+walked, so pick it to keep that number small: Truist's board returns 862 results for `intern` (40
+pages) but 9 for `internship`, with the same 5 intern-titled postings either way. And a board that
+answers curl can still fail from the app — Truist returns 200 to curl with the app's exact headers
+and a consistent 500 to the running server, which is why it is not in `sources.json`. Confirm a new
+board survives a real sync, not just a curl.
+
 **3. Add it** to the `workday` array as
 `{name, tenant, site, wdNum, requireAllGroups, excludeAny}`. Use the same term-only
 `requireAllGroups` as the existing entries: role filtering belongs to the display layer, not

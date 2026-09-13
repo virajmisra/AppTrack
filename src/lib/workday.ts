@@ -67,12 +67,49 @@ function coordinatesOf(source: WorkdaySource): WorkdayCoordinates {
   return { tenant: source.tenant, site: source.site, wdNum: source.wdNum };
 }
 
+/** Workday answers a 500 now and then under a full sync — Truist returns 200 to the same request
+ * from curl moments later — so a single retry is the difference between a board contributing and
+ * a board being skipped for the run. Only 5xx is retried: a 400 or 404 means the coordinates are
+ * wrong and asking again will not change that. */
+const RETRY_DELAY_MS = 1_500;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchPage(
   source: WorkdaySource,
   offset: number,
   appliedFacets: Record<string, string[]> = {}
 ): Promise<WorkdaySearchResponse> {
-  const res = await fetch(`${workdayCxsBase(coordinatesOf(source))}/jobs`, {
+  const res = await requestPage(source, offset, appliedFacets);
+
+  if (res.status >= 500) {
+    await sleep(RETRY_DELAY_MS);
+    const retry = await requestPage(source, offset, appliedFacets);
+    if (!retry.ok) {
+      throw new Error(
+        `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}) after one retry: ${retry.status} ${retry.statusText}`
+      );
+    }
+    return (await retry.json()) as WorkdaySearchResponse;
+  }
+
+  if (!res.ok) {
+    throw new Error(
+      `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}): ${res.status} ${res.statusText}`
+    );
+  }
+
+  return (await res.json()) as WorkdaySearchResponse;
+}
+
+async function requestPage(
+  source: WorkdaySource,
+  offset: number,
+  appliedFacets: Record<string, string[]>
+): Promise<Response> {
+  return fetch(`${workdayCxsBase(coordinatesOf(source))}/jobs`, {
     method: "POST",
     cache: "no-store",
     headers: {
@@ -88,14 +125,6 @@ async function fetchPage(
       searchText: source.searchText ?? "intern",
     }),
   });
-
-  if (!res.ok) {
-    throw new Error(
-      `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}): ${res.status} ${res.statusText}`
-    );
-  }
-
-  return (await res.json()) as WorkdaySearchResponse;
 }
 
 export async function fetchWorkdayPostings(source: WorkdaySource): Promise<NormalizedPosting[]> {

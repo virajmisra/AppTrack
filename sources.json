@@ -865,6 +865,94 @@
         "phd",
         "mba"
       ]
+    },
+    {
+      "name": "PwC",
+      "tenant": "pwc",
+      "site": "US_Entry_Level_Careers",
+      "wdNum": 3,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Northern Trust",
+      "tenant": "ntrs",
+      "site": "ntcampus",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "J.M. Smucker",
+      "tenant": "smucker",
+      "site": "US_External_Careers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "American Fidelity",
+      "tenant": "americanfidelity",
+      "site": "External",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ],
   "githubFeeds": [

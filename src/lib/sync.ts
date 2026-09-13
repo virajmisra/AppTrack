@@ -30,12 +30,16 @@ export interface SourceSyncResult {
   source: string;
   fetched: number;
   deactivated: number;
+  /** Set when this one board failed. The sync carries on: see `syncBoard`. */
+  error?: string;
 }
 
 export interface SyncSummary {
   synced_at: string;
   results: SourceSyncResult[];
   eligibility: { checked: number; ineligible: number; payFound: number };
+  /** Boards that failed this run, for the caller to surface. Empty on a clean sync. */
+  failures: { source: string; error: string }[];
 }
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -168,6 +172,72 @@ export function isSyncStale(lastSyncedAt: string | null, now: Date = new Date())
   return now.getTime() - new Date(lastSyncedAt).getTime() > STALE_SYNC_THRESHOLD_MS;
 }
 
+/** Fetches one token-addressed board and reconciles it: upsert what came back, then deactivate any
+ * row for this company that this run did not re-see.
+ *
+ * Greenhouse, Lever and Workday are the same shape, and this used to be three copies of it. They
+ * were merged when a single Truist 500 aborted an entire sync — every board behind it never ran.
+ * That was survivable when the config held 31 boards on two providers we had hand-picked; it is
+ * not survivable now that it holds third-party Workday tenants whose availability is nobody's
+ * responsibility, and it would be much worse in a hosted deployment where one flaky employer would
+ * stall every user's feed at once. So a board that throws is recorded and skipped rather than
+ * taking down the run.
+ *
+ * A failed board is deliberately NOT deactivated: we did not learn that its postings are gone, only
+ * that we could not reach it, and deactivating on a network blip would empty the feed of a real
+ * employer. Its rows keep their old `last_seen_at` and come back on the next successful sync.
+ *
+ * Postings are deduped by conflict key first, because a single upsert statement cannot touch the
+ * same (source, company, external_id) row twice — Workday lists one requisition once per location,
+ * so Nationwide's board fails outright without it. */
+async function syncBoard(
+  source: "greenhouse" | "lever" | "workday",
+  company: string,
+  syncStartedAt: string,
+  fetchJobs: () => Promise<NormalizedPosting[]>
+): Promise<SourceSyncResult> {
+  const supabase = getSupabaseServerClient();
+  const label = `${source}:${company}`;
+
+  let jobs: NormalizedPosting[];
+  try {
+    jobs = dedupeByConflictKey(await fetchJobs());
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[sync] ${label} failed: ${message}`);
+    return { source: label, fetched: 0, deactivated: 0, error: message };
+  }
+
+  if (jobs.length > 0) {
+    const { error: upsertError } = await supabase
+      .from("postings")
+      .upsert(
+        jobs.map((job) => toRow(job, syncStartedAt)),
+        { onConflict: "source,company,external_id" }
+      );
+    if (upsertError) {
+      console.error(`[sync] ${label} upsert failed: ${upsertError.message}`);
+      return { source: label, fetched: jobs.length, deactivated: 0, error: `Upsert failed: ${upsertError.message}` };
+    }
+  }
+
+  const { data: deactivated, error: deactivateError } = await supabase
+    .from("postings")
+    .update({ is_active: false })
+    .eq("source", source)
+    .eq("company", company)
+    .eq("is_active", true)
+    .lt("last_seen_at", syncStartedAt)
+    .select("id");
+
+  if (deactivateError) {
+    console.error(`[sync] ${label} deactivation failed: ${deactivateError.message}`);
+    return { source: label, fetched: jobs.length, deactivated: 0, error: `Deactivation failed: ${deactivateError.message}` };
+  }
+
+  return { source: label, fetched: jobs.length, deactivated: deactivated?.length ?? 0 };
+}
+
 export async function runSync(): Promise<SyncSummary> {
   const sources = await loadSources();
   const supabase = getSupabaseServerClient();
@@ -180,107 +250,15 @@ export async function runSync(): Promise<SyncSummary> {
   const syncStartedAt = new Date().toISOString();
 
   for (const source of sources.greenhouse) {
-    const jobs = await fetchGreenhouseJobs(source);
-
-    if (jobs.length > 0) {
-      const { error: upsertError } = await supabase
-        .from("postings")
-        .upsert(
-          jobs.map((job) => toRow(job, syncStartedAt)),
-          { onConflict: "source,company,external_id" }
-        );
-      if (upsertError) {
-        throw new Error(`Upsert failed for ${source.name}: ${upsertError.message}`);
-      }
-    }
-
-    const { data: deactivated, error: deactivateError } = await supabase
-      .from("postings")
-      .update({ is_active: false })
-      .eq("source", "greenhouse")
-      .eq("company", source.name)
-      .eq("is_active", true)
-      .lt("last_seen_at", syncStartedAt)
-      .select("id");
-
-    if (deactivateError) {
-      throw new Error(`Deactivation failed for ${source.name}: ${deactivateError.message}`);
-    }
-
-    results.push({ source: `greenhouse:${source.name}`, fetched: jobs.length, deactivated: deactivated?.length ?? 0 });
+    results.push(await syncBoard("greenhouse", source.name, syncStartedAt, () => fetchGreenhouseJobs(source)));
   }
 
-  // Lever: same per-company shape as Greenhouse — a token-addressed board, upsert what came back,
-  // then deactivate any source='lever' row for this company not refreshed this run.
   for (const source of sources.lever) {
-    const jobs = await fetchLeverPostings(source);
-
-    if (jobs.length > 0) {
-      const { error: upsertError } = await supabase
-        .from("postings")
-        .upsert(
-          jobs.map((job) => toRow(job, syncStartedAt)),
-          { onConflict: "source,company,external_id" }
-        );
-      if (upsertError) {
-        throw new Error(`Upsert failed for ${source.name}: ${upsertError.message}`);
-      }
-    }
-
-    const { data: deactivated, error: deactivateError } = await supabase
-      .from("postings")
-      .update({ is_active: false })
-      .eq("source", "lever")
-      .eq("company", source.name)
-      .eq("is_active", true)
-      .lt("last_seen_at", syncStartedAt)
-      .select("id");
-
-    if (deactivateError) {
-      throw new Error(`Deactivation failed for ${source.name}: ${deactivateError.message}`);
-    }
-
-    results.push({ source: `lever:${source.name}`, fetched: jobs.length, deactivated: deactivated?.length ?? 0 });
+    results.push(await syncBoard("lever", source.name, syncStartedAt, () => fetchLeverPostings(source)));
   }
 
-  // Workday: same per-company shape again, but the fetch behind it walks the board a page at a
-  // time (see workday.ts). This is the adapter that reaches the manufacturing, retail, logistics
-  // and consumer employers Greenhouse and Lever don't carry.
   for (const source of sources.workday) {
-    // Deduped for the same reason the GitHub feeds are: Workday lists a requisition once per
-    // location it's open in, so one job arrives as several entries sharing a `bulletFields` req
-    // id — and a single upsert statement can't touch the same conflict key twice. Nationwide's
-    // board fails outright without this ("ON CONFLICT DO UPDATE command cannot affect row a
-    // second time"). Collapsing them is also the right answer on the merits: one requisition is
-    // one job, however many sites it's posted to.
-    const jobs = dedupeByConflictKey(await fetchWorkdayPostings(source));
-
-    if (jobs.length > 0) {
-      const { error: upsertError } = await supabase
-        .from("postings")
-        .upsert(
-          jobs.map((job) => toRow(job, syncStartedAt)),
-          { onConflict: "source,company,external_id" }
-        );
-      if (upsertError) {
-        throw new Error(`Upsert failed for ${source.name}: ${upsertError.message}`);
-      }
-    }
-
-    const { data: deactivated, error: deactivateError } = await supabase
-      .from("postings")
-      .update({ is_active: false })
-      .eq("source", "workday")
-      .eq("company", source.name)
-      .eq("is_active", true)
-      .lt("last_seen_at", syncStartedAt)
-      .select("id");
-
-    if (deactivateError) {
-      throw new Error(`Deactivation failed for ${source.name}: ${deactivateError.message}`);
-    }
-
-    results.push({ source: `workday:${source.name}`, fetched: jobs.length, deactivated: deactivated?.length ?? 0 });
+    results.push(await syncBoard("workday", source.name, syncStartedAt, () => fetchWorkdayPostings(source)));
   }
 
   // GitHub feeds: companies are dynamic (thousands of them), so fetch+filter every configured
@@ -332,5 +310,13 @@ export async function runSync(): Promise<SyncSummary> {
 
   const eligibility = await enrichEligibility().catch(() => ({ checked: 0, ineligible: 0, payFound: 0 }));
 
-  return { synced_at: syncStartedAt, results, eligibility };
+  const failures = results
+    .filter((result): result is SourceSyncResult & { error: string } => Boolean(result.error))
+    .map(({ source, error }) => ({ source, error }));
+
+  if (failures.length > 0) {
+    console.warn(`[sync] completed with ${failures.length} failed board(s): ${failures.map((f) => f.source).join(", ")}`);
+  }
+
+  return { synced_at: syncStartedAt, results, eligibility, failures };
 }
