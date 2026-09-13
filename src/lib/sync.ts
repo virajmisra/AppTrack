@@ -11,7 +11,7 @@ import {
   extractDescriptionFromRawContent,
   fetchDescriptionText,
 } from "@/lib/description";
-import { checkEligibility } from "@/lib/eligibility";
+import { detectEligibilitySignals, isEligibleFor } from "@/lib/eligibility";
 import { extractPayRange } from "./pay";
 
 /** How long synced postings are trusted before the dashboard triggers a fresh sync on load. Adjust freely. */
@@ -120,7 +120,11 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
                   ? await fetchWorkdayDescription(row.raw)
                   : await fetchDescriptionText(row.url);
 
-          const { eligible, reason } = checkEligibility(descriptionText);
+          // Signals are what gets stored; `is_eligible` is derived from them for the default
+          // profile and kept only so the 0005 partial index and the backfill script keep working.
+          // The display layer reads the signals against each profile instead — see migration 0008.
+          const signals = detectEligibilitySignals(descriptionText);
+          const { eligible, reason } = isEligibleFor(signals);
           if (!eligible) ineligibleCount++;
 
           // Pay comes from the same text, so it is read here rather than at fetch time. This is
@@ -136,6 +140,9 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
             .update({
               description_text: descriptionText,
               is_eligible: eligible,
+              requires_clearance: signals.requiresClearance,
+              graduate_only: signals.graduateOnly,
+              new_grad_only: signals.newGradOnly,
               eligibility_checked_at: checkedAt,
               ...(payRangeText ? { pay_range_text: payRangeText } : {}),
             })
@@ -172,6 +179,22 @@ export function isSyncStale(lastSyncedAt: string | null, now: Date = new Date())
   return now.getTime() - new Date(lastSyncedAt).getTime() > STALE_SYNC_THRESHOLD_MS;
 }
 
+/** Next throws tagged errors to drive rendering decisions (dynamic usage, redirect, notFound)
+ * rather than to report failure. Any `catch` broad enough to wrap a fetch has to let these through,
+ * or a page silently renders as static when it must not. Identified by `digest`, which is how Next
+ * marks them; the string prefixes cover redirect/notFound alongside DYNAMIC_SERVER_USAGE. */
+function isNextControlFlowError(error: unknown): boolean {
+  if (!error || typeof error !== "object" || !("digest" in error)) return false;
+  const digest = (error as { digest?: unknown }).digest;
+  if (typeof digest !== "string") return false;
+  return (
+    digest === "DYNAMIC_SERVER_USAGE" ||
+    digest === "NEXT_NOT_FOUND" ||
+    digest.startsWith("NEXT_REDIRECT") ||
+    digest.startsWith("BAILOUT_TO_CLIENT_SIDE_RENDERING")
+  );
+}
+
 /** Fetches one token-addressed board and reconciles it: upsert what came back, then deactivate any
  * row for this company that this run did not re-see.
  *
@@ -203,6 +226,11 @@ async function syncBoard(
   try {
     jobs = dedupeByConflictKey(await fetchJobs());
   } catch (error) {
+    // Next signals "this render must be dynamic" by throwing, and swallowing that would let a page
+    // be prerendered as static when it isn't. It is control flow, not a board failure, so it has to
+    // propagate — the `digest` check is how Next itself distinguishes these from real errors.
+    if (isNextControlFlowError(error)) throw error;
+
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[sync] ${label} failed: ${message}`);
     return { source: label, fetched: 0, deactivated: 0, error: message };

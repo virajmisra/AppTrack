@@ -68,24 +68,84 @@ function triggerNearContext(
   return false;
 }
 
-/** Deliberately conservative — a handful of high-confidence disqualifiers, biased toward false
- * negatives (missing some) over false positives (wrongly dropping a good posting), since a
- * failed check removes the posting outright. `text: null` (couldn't be fetched/parsed) is always
- * eligible — unverifiable is not the same as disqualified. */
-export function checkEligibility(text: string | null): EligibilityResult {
-  if (!text) return { eligible: true };
+/** What the description says about who may apply — three facts about the *posting*, with no
+ * opinion about any particular candidate.
+ *
+ * These used to collapse into a single `is_eligible` boolean at sync time, computed with one
+ * candidate's circumstances baked in. Storing the signals instead is what lets a graduate student
+ * and an undergraduate read the same corpus and get different, correct answers. Migration 0008
+ * has the full reasoning. */
+export interface EligibilitySignals {
+  requiresClearance: boolean;
+  graduateOnly: boolean;
+  newGradOnly: boolean;
+}
 
-  if (triggerNearContext(text, CLEARANCE_TRIGGER, CLEARANCE_CONTEXT, 100, CLEARANCE_WILLINGNESS)) {
+/** The candidate side of the same three questions. A profile supplies these; `isEligibleFor`
+ * combines them with the signals. */
+export interface EligibilityPreferences {
+  /** Holds an active US security clearance. Most clearance postings want one already active, which
+   * is why a posting that requires one is excluded by default — not because the candidate is
+   * barred from such roles. A US citizen without a clearance can still be sponsored for one, so
+   * this is a feed-level default and never a statement about eligibility in principle. */
+  hasClearance: boolean;
+  academicLevel: "undergraduate" | "graduate";
+  /** An internship seeker should not see new-grad roles; someone about to graduate should. */
+  seeking: "internship" | "new_grad";
+}
+
+/** The circumstances the tracker assumed before profiles existed, kept as the fallback so behavior
+ * is unchanged for a caller that has no profile to offer. */
+export const DEFAULT_ELIGIBILITY_PREFERENCES: EligibilityPreferences = {
+  hasClearance: false,
+  academicLevel: "undergraduate",
+  seeking: "internship",
+};
+
+/** Deliberately conservative — a handful of high-confidence detections, biased toward false
+ * negatives (missing some) over false positives (wrongly flagging a good posting), since a flag
+ * can remove the posting outright. `text: null` (couldn't be fetched or parsed) reports every
+ * signal false: unverifiable is not the same as disqualified, and the caller must not invent a
+ * restriction the posting never stated. */
+export function detectEligibilitySignals(text: string | null): EligibilitySignals {
+  if (!text) return { requiresClearance: false, graduateOnly: false, newGradOnly: false };
+
+  return {
+    requiresClearance: triggerNearContext(text, CLEARANCE_TRIGGER, CLEARANCE_CONTEXT, 100, CLEARANCE_WILLINGNESS),
+    graduateOnly: GRAD_DEGREE_TRIGGER.test(text) && !UNDERGRAD_SIGNAL.test(text),
+    newGradOnly: NEW_GRAD_TRIGGER.test(text),
+  };
+}
+
+/** Whether a posting carrying these signals is worth showing this candidate.
+ *
+ * A null signal means "not determined" — the description was never readable — and is treated as
+ * no restriction, the same rule the detector follows. The order of the checks decides only which
+ * reason is reported first; any one of them excludes. */
+export function isEligibleFor(
+  signals: Partial<EligibilitySignals> | null | undefined,
+  preferences: EligibilityPreferences = DEFAULT_ELIGIBILITY_PREFERENCES
+): EligibilityResult {
+  if (!signals) return { eligible: true };
+
+  if (signals.requiresClearance && !preferences.hasClearance) {
     return { eligible: false, reason: "security clearance required" };
   }
-
-  if (GRAD_DEGREE_TRIGGER.test(text) && !UNDERGRAD_SIGNAL.test(text)) {
+  if (signals.graduateOnly && preferences.academicLevel !== "graduate") {
     return { eligible: false, reason: "graduate degree required" };
   }
-
-  if (NEW_GRAD_TRIGGER.test(text)) {
+  if (signals.newGradOnly && preferences.seeking !== "new_grad") {
     return { eligible: false, reason: "new-grad / post-graduation role" };
   }
-
   return { eligible: true };
+}
+
+/** Detection and decision in one step, for callers that have the text and no profile — the sync's
+ * enrichment pass and `scripts/backfill-eligibility.ts`, which both still maintain the legacy
+ * `is_eligible` column alongside the signals. */
+export function checkEligibility(
+  text: string | null,
+  preferences: EligibilityPreferences = DEFAULT_ELIGIBILITY_PREFERENCES
+): EligibilityResult {
+  return isEligibleFor(detectEligibilitySignals(text), preferences);
 }

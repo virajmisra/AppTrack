@@ -35,7 +35,16 @@ export interface Posting {
   raw: unknown;
   created_at: string;
   description_text: string | null;
+  /** The eligibility verdict for the *default* profile (US undergraduate, no active clearance,
+   * seeking an internship). Kept as a derived cache for the 0005 partial index and the backfill
+   * script; the display layer reads the three signals below against each candidate's own profile
+   * instead. See migration 0008. */
   is_eligible: boolean;
+  /** What the description said about who may apply. Null = not determined, which is treated as
+   * no restriction — never as a disqualification. */
+  requires_clearance: boolean | null;
+  graduate_only: boolean | null;
+  new_grad_only: boolean | null;
   eligibility_checked_at: string | null;
   /** Set when the user hides a posting they've decided not to apply to; null = visible. */
   hidden_at: string | null;

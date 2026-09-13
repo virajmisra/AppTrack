@@ -3,6 +3,8 @@ import { getSupabaseServerClient } from "./supabase/server";
 import { dedupePostings } from "./postings";
 import { loadTargetCompanyNames } from "./target-companies";
 import { loadRoleFamilies } from "./load-role-families";
+import { isEligibleFor } from "./eligibility";
+import { DEFAULT_CANDIDATE_PROFILE, type CandidateProfile } from "./candidate-profile";
 import { selectRoleFamilies } from "./role-families";
 import { postingFitsGoals } from "./posting-fit";
 import { isNonUsOnlyLocation } from "./work-location";
@@ -37,22 +39,19 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * would drift, and a filter silently missing from one copy is exactly how a queue ends up full of
  * postings the user can't take (see the `stage-application` skill's note on the location filter).
  */
-/** The role families assumed when no profile says otherwise. This is the one candidate the
- * tracker served before it had accounts, and keeping it as the default means the feed is
- * unchanged for them while the profile work lands. Migration 0008 replaces this with
- * `profile.role_families`. */
-export const DEFAULT_ROLE_FAMILY_IDS = ["software"] as const;
-
 export async function loadVisiblePostings(
-  roleFamilyIds: readonly string[] = DEFAULT_ROLE_FAMILY_IDS
+  profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE
 ): Promise<VisiblePostings> {
+  const roleFamilyIds = profile.roleFamilyIds;
   const supabase = getSupabaseServerClient();
   const [postingsRes, applicationsRes, targetCompanyNames, allRoleFamilies] = await Promise.all([
     supabase
       .from("postings")
       .select("*")
       .eq("is_active", true)
-      .eq("is_eligible", true)
+      // Deliberately no `.eq("is_eligible", true)`: that column is one candidate's verdict, and a
+      // graduate student must be able to see the graduate-only postings it excludes. Eligibility
+      // is decided below, per profile, from the signal columns migration 0008 added.
       .order("posted_at", { ascending: false }),
     supabase.from("applications").select("posting_id, company, role_title, job_url"),
     loadTargetCompanyNames(roleFamilyIds),
@@ -72,14 +71,33 @@ export async function loadVisiblePostings(
 
   const applications = (applicationsRes.data ?? []) as ApplicationLink[];
   const now = Date.now();
-  const deduped = dedupePostings((postingsRes.data ?? []) as Posting[]);
+
+  // Eligibility is applied BEFORE dedupe, and the order is load-bearing. `dedupePostings` keeps one
+  // row per job identity and prefers a direct ATS row over an aggregator one — so an ineligible
+  // Greenhouse row will displace the eligible GitHub-feed row for the same job, and the eligibility
+  // filter then drops the survivor, losing a posting that should have been visible. This was
+  // invisible while the query itself filtered on `is_eligible`, because ineligible rows never
+  // reached dedupe at all; moving the decision into code reintroduced the ordering hazard.
+  const eligible = ((postingsRes.data ?? []) as Posting[]).filter(
+    (posting) =>
+      isEligibleFor(
+        {
+          requiresClearance: posting.requires_clearance ?? false,
+          graduateOnly: posting.graduate_only ?? false,
+          newGradOnly: posting.new_grad_only ?? false,
+        },
+        profile.eligibility
+      ).eligible
+  );
+
+  const deduped = dedupePostings(eligible);
 
   const postings = deduped
     .filter((posting) => postingFitsGoals(posting, targetCompanyNames, roleFamilies))
-    // The candidate holds US work authorization only, so a posting with no US seat isn't an
-    // opportunity at all. Filtered here rather than at ingestion, like every other display-layer
-    // rule, so the stored set stays usable if that ever changes.
-    .filter((posting) => !isNonUsOnlyLocation(posting.location))
+    // A candidate authorized to work only in the US has no opportunity in a posting with no US
+    // seat. Filtered here rather than at ingestion, like every other display-layer rule, so the
+    // stored set stays usable for a candidate whose authorization differs.
+    .filter((posting) => !profile.requiresUsLocation || !isNonUsOnlyLocation(posting.location))
     .filter((posting) => !applications.some((application) => applicationMatchesPosting(posting, application)))
     .filter((posting) => {
       if (!posting.posted_at) return true;

@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkEligibility } from "./eligibility.ts";
+import {
+  checkEligibility,
+  detectEligibilitySignals,
+  isEligibleFor,
+  DEFAULT_ELIGIBILITY_PREFERENCES,
+} from "./eligibility.ts";
+import { DEFAULT_CANDIDATE_PROFILE, profileFromRow } from "./candidate-profile.ts";
 
 // Run with: npm test   (node --test --experimental-strip-types)
 //
@@ -142,4 +148,115 @@ test("new-grad postings are still excluded", () => {
 
 test("an unverifiable description is never treated as disqualified", () => {
   assert.equal(checkEligibility(null).eligible, true);
+});
+
+// ---------------------------------------------------------------------------
+// Signals vs. verdict (migration 0008). The detection above is unchanged; what
+// changed is that its three outcomes are stored separately, so each candidate's
+// own circumstances decide which of them disqualify a posting.
+// ---------------------------------------------------------------------------
+
+test("detection reports the three signals independently", () => {
+  assert.deepEqual(
+    detectEligibilitySignals("Applicants must currently possess an active TS/SCI security clearance."),
+    { requiresClearance: true, graduateOnly: false, newGradOnly: false }
+  );
+  assert.deepEqual(
+    detectEligibilitySignals("Candidates should be pursuing a graduate degree in a quantitative field."),
+    { requiresClearance: false, graduateOnly: true, newGradOnly: false }
+  );
+});
+
+test("an unreadable description reports no restrictions, never a disqualification", () => {
+  // The module is biased toward letting a borderline posting through, and a description that
+  // could not be fetched must not invent a restriction the posting never stated.
+  assert.deepEqual(detectEligibilitySignals(null), {
+    requiresClearance: false,
+    graduateOnly: false,
+    newGradOnly: false,
+  });
+  assert.equal(isEligibleFor(null).eligible, true);
+});
+
+test("the same posting resolves differently for different candidates", () => {
+  // This is the point of the split. Under the old single `is_eligible` boolean, whichever
+  // candidate's rules ran at sync time decided the answer for everyone who came later.
+  const gradOnly = detectEligibilitySignals("Must be enrolled in a PhD program.");
+  assert.equal(isEligibleFor(gradOnly, DEFAULT_ELIGIBILITY_PREFERENCES).eligible, false);
+  assert.equal(
+    isEligibleFor(gradOnly, { ...DEFAULT_ELIGIBILITY_PREFERENCES, academicLevel: "graduate" }).eligible,
+    true
+  );
+
+  const clearance = detectEligibilitySignals("An active security clearance is required.");
+  assert.equal(isEligibleFor(clearance).eligible, false);
+  assert.equal(
+    isEligibleFor(clearance, { ...DEFAULT_ELIGIBILITY_PREFERENCES, hasClearance: true }).eligible,
+    true
+  );
+
+  const newGrad = detectEligibilitySignals("Open to recent graduates with 0-2 years experience.");
+  assert.equal(isEligibleFor(newGrad).eligible, false);
+  assert.equal(
+    isEligibleFor(newGrad, { ...DEFAULT_ELIGIBILITY_PREFERENCES, seeking: "new_grad" }).eligible,
+    true
+  );
+});
+
+test("a null signal column means not determined, not restricted", () => {
+  // Rows predating migration 0008, and rows whose description was never readable, both store
+  // null. Reading that as `true` would silently delete them from every feed.
+  assert.equal(isEligibleFor({ requiresClearance: undefined, graduateOnly: undefined }).eligible, true);
+  assert.equal(isEligibleFor({}).eligible, true);
+});
+
+test("checkEligibility still composes the two halves for callers with no profile", () => {
+  assert.equal(checkEligibility("An active security clearance is required.").eligible, false);
+  assert.equal(checkEligibility("Open to all undergraduates.").eligible, true);
+  assert.equal(checkEligibility(null).eligible, true);
+});
+
+test("profileFromRow falls back to the more restrictive reading", () => {
+  // A half-filled profile should show too few postings rather than postings the candidate cannot
+  // take. Role families are the one exception: an empty list stays empty, because someone who has
+  // not chosen a field has not implicitly chosen software.
+  const bare = profileFromRow({
+    role_families: null,
+    requires_us_location: null,
+    has_clearance: null,
+    academic_level: null,
+    seeking: null,
+  });
+  assert.deepEqual(bare.roleFamilyIds, []);
+  assert.equal(bare.requiresUsLocation, true);
+  assert.deepEqual(bare.eligibility, DEFAULT_ELIGIBILITY_PREFERENCES);
+
+  assert.deepEqual(profileFromRow(null), DEFAULT_CANDIDATE_PROFILE);
+
+  const grad = profileFromRow({
+    role_families: ["mechanical", "supply-chain"],
+    requires_us_location: false,
+    has_clearance: true,
+    academic_level: "graduate",
+    seeking: "new_grad",
+  });
+  assert.deepEqual(grad.roleFamilyIds, ["mechanical", "supply-chain"]);
+  assert.equal(grad.requiresUsLocation, false);
+  assert.deepEqual(grad.eligibility, {
+    hasClearance: true,
+    academicLevel: "graduate",
+    seeking: "new_grad",
+  });
+});
+
+test("an unrecognized stored value falls back rather than being trusted", () => {
+  const row = profileFromRow({
+    role_families: [],
+    requires_us_location: true,
+    has_clearance: false,
+    academic_level: "postdoc",
+    seeking: "sabbatical",
+  });
+  assert.equal(row.eligibility.academicLevel, "undergraduate");
+  assert.equal(row.eligibility.seeking, "internship");
 });

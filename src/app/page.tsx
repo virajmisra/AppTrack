@@ -8,6 +8,12 @@ import { loadTopPicks } from "@/lib/load-top-picks";
 import { getTopPick, type TopPickIndex } from "@/lib/top-picks";
 import type { Posting, PostingRowData } from "@/types/database";
 
+/** Explicit rather than inferred. This page reads the database and the clock, so Next was already
+ * treating it as dynamic — but it discovered that by *attempting* a prerender, which runs
+ * `ensureFreshData` at build time and fires a real HTTP request at every configured job board.
+ * Declaring it here skips that entirely. `/applications` and `/research` already do the same. */
+export const dynamic = "force-dynamic";
+
 interface LoadedPostings {
   postings: PostingRowData[];
   /** How many of `postings` the user has hidden — drives the "Hidden" chip. */

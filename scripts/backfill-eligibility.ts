@@ -7,7 +7,7 @@
  * rules to the stored descriptions, exactly as `scripts/backfill-pay.ts` does for `pay.ts`.
  *
  * It re-evaluates rather than only tightening: a row is patched whenever the stored `is_eligible`
- * disagrees with what `checkEligibility` says today, in either direction. The gate is a pure
+ * disagrees with what the eligibility rules say today, in either direction. The gate is a pure
  * function of the description, so a full re-evaluation is idempotent and a narrowed rule correctly
  * puts a posting back in the feed.
  *
@@ -16,7 +16,7 @@
  *   node --experimental-strip-types scripts/backfill-eligibility.ts --apply   # writes
  */
 import { readFileSync } from "node:fs";
-import { checkEligibility } from "../src/lib/eligibility.ts";
+import { detectEligibilitySignals, isEligibleFor, type EligibilitySignals } from "../src/lib/eligibility.ts";
 
 const APPLY = process.argv.includes("--apply");
 const PAGE = 200;
@@ -41,7 +41,7 @@ const auth = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 // unordered result set silently returns some rows twice and skips others.
 const QUERY =
   "postings?is_active=eq.true&description_text=not.is.null" +
-  "&order=id&select=id,company,title,is_eligible,description_text";
+  "&order=id&select=id,company,title,is_eligible,requires_clearance,graduate_only,new_grad_only,description_text";
 
 interface Change {
   id: string;
@@ -49,6 +49,7 @@ interface Change {
   title: string;
   eligible: boolean;
   reason: string;
+  signals: EligibilitySignals;
 }
 
 const changes: Change[] = [];
@@ -60,20 +61,37 @@ for (let offset = 0; ; offset += PAGE) {
   });
   if (!res.ok) throw new Error(`fetch failed: ${res.status} ${await res.text()}`);
   const rows = (await res.json()) as {
-    id: string; company: string; title: string; is_eligible: boolean; description_text: string | null;
+    id: string; company: string; title: string; is_eligible: boolean;
+    requires_clearance: boolean | null; graduate_only: boolean | null; new_grad_only: boolean | null;
+    description_text: string | null;
   }[];
   if (rows.length === 0) break;
   scanned += rows.length;
 
   for (const row of rows) {
-    const verdict = checkEligibility(row.description_text);
-    if (verdict.eligible === row.is_eligible) continue;
+    const signals = detectEligibilitySignals(row.description_text);
+    const verdict = isEligibleFor(signals);
+
+    // Migration 0008 added the three signal columns and could only backfill the rows whose old
+    // verdict was `true` (those tripped nothing, so all three are false). A row that was marked
+    // ineligible tripped exactly one rule, but which one was never stored — so a row whose
+    // signals are still null needs rewriting even when its verdict is unchanged.
+    const signalsMissing =
+      row.requires_clearance === null || row.graduate_only === null || row.new_grad_only === null;
+    const signalsChanged =
+      row.requires_clearance !== signals.requiresClearance ||
+      row.graduate_only !== signals.graduateOnly ||
+      row.new_grad_only !== signals.newGradOnly;
+
+    if (verdict.eligible === row.is_eligible && !signalsMissing && !signalsChanged) continue;
+
     changes.push({
       id: row.id,
       company: row.company,
       title: row.title,
       eligible: verdict.eligible,
       reason: verdict.reason ?? "now passes the gate",
+      signals,
     });
   }
   if (rows.length < PAGE) break;
@@ -109,7 +127,13 @@ for (let i = 0; i < changes.length; i += CONCURRENCY) {
       const res = await fetch(`${URL_BASE}/rest/v1/postings?id=eq.${c.id}`, {
         method: "PATCH",
         headers: { ...auth, "Content-Type": "application/json" },
-        body: JSON.stringify({ is_eligible: c.eligible, eligibility_checked_at: new Date().toISOString() }),
+        body: JSON.stringify({
+          is_eligible: c.eligible,
+          requires_clearance: c.signals.requiresClearance,
+          graduate_only: c.signals.graduateOnly,
+          new_grad_only: c.signals.newGradOnly,
+          eligibility_checked_at: new Date().toISOString(),
+        }),
       });
       if (res.ok) written++;
       else console.error(`  failed ${c.id}: ${res.status} ${await res.text()}`);
