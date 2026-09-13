@@ -20,6 +20,30 @@ export interface LeverSource {
   excludeAny: string[];
 }
 
+/** A Workday board, addressed by the three coordinates baked into its careers URL:
+ * `https://{tenant}.wd{wdNum}.myworkdayjobs.com/en-US/{site}`. Unlike a Greenhouse or Lever board
+ * token these can't be guessed from the company name — of 15 blind guesses at well-known
+ * employers only 3 were right — so `.claude/skills/add-source` reads them off the real careers
+ * page and verifies the endpoint answers before an entry is added here. */
+export interface WorkdaySource {
+  name: string;
+  tenant: string;
+  site: string;
+  /** The `wd1`/`wd3`/`wd5` shard in the hostname. Part of the address, not a version. */
+  wdNum: number;
+  /** Workday's server-side full-text query. It only narrows how many pages have to be walked —
+   * it is fuzzy and matches well beyond the title, so `requireAllGroups` still does the real
+   * screening. Defaults to "intern". */
+  searchText?: string;
+  /** Defaults to true: the board's own country facet is applied so only US postings are ingested.
+   * See the note in `workday.ts` — these are global employers whose search results carry a bare
+   * site code ("MADRID GENERAL OFFICE") that the display-layer location rule cannot read. Set
+   * false to ingest a board's postings worldwide. */
+  usOnly?: boolean;
+  requireAllGroups: string[][];
+  excludeAny: string[];
+}
+
 interface CategorizedGithubFeedSource {
   name: string;
   url: string;
@@ -43,6 +67,7 @@ export type GithubFeedSource = CategorizedGithubFeedSource | KeywordGithubFeedSo
 interface SourcesConfig {
   greenhouse: GreenhouseSource[];
   lever: LeverSource[];
+  workday: WorkdaySource[];
   githubFeeds: GithubFeedSource[];
 }
 
@@ -54,6 +79,7 @@ export async function loadSources(): Promise<SourcesConfig> {
   return {
     greenhouse: parsed.greenhouse ?? [],
     lever: parsed.lever ?? [],
+    workday: parsed.workday ?? [],
     githubFeeds: parsed.githubFeeds ?? [],
   };
 }

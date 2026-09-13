@@ -68,13 +68,18 @@ const FOREIGN_COUNTRY_NAMES = [
   "switzerland", "austria", "sweden", "norway", "denmark", "finland", "iceland", "poland",
   "czechia", "czech republic", "slovakia", "slovenia", "croatia", "serbia", "romania", "bulgaria",
   "hungary", "greece", "ukraine", "lithuania", "latvia", "estonia", "malta", "cyprus",
-  "india", "china", "japan", "south korea", "north korea", "taiwan", "hong kong", "singapore",
+  // "korea" bare rather than "south korea"/"north korea": General Motors writes "Incheon, Korea,
+  // Republic of", which neither of those matched. No US place carries the name, and the broader
+  // pattern still matches both of the older spellings.
+  "india", "china", "japan", "korea", "taiwan", "hong kong", "singapore",
   "malaysia", "thailand", "vietnam", "philippines", "indonesia", "pakistan", "bangladesh",
   "sri lanka", "nepal", "australia", "new zealand", "israel", "turkey", "united arab emirates",
   "saudi arabia", "qatar", "kuwait", "bahrain", "oman", "egypt", "morocco", "tunisia", "kenya",
   "nigeria", "ghana", "south africa", "ethiopia", "mexico", "brazil", "argentina", "chile",
   "colombia", "peru", "uruguay", "paraguay", "bolivia", "ecuador", "venezuela", "costa rica",
-  "guatemala", "honduras", "nicaragua", "el salvador", "dominican republic",
+  // Panama is safe for the same reason Mexico is: Panama City, FL carries a US signal in the same
+  // string, and the rule is asymmetric — a US signal anywhere rescues the posting.
+  "guatemala", "honduras", "nicaragua", "el salvador", "dominican republic", "panama",
   // Puerto Rico, Guam and the other US territories are deliberately absent: they are US soil and
   // a candidate authorized to work in the US can work there.
 ];

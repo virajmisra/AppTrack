@@ -1,7 +1,7 @@
 import type { Posting } from "@/types/database";
 
 export interface NormalizedPosting {
-  source: "greenhouse" | "lever" | "github-feed";
+  source: "greenhouse" | "lever" | "github-feed" | "workday";
   company: string;
   external_id: string;
   title: string;

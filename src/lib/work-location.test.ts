@@ -135,6 +135,21 @@ test("US locations are untouched, including bare metro shorthands", () => {
   }
 });
 
+test("Korea and Panama drop — both real gaps the Workday boards exposed", () => {
+  // Real `postings.location` values from General Motors and Procter & Gamble. "South Korea" and
+  // "North Korea" were on the country list; the spelling these boards actually use was not.
+  assert.equal(isNonUsOnlyLocation("Incheon, Korea, Republic of"), true);
+  assert.equal(isNonUsOnlyLocation("Seoul, South Korea"), true);
+  assert.equal(isNonUsOnlyLocation("PANAMA BUSINESS CENTER"), true);
+});
+
+test("Panama City, FL survives, because a US signal rescues the posting", () => {
+  // Why adding a country name that a US place also carries is safe here, and the same reasoning
+  // that already lets "Mexico" sit on the list alongside Mexico, MO.
+  assert.equal(isNonUsOnlyLocation("Panama City, FL"), false);
+  assert.equal(isNonUsOnlyLocation("Panama City, Florida"), false);
+});
+
 test("a missing location is never treated as disqualifying", () => {
   assert.equal(isNonUsOnlyLocation(null), false);
   assert.equal(isNonUsOnlyLocation(undefined), false);

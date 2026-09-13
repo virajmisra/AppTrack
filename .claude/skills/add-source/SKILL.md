@@ -5,8 +5,13 @@ description: Add a new job-posting source to AppTrack — verify an ATS board to
 
 # Adding a posting source
 
-`sources.json` has three hand-editable arrays: `greenhouse`, `lever`, and `githubFeeds`. Adding a
-company is usually a config-only change. Adding a *provider* means a new fetch module.
+`sources.json` has four hand-editable arrays: `greenhouse`, `lever`, `workday`, and `githubFeeds`.
+Adding a company is usually a config-only change. Adding a *provider* means a new fetch module.
+
+**Which provider to reach for.** Greenhouse and Lever skew heavily to tech startups. If the target
+is a manufacturer, retailer, bank, insurer, logistics firm or consumer-goods company, try Workday
+first — that is where those employers post, and it is the only adapter that reaches the mechanical
+engineering, supply chain and business candidates the tracker now serves.
 
 **Verify before you add.** `sync.ts` throws on a non-OK response from any Greenhouse or Lever
 board, and a throw aborts the entire sync — one dead token takes down every source behind it. Most
@@ -37,6 +42,66 @@ curl -s "https://boards-api.greenhouse.io/v1/boards/<token>/jobs" \
 
 Prefer boards with current matches. A strong target company with zero matches right now is
 still reasonable to add — postings are seasonal — but note it rather than adding many at once.
+
+## Adding a Workday board
+
+A Workday board is addressed by three coordinates read out of its careers URL,
+`https://{tenant}.wd{wdNum}.myworkdayjobs.com/en-US/{site}`.
+
+**Do not guess the tenant.** This is the one rule that matters. Tenant names are frequently
+abbreviations or unrelated words — Caterpillar is `cat`, RTX is `globalhr`, General Mills is
+`genmills`, and Procter & Gamble's *site* is literally `1000`. Shard numbers vary too (`wd1`,
+`wd3`, `wd5`, `wd12` all occur in the current config). A blind sweep over 85 plausible tenant names
+with 16 common site names found **zero** working boards. Every entry in `sources.json` came from a
+real URL instead.
+
+Note also that a wrong site name returns 422 on essentially any hostname, so a 422 is *not*
+evidence that the tenant is right.
+
+**1. Find the real URL.** Search the web restricted to `myworkdayjobs.com`, e.g.
+`"<company> myworkdayjobs internship"`, and read the coordinates straight out of a posting URL.
+Fetching the company's careers page and looking for a `myworkdayjobs.com` link also works. Many
+large industrials are not on Workday at all — Deere, Cargill, Cummins and Emerson all use
+Phenom- or SuccessFactors-style sites — so record that and move on rather than hunting.
+
+**2. Verify it answers.** The listing endpoint is a POST, not a GET:
+
+```bash
+curl -s -X POST "https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/<tenant>/<site>/jobs" \
+  -H "Content-Type: application/json" -H "Accept: application/json" \
+  -H "User-Agent: Mozilla/5.0" \
+  -d '{"appliedFacets":{},"limit":20,"offset":0,"searchText":"intern"}' | jq '.total'
+```
+
+A working board returns a numeric `total` and a non-empty `jobPostings` array. Then check the
+titles are worth having — `searchText` is fuzzy and matches well beyond the title, so a board
+reporting 345 results may hold only 134 intern-titled ones:
+
+```bash
+curl -s -X POST ".../jobs" ... -d '{"appliedFacets":{},"limit":20,"offset":0,"searchText":"intern"}' \
+  | jq -r '.jobPostings[].title' | grep -iE 'intern|co-?op'
+```
+
+**3. Add it** to the `workday` array as
+`{name, tenant, site, wdNum, requireAllGroups, excludeAny}`. Use the same term-only
+`requireAllGroups` as the existing entries: role filtering belongs to the display layer, not
+ingestion. `usOnly` defaults to true and should normally be left alone — see `src/lib/workday.ts`.
+
+**4. Audit the locations after the first sync.** This matters more for Workday than for the other
+providers, because a global employer's search results carry a bare site code
+("MADRID GENERAL OFFICE", "IRAPUATO PLANT") that names no country, which
+`isNonUsOnlyLocation` reads as unverifiable and therefore keeps:
+
+```bash
+./scripts/db.sh 'postings?select=company,title,location&source=eq.workday&is_active=eq.true' > /tmp/rows.json
+node --experimental-strip-types scripts/audit-locations.ts /tmp/rows.json
+```
+
+Read the "kept locations naming no recognisable US state" list. Everything on it should be a US
+place. If a foreign one appears, the board is probably not advertising a country facet for
+`workday.ts` to apply — check, rather than adding ambiguous city names to `work-location.ts`,
+whose list deliberately excludes names the US also uses (Paris, Rome, Moscow and St Petersburg are
+all US cities too).
 
 **3. Add the entry**, copying the `requireAllGroups` / `excludeAny` block verbatim from a
 neighbouring entry so filtering stays uniform:

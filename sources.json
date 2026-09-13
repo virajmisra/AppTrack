@@ -4,271 +4,601 @@
       "name": "Stripe",
       "boardToken": "stripe",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Airbnb",
       "boardToken": "airbnb",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Robinhood",
       "boardToken": "robinhood",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Affirm",
       "boardToken": "affirm",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Reddit",
       "boardToken": "reddit",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Figma",
       "boardToken": "figma",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Discord",
       "boardToken": "discord",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Duolingo",
       "boardToken": "duolingo",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Instacart",
       "boardToken": "instacart",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Coinbase",
       "boardToken": "coinbase",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Brex",
       "boardToken": "brex",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Gusto",
       "boardToken": "gusto",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Asana",
       "boardToken": "asana",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Pinterest",
       "boardToken": "pinterest",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Lyft",
       "boardToken": "lyft",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Twilio",
       "boardToken": "twilio",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Dropbox",
       "boardToken": "dropbox",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Squarespace",
       "boardToken": "squarespace",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Databricks",
       "boardToken": "databricks",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Roblox",
       "boardToken": "roblox",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Cloudflare",
       "boardToken": "cloudflare",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Datadog",
       "boardToken": "datadog",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Samsara",
       "boardToken": "samsara",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Verkada",
       "boardToken": "verkada",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Scale AI",
       "boardToken": "scaleai",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Flexport",
       "boardToken": "flexport",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "GitLab",
       "boardToken": "gitlab",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Vercel",
       "boardToken": "vercel",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Airtable",
       "boardToken": "airtable",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     },
     {
       "name": "Anthropic",
       "boardToken": "anthropic",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ],
   "lever": [
@@ -276,10 +606,265 @@
       "name": "Palantir",
       "boardToken": "palantir",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    }
+  ],
+  "workday": [
+    {
+      "name": "Procter & Gamble",
+      "tenant": "pg",
+      "site": "1000",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Target",
+      "tenant": "target",
+      "site": "targetcareers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "General Mills",
+      "tenant": "genmills",
+      "site": "GMI_External_Careers",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Tyson Foods",
+      "tenant": "tysonfoods",
+      "site": "TSN1",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Caterpillar",
+      "tenant": "cat",
+      "site": "CaterpillarCareers",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "General Motors",
+      "tenant": "generalmotors",
+      "site": "Careers_GM",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "RTX",
+      "tenant": "globalhr",
+      "site": "REC_RTX_Ext_Gateway",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "AeroVironment",
+      "tenant": "avav",
+      "site": "AVAV",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Capital One",
+      "tenant": "capitalone",
+      "site": "Capital_One",
+      "wdNum": 12,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "Nationwide",
+      "tenant": "nationwide",
+      "site": "Nationwide_Career",
+      "wdNum": 1,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "NVIDIA",
+      "tenant": "nvidia",
+      "site": "NVIDIAExternalCareerSite",
+      "wdNum": 5,
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ],
   "githubFeeds": [
@@ -295,17 +880,52 @@
         "Data Science, AI & Machine Learning",
         "Product Management"
       ],
-      "excludeAny": ["phd", "senior", "staff", "principal", "mba"]
+      "excludeAny": [
+        "phd",
+        "senior",
+        "staff",
+        "principal",
+        "mba"
+      ]
     },
     {
       "name": "vanshb03",
       "url": "https://raw.githubusercontent.com/vanshb03/Summer2027-Internships/dev/.github/scripts/listings.json",
       "schema": "keyword",
       "requireAllGroups": [
-        ["intern", "internship", "co-op", "coop"],
-        ["software engineer", "software engineering", "swe", "full stack", "frontend", "backend", "platform engineer", "machine learning", "ml engineer", "data engineer", "data scientist", "ai engineer", "applied scientist", "product manager", "product management", "apm"]
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ],
+        [
+          "software engineer",
+          "software engineering",
+          "swe",
+          "full stack",
+          "frontend",
+          "backend",
+          "platform engineer",
+          "machine learning",
+          "ml engineer",
+          "data engineer",
+          "data scientist",
+          "ai engineer",
+          "applied scientist",
+          "product manager",
+          "product management",
+          "apm"
+        ]
       ],
-      "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"]
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ]
 }

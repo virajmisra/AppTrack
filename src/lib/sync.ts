@@ -2,6 +2,7 @@ import "server-only";
 import { loadSources } from "@/lib/sources";
 import { fetchGreenhouseJobs } from "@/lib/greenhouse";
 import { fetchLeverPostings } from "@/lib/lever";
+import { fetchWorkdayPostings, fetchWorkdayDescription } from "@/lib/workday";
 import { fetchGithubFeedPostings } from "@/lib/github-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { NormalizedPosting } from "@/lib/postings";
@@ -107,7 +108,13 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
               ? extractDescriptionFromRawContent(row.raw)
               : row.source === "lever"
                 ? extractDescriptionFromLeverRaw(row.raw)
-                : await fetchDescriptionText(row.url);
+                : // Workday needs its own fetch rather than the generic one: `row.url` is the SPA
+                  // page, whose HTML shell contains no description, so `fetchDescriptionText`
+                  // would record every Workday posting as unverifiable. The coordinates stamped
+                  // onto `raw` at fetch time are what make the JSON detail endpoint reachable.
+                  row.source === "workday"
+                  ? await fetchWorkdayDescription(row.raw)
+                  : await fetchDescriptionText(row.url);
 
           const { eligible, reason } = checkEligibility(descriptionText);
           if (!eligible) ineligibleCount++;
@@ -234,6 +241,46 @@ export async function runSync(): Promise<SyncSummary> {
     }
 
     results.push({ source: `lever:${source.name}`, fetched: jobs.length, deactivated: deactivated?.length ?? 0 });
+  }
+
+  // Workday: same per-company shape again, but the fetch behind it walks the board a page at a
+  // time (see workday.ts). This is the adapter that reaches the manufacturing, retail, logistics
+  // and consumer employers Greenhouse and Lever don't carry.
+  for (const source of sources.workday) {
+    // Deduped for the same reason the GitHub feeds are: Workday lists a requisition once per
+    // location it's open in, so one job arrives as several entries sharing a `bulletFields` req
+    // id — and a single upsert statement can't touch the same conflict key twice. Nationwide's
+    // board fails outright without this ("ON CONFLICT DO UPDATE command cannot affect row a
+    // second time"). Collapsing them is also the right answer on the merits: one requisition is
+    // one job, however many sites it's posted to.
+    const jobs = dedupeByConflictKey(await fetchWorkdayPostings(source));
+
+    if (jobs.length > 0) {
+      const { error: upsertError } = await supabase
+        .from("postings")
+        .upsert(
+          jobs.map((job) => toRow(job, syncStartedAt)),
+          { onConflict: "source,company,external_id" }
+        );
+      if (upsertError) {
+        throw new Error(`Upsert failed for ${source.name}: ${upsertError.message}`);
+      }
+    }
+
+    const { data: deactivated, error: deactivateError } = await supabase
+      .from("postings")
+      .update({ is_active: false })
+      .eq("source", "workday")
+      .eq("company", source.name)
+      .eq("is_active", true)
+      .lt("last_seen_at", syncStartedAt)
+      .select("id");
+
+    if (deactivateError) {
+      throw new Error(`Deactivation failed for ${source.name}: ${deactivateError.message}`);
+    }
+
+    results.push({ source: `workday:${source.name}`, fetched: jobs.length, deactivated: deactivated?.length ?? 0 });
   }
 
   // GitHub feeds: companies are dynamic (thousands of them), so fetch+filter every configured
