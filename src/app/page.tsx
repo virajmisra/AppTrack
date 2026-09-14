@@ -4,7 +4,7 @@ import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
 import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
-import { getInterviewFit, loadInterviewFits, type InterviewFitIndex } from "@/lib/company-tier";
+import { getInterviewFit, loadResearchContext, type ResearchContext } from "@/lib/company-tier";
 import { loadTopPicks } from "@/lib/load-top-picks";
 import { getViewer, type Viewer } from "@/lib/auth";
 import { getTopPick, type TopPickIndex } from "@/lib/top-picks";
@@ -46,11 +46,17 @@ async function readFreshness(): Promise<{ lastSyncedAt: string | null; stale: bo
 
 /** Projects a full `Posting` down to the slim, serializable shape the client explorer needs.
  * The interview-fit tier and the top-pick mark are both resolved here so `company-tier.ts` and
- * `load-top-picks.ts` stay server-side. */
+ * `load-top-picks.ts` stay server-side.
+ *
+ * The tier is resolved against the families *this posting* matched rather than against the whole
+ * profile, so someone searching in both supply chain and business sees each row rated for what it
+ * actually is. An empty match falls back to the profile, which only happens for a posting the
+ * filters let through on the company allowlist alone. */
 function toRowData(
   posting: Posting,
   hiddenPostingIds: Set<string>,
-  fitIndex: InterviewFitIndex,
+  research: ResearchContext,
+  roleFamilyIds: string[] | undefined,
   topPicks: TopPickIndex
 ): PostingRowData {
   return {
@@ -62,7 +68,11 @@ function toRowData(
     payRangeText: posting.pay_range_text,
     postedTs: postedTimestamp(posting),
     approximate: posting.posted_at == null,
-    interviewFit: getInterviewFit(posting.company, fitIndex),
+    interviewFit: getInterviewFit(posting.company, {
+      tiers: research.tiers,
+      familyIds: roleFamilyIds?.length ? roleFamilyIds : research.familyIds,
+    }),
+    roleFamily: roleFamilyIds?.[0] ?? null,
     hidden: hiddenPostingIds.has(posting.id),
     topPick: getTopPick(posting, topPicks),
   };
@@ -75,12 +85,18 @@ async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { se
     // The whole display-layer chain — target companies, technical roles, US-only locations,
     // already-applied matches, the recency window — lives in loadVisiblePostings so /api/shortlist
     // ranks exactly what this tab shows.
-    const [{ postings, totalActiveCount, hiddenPostingIds }, fitIndex, topPicks] = await Promise.all([
+    const [
+      { postings, totalActiveCount, hiddenPostingIds, roleFamilyIdsByPosting },
+      research,
+      topPicks,
+    ] = await Promise.all([
       loadVisiblePostings(viewer.profile, viewer.userId),
-      loadInterviewFits(),
-      loadTopPicks(),
+      loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds),
+      loadTopPicks(viewer.userId),
     ]);
-    const fitPostings = postings.map((posting) => toRowData(posting, hiddenPostingIds, fitIndex, topPicks));
+    const fitPostings = postings.map((posting) =>
+      toRowData(posting, hiddenPostingIds, research, roleFamilyIdsByPosting.get(posting.id), topPicks)
+    );
 
     // Hidden postings are deliberately still in this array, carrying `hidden: true`. The explorer
     // filters them out of the default view and can reveal them without a refetch; counting them

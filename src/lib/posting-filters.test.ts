@@ -27,6 +27,7 @@ function row(
     postedTs: NOW - daysAgo * DAY,
     approximate: false,
     interviewFit,
+    roleFamily: "software",
     hidden,
     topPick,
   };

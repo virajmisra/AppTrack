@@ -44,17 +44,17 @@ applicant-profile.json
 applicant-credentials.json
 
 # personal judgements about named companies' interview processes — unflattering if misread, and
-# this repository is public. company-tiers.example.json is the committed stand-in.
-# Pattern-matched so variants (company-tiers.migrated.json, .backup.json, ...) can't slip in.
+# this repository is public. Both files were retired by migration 0012, which moved the research
+# and the picks into the database; they are kept ignored because the originals still exist on the
+# owner's machine and because scripts/import-research.ts reads them, along with the
+# company-tiers.classified.json the reading pass produced. Pattern-matched so variants
+# (company-tiers.migrated.json, .backup.json, ...) can't slip in.
 company-tiers*.json
-!company-tiers.example.json
 
 # the session's judgement about which postings the candidate should apply to next, and the gaps
 # in their own resume that each pick exposes — personal, and this repository is public.
-# top-picks.example.json is the committed stand-in. Pattern-matched for the same reason
-# company-tiers is, so a top-picks.backup.json can't slip in.
+# Pattern-matched for the same reason company-tiers is, so a top-picks.backup.json can't slip in.
 top-picks*.json
-!top-picks.example.json
 
 # vercel
 .vercel

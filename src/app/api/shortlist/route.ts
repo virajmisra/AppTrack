@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getApiViewer } from "@/lib/api-auth";
 import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
-import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
+import { getInterviewFit, loadResearchContext } from "@/lib/company-tier";
 import { normalizeCompanyName } from "@/lib/target-companies";
 
 /**
@@ -80,6 +80,9 @@ interface ShortlistPosting {
   approximate: boolean;
   ageDays: number;
   interviewFit: string;
+  /** Which role family this posting matched, and therefore which discipline's loop `interviewFit`
+   * rates. Pass it to `/api/research?family=` to read that loop rather than another one. */
+  roleFamily: string | null;
   hidden: boolean;
   /** False for postings whose description could never be fetched (github-feed listings that
    * render client-side). Any judgement on one of these is title-only — say so. */
@@ -110,10 +113,11 @@ export async function GET(request: Request) {
         .filter((name) => name.length > 0)
     );
 
-    const [{ postings, totalActiveCount, hiddenPostingIds }, fitIndex] = await Promise.all([
-      loadVisiblePostings(viewer.profile, viewer.userId),
-      loadInterviewFits(),
-    ]);
+    const [{ postings, totalActiveCount, hiddenPostingIds, roleFamilyIdsByPosting }, research] =
+      await Promise.all([
+        loadVisiblePostings(viewer.profile, viewer.userId),
+        loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds),
+      ]);
 
     const now = Date.now();
     let selected = postings.filter((posting) => includeHidden || !hiddenPostingIds.has(posting.id));
@@ -126,6 +130,7 @@ export async function GET(request: Request) {
 
     const rows: ShortlistPosting[] = selected.map((posting) => {
       const description = posting.description_text;
+      const matchedFamilies = roleFamilyIdsByPosting.get(posting.id) ?? [];
       const row: ShortlistPosting = {
         id: posting.id,
         company: posting.company,
@@ -137,7 +142,13 @@ export async function GET(request: Request) {
         postedAt: new Date(postedTimestamp(posting)).toISOString(),
         approximate: posting.posted_at == null,
         ageDays: Math.floor((now - postedTimestamp(posting)) / (24 * 60 * 60 * 1000)),
-        interviewFit: getInterviewFit(posting.company, fitIndex),
+        // Rated against the families this posting matched, not the whole profile — the same
+        // resolution the Postings tab uses, so the pool and the feed cannot disagree about a tier.
+        interviewFit: getInterviewFit(posting.company, {
+          tiers: research.tiers,
+          familyIds: matchedFamilies.length ? matchedFamilies : research.familyIds,
+        }),
+        roleFamily: matchedFamilies[0] ?? null,
         hidden: posting.hidden_at != null,
         hasDescription: Boolean(description),
       };

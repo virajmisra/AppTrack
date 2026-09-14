@@ -6,7 +6,7 @@ import { loadTargetCompanyNames } from "./target-companies";
 import { loadRoleFamilies } from "./load-role-families";
 import { isEligibleFor } from "./eligibility";
 import { DEFAULT_CANDIDATE_PROFILE, type CandidateProfile } from "./candidate-profile";
-import { selectRoleFamilies } from "./role-families";
+import { matchingRoleFamilyIds, selectRoleFamilies } from "./role-families";
 import { postingFitsGoals } from "./posting-fit";
 import { isNonUsOnlyLocation } from "./work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "./application-match";
@@ -27,6 +27,11 @@ export interface VisiblePostings {
   /** Which of `postings` this viewer has hidden. A set rather than a column on the row, because
    * hiding is one person's decision about a posting everyone else can still see. */
   hiddenPostingIds: Set<string>;
+  /** Posting id -> which of the viewer's role families that posting matched, in profile order.
+   * The interview research is keyed by company AND role family, so a row's Opportunity tier has
+   * to be resolved against the family the posting actually is, not against whichever of the
+   * viewer's families happens to carry a rating for that company. */
+  roleFamilyIdsByPosting: Map<string, string[]>;
 }
 
 /** `posted_at ?? first_seen_at` in epoch ms — what the tab sorts and buckets on. */
@@ -132,7 +137,22 @@ export async function loadVisiblePostings(
     })
     .sort((a, b) => postedTimestamp(b) - postedTimestamp(a));
 
-  return { postings, totalActiveCount: deduped.length, hiddenPostingIds: hiddenIds };
+  // Recomputed rather than captured during the filter above, because `postingFitsGoals` answers a
+  // yes/no question and widening its return type would push the role-family detail through every
+  // caller that only wants the boolean.
+  const roleFamilyIdsByPosting = new Map<string, string[]>(
+    postings.map((posting) => [
+      posting.id,
+      matchingRoleFamilyIds(posting.title, posting.description_text, roleFamilies),
+    ])
+  );
+
+  return {
+    postings,
+    totalActiveCount: deduped.length,
+    hiddenPostingIds: hiddenIds,
+    roleFamilyIdsByPosting,
+  };
 }
 
 /** Which postings this viewer has hidden.

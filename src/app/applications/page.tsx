@@ -10,8 +10,8 @@ import { compareStageProgress } from "@/lib/application-stage";
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/paginate";
-import { getViewer } from "@/lib/auth";
-import { getInterviewFit, loadInterviewFits } from "@/lib/company-tier";
+import { getViewer, type Viewer } from "@/lib/auth";
+import { getInterviewFit, loadResearchContext } from "@/lib/company-tier";
 import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
 import { createManualApplication } from "./actions";
 
@@ -32,7 +32,7 @@ const STATUS_RANK: Record<ApplicationStatus, number> = {
   rejected: 4,
 };
 
-async function loadApplications(userId: string | null): Promise<
+async function loadApplications(viewer: Viewer): Promise<
   | {
       applications: ApplicationRowData[];
       pendingDetections: Application[];
@@ -54,7 +54,7 @@ async function loadApplications(userId: string | null): Promise<
         .select("*")
         .order("id", { ascending: true })
         .range(from, to);
-      return userId ? query.eq("user_id", userId) : query;
+      return viewer.userId ? query.eq("user_id", viewer.userId) : query;
     });
 
     if (error) {
@@ -93,11 +93,16 @@ async function loadApplications(userId: string | null): Promise<
       .sort((a, b) => new Date(b.date_applied).getTime() - new Date(a.date_applied).getTime());
     // Resolve the company tier here, on the server, so `company-tier.ts` stays out of the
     // client bundle — the table island only ever sees the resolved string.
-    const fitIndex = await loadInterviewFits();
+    //
+    // Rated against the viewer's whole profile rather than a per-row role family: an application
+    // is a row the user typed or an email produced, so unlike a posting it carries no description
+    // to match a family against. The resolution tries each of their families in order and then the
+    // company-level record, which for a single-field candidate is exactly the posting's answer.
+    const research = await loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds);
     const applications: ApplicationRowData[] = all
       .filter((app) => app.review_state !== "pending")
       .sort(sortByPipeline)
-      .map((app) => ({ ...app, interviewFit: getInterviewFit(app.company, fitIndex) }));
+      .map((app) => ({ ...app, interviewFit: getInterviewFit(app.company, research) }));
 
     // Rows still waiting on the user, from the whole table — an action matters just as much on a
     // row that is also queued for detection review, and the ordering is the strip's own job.
@@ -113,7 +118,7 @@ export default async function ApplicationsPage() {
   const viewer = await getViewer();
   if (!viewer.onboarded) redirect("/onboarding");
 
-  const result = await loadApplications(viewer.userId);
+  const result = await loadApplications(viewer);
   // Seeded once here so the strip's urgency ordering and colours are identical in the SSR pass
   // and the first client render; see the note in `action-needed.tsx`. A local calendar date
   // rather than an ISO instant, because deadlines are days and the UTC day is the wrong day for

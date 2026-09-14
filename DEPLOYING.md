@@ -116,12 +116,17 @@ twenty people at no extra cost is what makes this cheap to host. Also `sources.j
 `role-families.json` and `target-companies.json`, which are hand-edited config describing job
 markets rather than people.
 
-**Still shared, and should not be.** `company-tiers.json` and `top-picks.json` are read from the
-filesystem, so every user currently sees the owner's. The research half of the tier file is
-genuinely shared — how a company's interview loop works is a fact about the company — but the
-Ready now / Target / Reach *assignment* is a judgement about one person's preparation, and top picks
-are entirely personal. Migration 0009 creates `user_top_picks` for this; the loaders have not been
-moved onto it yet.
+**Deliberately shared, as of migration 0012.** `company_research` — how a company's interview loop
+actually works is a fact about the company, so one person's reading improves everybody's view. That
+is the property that makes research compound across users instead of staying the owner's chore. It
+is keyed by company *and* role family, because a software intern and a mechanical intern at the same
+employer go through materially different loops.
+
+**Deliberately per user.** `company_tiers` holds Ready now / Target / Reach, which is a judgement
+about one person's preparation against one loop. Rows with a null `user_id` are the shared baseline
+a new account falls back to until it forms its own; a user's own row always wins. `user_top_picks`
+is entirely personal and has no baseline at all — picks name the candidate's own resume gaps against
+named companies.
 
 **Never shared, and never uploaded.** `applicant-profile.json` and `applicant-credentials.json` stay
 on each person's own machine. The credentials file holds plaintext ATS passwords and has no business

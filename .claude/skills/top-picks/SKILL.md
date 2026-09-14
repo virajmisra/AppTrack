@@ -139,27 +139,38 @@ rounds, their content, and roughly how long they take. The tier alone does not c
 CodeSignal round followed by a system-design hour, and that difference changes both which posting
 is worth an evening first and how the user should prepare for it.
 
-The research is normally already written. `company-tiers.json` stores a per-company `why` — a
-sentence or three on that company's real internship loop, produced by the hourly check's research
-pass — so read it out of there rather than re-searching:
+The research is normally already written, and it lives in the database rather than in a file. Ask
+for it by company, passing the `roleFamily` the pool gave you for that posting so you get that
+discipline's loop rather than another one:
 
-```
-jq -r --arg c "Verkada" '.tiers|to_entries[]|.value.groups[]?.companies[]?|select(type=="object" and .name==$c)|.why' company-tiers.json
+```bash
+curl -s "${AUTH[@]}" "$APPTRACK/api/research?company=Verkada&family=software" | jq -r '.research.role.summary // .research.general.summary // "not documented"'
 ```
 
-When a company has **no** write-up of its own — a bare string in the tier file, or an `unrated`
-company — say the loop is not documented, rather than describing the tier's or the batch's generic
-note as though it were research into that company. That is the same honesty rule the research
+`role` is the write-up for that discipline. `general` is the company level — the assessment vendor,
+the applicant tracking system, timelines, recruiter behaviour — and when it is all you get, say so:
+it describes how the employer hires, not what this discipline's rounds test.
+
+When a company has **no** write-up of either kind — `research` comes back null, or `thin` is true —
+say the loop is not documented, rather than describing the tier's or the batch's generic note as
+though it were research into that company. That is the same honesty rule the research
 popover already follows, and the same instinct as reporting an unresearched company as "unrated"
 instead of guessing a tier. Doing a fresh WebSearch for one undocumented pick is fine; do not turn
 the ranking step into a research pass for all five.
 
-## 6. Write `top-picks.json`
+## 6. Post the picks
 
-The picks are not just a chat message: `top-picks.json` at the repo root is what gives those rows
-their purple accent and their `Top picks` chip on the Postings tab. **Write it every run**, and
-write the whole file rather than appending — a pick that is no longer in the top five should stop
+The picks are not just a chat message: they are what gives those rows their purple accent and their
+`Top picks` chip on the Postings tab. **Post them every run**, and post the whole set rather than
+appending — the endpoint replaces what is there, so a pick that is no longer in the top five stops
 being purple.
+
+```bash
+curl -s -X PUT "${AUTH[@]}" -H 'content-type: application/json' "$APPTRACK/api/top-picks" -d @picks.json
+```
+
+`GET $APPTRACK/api/top-picks` returns the authoritative contract for this body; read it from there
+rather than from this page. The body:
 
 ```json
 {
@@ -189,11 +200,14 @@ name the thing that makes this posting worth an evening, not a generic complimen
 `gap`, `interview` and `urgency` are **also user-visible** — clicking the badge opens them in a
 popover — so write them for the user rather than as an archival note to yourself, and keep `gap`
 honest: it is the one thing stopping the pick being a sure bet, shown right under the evidence for
-it. The file is gitignored (it names the candidate's own gaps and the repo is
-public); `top-picks.example.json` is the committed stand-in.
+it.
 
-Fewer than five picks means fewer than five entries. Never pad the file to five any more than you
-would pad the report.
+The picks are stored against whichever account the token belongs to, so they never leak between
+users — which also means that without `APPTRACK_TOKEN` set against a hosted deployment, a run writes
+rows the signed-in user cannot see. Set it.
+
+Fewer than five picks means fewer than five entries. Never pad the payload to five any more than
+you would pad the report.
 
 ## 7. Report
 

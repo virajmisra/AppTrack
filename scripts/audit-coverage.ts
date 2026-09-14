@@ -10,9 +10,17 @@
  * `server-only` and therefore throws under `node --experimental-strip-types`. That is the same
  * split `audit-role-families.ts` and `audit-locations.ts` already use.
  *
+ * The research counts come from the database too, as of migration 0012 — `company-tiers.json` is
+ * no longer read at runtime, and the record is now keyed by company AND role family. That makes the
+ * per-family columns mean something they could not mean before: "tiered" and "write-up" count the
+ * companies researched *for that discipline*, falling back to the company-level `general` record,
+ * rather than counting one software judgement against every field's feed.
+ *
  * Usage:
  *   ./scripts/db.sh 'postings?select=id,company,title,url,source,location,posted_at,first_seen_at,description_text,requires_clearance,graduate_only,new_grad_only&is_active=eq.true' > /tmp/active.json
- *   node --experimental-strip-types scripts/audit-coverage.ts /tmp/active.json
+ *   ./scripts/db.sh 'company_research?select=company_key,role_family' > /tmp/research.json
+ *   ./scripts/db.sh 'company_tiers?select=company_key,role_family,tier&user_id=is.null' > /tmp/tiers.json
+ *   node --experimental-strip-types scripts/audit-coverage.ts /tmp/active.json /tmp/research.json /tmp/tiers.json
  */
 import { readFileSync } from "node:fs";
 import { parseRoleFamilies, matchesAnyRoleFamily, type RoleFamily } from "../src/lib/role-families.ts";
@@ -20,7 +28,7 @@ import { dedupePostings } from "../src/lib/postings.ts";
 import { isEligibleFor, DEFAULT_ELIGIBILITY_PREFERENCES } from "../src/lib/eligibility.ts";
 import { isNonUsOnlyLocation } from "../src/lib/work-location.ts";
 import { normalizeCompanyName } from "../src/lib/company-name.ts";
-import { buildResearchIndex, type CompanyTiersConfig } from "../src/lib/company-research.ts";
+import { GENERAL_ROLE_FAMILY } from "../src/lib/company-research.ts";
 import type { Posting } from "../src/types/database.ts";
 
 const MAX_POSTING_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -50,17 +58,41 @@ function targetNamesFor(familyId: string | null): Set<string> {
   return names;
 }
 
-function readTiers(): CompanyTiersConfig | null {
-  for (const file of ["company-tiers.json", "company-tiers.example.json"]) {
-    try {
-      return JSON.parse(readFileSync(file, "utf-8")) as CompanyTiersConfig;
-    } catch {
-      // Try the committed stand-in next, exactly as company-tier.ts does.
-    }
+/** company_key -> the role families something is recorded for. Missing file means the coverage
+ * columns read zero rather than the script failing, so the feed half of the table still works
+ * before the import has run. */
+function readKeyedRows(path: string | undefined): Map<string, Set<string>> {
+  const index = new Map<string, Set<string>>();
+  if (!path) return index;
+
+  let rows: { company_key?: string; role_family?: string }[];
+  try {
+    rows = JSON.parse(readFileSync(path, "utf-8"));
+  } catch {
+    console.warn(`[audit-coverage] could not read ${path}; its column will read 0.`);
+    return index;
   }
-  return null;
+
+  for (const row of rows) {
+    if (!row?.company_key || !row.role_family) continue;
+    const families = index.get(row.company_key) ?? new Set<string>();
+    families.add(row.role_family);
+    index.set(row.company_key, families);
+  }
+  return index;
 }
-const research = buildResearchIndex(readTiers());
+
+const research = readKeyedRows(process.argv[3]);
+const tiers = readKeyedRows(process.argv[4]);
+
+/** Researched or rated *for this discipline*, falling back to the company-level record — the same
+ * resolution `resolveTier` and `resolveCompanyResearch` do for a reader. */
+function covers(index: Map<string, Set<string>>, companyKey: string, familyId: string | null): boolean {
+  const families = index.get(companyKey);
+  if (!families) return false;
+  if (familyId && families.has(familyId)) return true;
+  return families.has(GENERAL_ROLE_FAMILY);
+}
 
 const now = Date.now();
 
@@ -96,18 +128,18 @@ function companiesIn(postings: Posting[]): Set<string> {
 const allFeed = feedFor(null);
 const allCompanies = companiesIn(allFeed);
 
-function tiered(companies: Set<string>): number {
-  return [...companies].filter((c) => research.get(c)).length;
+function tiered(companies: Set<string>, familyId: string | null): number {
+  return [...companies].filter((c) => covers(tiers, c, familyId)).length;
 }
-function writtenUp(companies: Set<string>): number {
-  return [...companies].filter((c) => research.get(c)?.why).length;
+function writtenUp(companies: Set<string>, familyId: string | null): number {
+  return [...companies].filter((c) => covers(research, c, familyId)).length;
 }
 
 console.log(`active postings           ${rows.length}`);
 console.log(`pool after eligibility+dedupe ${pool.length}`);
 console.log(`visible across all families   ${allFeed.length} postings, ${allCompanies.size} companies`);
-console.log(`  carrying a tier             ${tiered(allCompanies)}`);
-console.log(`  with their own write-up     ${writtenUp(allCompanies)}`);
+console.log(`  carrying a tier             ${tiered(allCompanies, null)}`);
+console.log(`  with their own write-up     ${writtenUp(allCompanies, null)}`);
 
 console.log(
   `\n${"family".padEnd(14)}${"postings".padStart(10)}${"companies".padStart(11)}${"tiered".padStart(9)}${"write-up".padStart(10)}`
@@ -115,8 +147,8 @@ console.log(
 for (const family of families) {
   const feed = feedFor(family);
   const companies = companiesIn(feed);
-  const t = tiered(companies);
-  const w = writtenUp(companies);
+  const t = tiered(companies, family.id);
+  const w = writtenUp(companies, family.id);
   const pct = (n: number) => (companies.size ? ` (${Math.round((n / companies.size) * 100)}%)` : "");
   console.log(
     `${family.id.padEnd(14)}${String(feed.length).padStart(10)}${String(companies.size).padStart(11)}` +
@@ -136,7 +168,9 @@ for (const family of families) {
 
 // Companies in a family's feed that nobody has researched — the task-3 gap list.
 for (const family of families) {
-  const companies = [...companiesIn(feedFor(family))].filter((c) => !research.get(c)).sort();
+  const companies = [...companiesIn(feedFor(family))]
+    .filter((c) => !covers(tiers, c, family.id))
+    .sort();
   console.log(`\n--- ${family.id}: ${companies.length} companies with no tier ---`);
   console.log(companies.slice(0, 40).join(", ") || "(none)");
 }

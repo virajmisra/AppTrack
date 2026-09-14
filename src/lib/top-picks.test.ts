@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildTopPickIndex, getTopPick, type TopPicksFile } from "./top-picks.ts";
+import {
+  buildTopPickIndex,
+  getTopPick,
+  parseTopPicksPayload,
+  MAX_TOP_PICKS,
+  type TopPicksFile,
+} from "./top-picks.ts";
 
 /** Real picks from a real run, so a failure reads as a regression rather than a fixture quirk. */
 const FILE: TopPicksFile = {
@@ -121,4 +127,81 @@ test("a missing, empty or malformed file yields no picks rather than throwing", 
     picks: [{ rank: 1, company: "", title: "", why: "no company" } as never],
   });
   assert.equal(partial.byCompanyTitle.size, 0);
+});
+
+// ---------------------------------------------------------------------------
+// What `PUT /api/top-picks` accepts
+// ---------------------------------------------------------------------------
+
+/** The picks arrive over HTTP now that they are stored per user rather than written to a file, so
+ * the shape has to be checked at the door. These pin the two halves of that: a real payload from a
+ * run survives intact, and a malformed one fails with a message the caller can act on rather than
+ * being quietly half-accepted. */
+const POSTED = {
+  generatedAt: "2026-09-11",
+  note: "480 postings, short on ready_now AI roles.",
+  picks: [
+    {
+      rank: 1,
+      company: "HP IQ",
+      title: "Software Engineer Intern - AML Platform",
+      postingId: "11111111-1111-4111-8111-111111111111",
+      url: "https://job-boards.greenhouse.io/hpiq/jobs/6114781004",
+      why: "Its preferred-skills line names vLLM, the exact inference stack of your OSC pipeline.",
+      matches: ['Posting: "vLLM" / Resume: OSC inference pipeline'],
+      gap: "No production Kubernetes experience.",
+      interview: "Recruiter screen, then a take-home, then two panels.",
+      urgency: "22 days old; it leaves the window in eight.",
+    },
+  ],
+};
+
+test("a posted payload survives validation intact", () => {
+  const parsed = parseTopPicksPayload(POSTED);
+  assert.equal(parsed.picks.length, 1);
+  assert.equal(parsed.generatedAt, "2026-09-11");
+  assert.equal(parsed.picks[0].company, "HP IQ");
+  assert.deepEqual(parsed.picks[0].matches, ['Posting: "vLLM" / Resume: OSC inference pipeline']);
+  assert.equal(parsed.picks[0].gap, "No production Kubernetes experience.");
+});
+
+test("validation drops empty optional fields rather than storing blanks", () => {
+  const parsed = parseTopPicksPayload({
+    picks: [{ rank: 1, company: "Adobe", title: "ML Engineer Intern", why: "Reason.", gap: "   ", matches: [] }],
+  });
+  assert.equal("gap" in parsed.picks[0], false);
+  assert.equal("matches" in parsed.picks[0], false);
+});
+
+test("a pick missing what the row prints is rejected, not silently dropped", () => {
+  // Dropping it would read as the skill having chosen not to include that pick, which is exactly
+  // the kind of quiet loss a whole-payload replacement cannot recover from.
+  assert.throws(
+    () => parseTopPicksPayload({ picks: [{ rank: 1, company: "Adobe", title: "ML Intern" }] }),
+    /needs a "why"/
+  );
+  assert.throws(() => parseTopPicksPayload({ picks: [{ company: "Adobe", title: "X", why: "y" }] }), /"rank"/);
+  assert.throws(() => parseTopPicksPayload({ picks: [{ rank: 0, company: "A", title: "X", why: "y" }] }), /"rank"/);
+});
+
+test("a body that is not a picks payload is rejected with a usable message", () => {
+  assert.throws(() => parseTopPicksPayload(null), /picks/);
+  assert.throws(() => parseTopPicksPayload([]), /picks/);
+  assert.throws(() => parseTopPicksPayload({ picks: "five" }), /Missing a "picks" array/);
+});
+
+test("a feed dump cannot be posted as picks", () => {
+  const tooMany = {
+    picks: Array.from({ length: MAX_TOP_PICKS + 1 }, (_, i) => ({
+      rank: i + 1,
+      company: "Adobe",
+      title: `Intern ${i}`,
+      why: "Reason.",
+    })),
+  };
+  assert.throws(() => parseTopPicksPayload(tooMany), /Too many picks/);
+});
+
+test("an empty picks array is accepted — it is how a run with nothing worth picking reports", () => {
+  assert.deepEqual(parseTopPicksPayload({ picks: [] }).picks, []);
 });

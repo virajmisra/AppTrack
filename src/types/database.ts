@@ -66,6 +66,13 @@ export interface PostingRowData {
   /** `posted_at` was null, so `postedTs` is really `first_seen_at` (when we first saw it). */
   approximate: boolean;
   interviewFit: InterviewFit;
+  /** Which of the viewer's role families this posting matched, and therefore which discipline's
+   * loop `interviewFit` rates. Carried so the research popover asks about the same one the badge
+   * answered — the record is keyed by company AND role family, so a Caterpillar software posting
+   * and a Caterpillar mechanical posting resolve to different loops for the same person. Null when
+   * nothing matched, which only happens for a row the filters let through on the company allowlist
+   * alone. */
+  roleFamily: string | null;
   /** The user hid this posting. Hidden rows are still sent to the client so the explorer can
    * count them and reveal them on demand without a refetch. */
   hidden: boolean;

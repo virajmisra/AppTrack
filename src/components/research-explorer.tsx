@@ -5,21 +5,36 @@ import { Input } from "@/components/ui/input";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { FitBadge, fitLabel } from "@/components/fit-badge";
 import { EvidenceChips } from "@/components/research-detail";
-import type { ResearchSection } from "@/lib/company-research";
+import type { ResearchListing, ResearchSection } from "@/lib/company-research";
 import type { InterviewFit } from "@/types/database";
 
 type TierFilter = InterviewFit | "all";
 
-/** Matches a company by name, and also by its write-up — so searching "HireVue" or "take-home"
- * surfaces every company whose loop involves one, which is the question this page exists to
- * answer. The batch note is deliberately not searched: it is shared boilerplate, and matching on
- * it would return the whole batch for a word only one company's write-up justifies. */
-function matches(
-  listing: { company: string; why: string | null },
-  query: string
-): boolean {
-  const haystack = `${listing.company} ${listing.why ?? ""}`.toLowerCase();
+/** Matches a company by name, and also by both of its write-ups — so searching "HireVue" or
+ * "take-home" surfaces every company whose loop involves one, which is the question this page
+ * exists to answer. The batch note is deliberately not searched: it is shared boilerplate, and
+ * matching on it would return the whole batch for a word only one company's write-up justifies. */
+function matches(listing: ResearchListing, query: string): boolean {
+  const haystack =
+    `${listing.company} ${listing.role?.summary ?? ""} ${listing.general?.summary ?? ""}`.toLowerCase();
   return haystack.includes(query);
+}
+
+/** One company's write-up, under the label saying which layer it is. The label matters most when
+ * it reads "General": without it the company-level record looks like research into the reader's
+ * own discipline, which is exactly what keying the record by role family exists to prevent. */
+function Record({ record, label }: { record: ResearchListing["role"]; label: string | null }) {
+  if (!record) return null;
+  return (
+    <>
+      {label && <p className="text-[0.7rem] font-medium text-muted-foreground/90">{label}</p>}
+      {record.evidence && <EvidenceChips evidence={record.evidence} />}
+      <p className="text-sm text-foreground/90">{record.summary}</p>
+      {record.sources.length > 0 && (
+        <p className="text-[0.7rem] text-muted-foreground/80">{record.sources.join(" · ")}</p>
+      )}
+    </>
+  );
 }
 
 export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) {
@@ -85,8 +100,8 @@ export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) 
 
       <p className="text-sm text-muted-foreground">
         {query.trim() || tierFilter !== "all"
-          ? `${shown} of ${total} rated companies`
-          : `${total} rated companies · ${written} with a company-specific write-up`}
+          ? `${shown} of ${total} companies`
+          : `${total} companies · ${written} with a write-up`}
       </p>
 
       {filtered.length === 0 ? (
@@ -136,17 +151,13 @@ export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) 
                     >
                       <span className="text-sm font-medium">{listing.company}</span>
                       <div className="flex flex-col gap-1.5">
-                        {listing.evidence && <EvidenceChips evidence={listing.evidence} />}
-                        {listing.why ? (
-                          <p className="text-sm text-foreground/90">{listing.why}</p>
+                        {listing.role ? (
+                          <Record record={listing.role} label={listing.roleFamilyLabel} />
+                        ) : listing.general ? (
+                          <Record record={listing.general} label="General — how this employer hires" />
                         ) : (
                           <p className="text-sm text-muted-foreground italic">
-                            Rated with this batch — no company-specific write-up yet.
-                          </p>
-                        )}
-                        {listing.sources.length > 0 && (
-                          <p className="text-[0.7rem] text-muted-foreground/80">
-                            {listing.sources.join(" · ")}
+                            Rated with this batch — no write-up for this one yet.
                           </p>
                         )}
                       </div>

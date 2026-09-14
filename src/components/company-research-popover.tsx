@@ -9,28 +9,44 @@ import { cn } from "@/lib/utils";
 import type { CompanyResearch } from "@/lib/company-research";
 import type { InterviewFit } from "@/types/database";
 
-/** Answers already fetched, keyed by company name. Module-level (not per-component) so opening the
- * same company on two rows, or reopening one, costs nothing — and so the cache outlives any single
- * row unmounting as the explorer refilters. `null` is a real answer: that company is unrated. */
+/** Answers already fetched, keyed by company AND role family. Module-level (not per-component) so
+ * opening the same company on two rows, or reopening one, costs nothing — and so the cache
+ * outlives any single row unmounting as the explorer refilters. `null` is a real answer: nothing
+ * is known about that company.
+ *
+ * The family is part of the key because the research is: the same employer's software and
+ * mechanical loops are different records, so a cache keyed by company alone would show one
+ * discipline's answer on the other discipline's row. */
 const cache = new Map<string, CompanyResearch | null>();
 /** In-flight requests, so two rows for the same company opened together issue one fetch. */
 const inFlight = new Map<string, Promise<CompanyResearch | null>>();
 
-function fetchResearch(company: string): Promise<CompanyResearch | null> {
-  const existing = inFlight.get(company);
+function cacheKey(company: string, roleFamily: string | null | undefined): string {
+  return `${roleFamily ?? ""}\u0000${company}`;
+}
+
+function fetchResearch(
+  company: string,
+  roleFamily: string | null | undefined
+): Promise<CompanyResearch | null> {
+  const key = cacheKey(company, roleFamily);
+  const existing = inFlight.get(key);
   if (existing) return existing;
 
-  const request = fetch(`/api/research?company=${encodeURIComponent(company)}`)
+  const query = new URLSearchParams({ company });
+  if (roleFamily) query.set("family", roleFamily);
+
+  const request = fetch(`/api/research?${query.toString()}`)
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
     .then((body: { research: CompanyResearch | null }) => {
-      cache.set(company, body.research);
+      cache.set(key, body.research);
       return body.research;
     })
     .finally(() => {
-      inFlight.delete(company);
+      inFlight.delete(key);
     });
 
-  inFlight.set(company, request);
+  inFlight.set(key, request);
   return request;
 }
 
@@ -53,14 +69,20 @@ type LoadState =
 export function CompanyResearchPopover({
   company,
   fit,
+  roleFamily,
   className,
 }: {
   company: string;
   fit: InterviewFit;
+  /** The family this row is rated as, so the panel explains the same loop the badge rated. Absent
+   * on an application row, which carries no description to match a family against — the server
+   * then falls back to the reader's profile. */
+  roleFamily?: string | null;
   className?: string;
 }) {
+  const key = cacheKey(company, roleFamily);
   const [state, setState] = useState<LoadState>(() =>
-    cache.has(company) ? { status: "ready", research: cache.get(company) ?? null } : { status: "idle" }
+    cache.has(key) ? { status: "ready", research: cache.get(key) ?? null } : { status: "idle" }
   );
   /** Focus target when the panel opens. Without it focus lands on the last focusable child (the
    * "See all research" link), and since the panel scrolls, a long write-up opens scrolled to the
@@ -69,12 +91,12 @@ export function CompanyResearchPopover({
 
   function handleOpenChange(open: boolean) {
     if (!open) return;
-    if (cache.has(company)) {
-      setState({ status: "ready", research: cache.get(company) ?? null });
+    if (cache.has(key)) {
+      setState({ status: "ready", research: cache.get(key) ?? null });
       return;
     }
     setState({ status: "loading" });
-    fetchResearch(company).then(
+    fetchResearch(company, roleFamily).then(
       (research) => setState({ status: "ready", research }),
       () => setState({ status: "error" })
     );

@@ -124,6 +124,92 @@ export function buildTopPickIndex(file: Partial<TopPicksFile> | null | undefined
   return index;
 }
 
+/** Enough headroom for a run that judged more than five postings worth the evening, and low
+ * enough that a malformed post cannot fill the column with a feed dump. */
+export const MAX_TOP_PICKS = 25;
+
+function trimmedString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function stringList(value: unknown, limit: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(trimmedString)
+    .filter((entry) => entry.length > 0)
+    .slice(0, limit);
+}
+
+/**
+ * Validates a picks payload posted to `PUT /api/top-picks`.
+ *
+ * Hand-written rather than schema-library-based, matching `parseResumeAssessment` and the
+ * reconcile route's `toRawEmail` — the project has no validation dependency and this is not the
+ * place to add one. Strict about the shape and forgiving about everything else, and it throws with
+ * a message the caller can act on, because the caller is a Claude session reading the error.
+ *
+ * A pick missing `rank`, `company`, `title` or `why` is rejected rather than dropped: the file
+ * used to be written by hand and a silently swallowed pick would read as the skill having chosen
+ * not to include it.
+ */
+export function parseTopPicksPayload(value: unknown): TopPicksFile {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Expected a JSON object with a \"picks\" array.");
+  }
+  const record = value as Record<string, unknown>;
+
+  if (!Array.isArray(record.picks)) throw new Error('Missing a "picks" array.');
+  if (record.picks.length > MAX_TOP_PICKS) {
+    throw new Error(`Too many picks: ${record.picks.length}, the maximum is ${MAX_TOP_PICKS}.`);
+  }
+
+  const picks: TopPick[] = record.picks.map((entry, index) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`Pick ${index + 1} is not an object.`);
+    }
+    const row = entry as Record<string, unknown>;
+
+    const rank = typeof row.rank === "number" && Number.isFinite(row.rank) ? Math.round(row.rank) : null;
+    if (rank === null || rank < 1) throw new Error(`Pick ${index + 1} needs a "rank" of 1 or more.`);
+
+    const company = trimmedString(row.company);
+    const title = trimmedString(row.title);
+    const why = trimmedString(row.why);
+    if (!company) throw new Error(`Pick ${index + 1} needs a "company".`);
+    if (!title) throw new Error(`Pick ${index + 1} needs a "title".`);
+    if (!why) throw new Error(`Pick ${index + 1} needs a "why" — it is the line printed under the title.`);
+
+    const postingId = trimmedString(row.postingId);
+    const url = trimmedString(row.url);
+    const gap = trimmedString(row.gap);
+    const interview = trimmedString(row.interview);
+    const urgency = trimmedString(row.urgency);
+    const matches = stringList(row.matches, 12);
+
+    return {
+      rank,
+      company,
+      title,
+      why,
+      ...(postingId ? { postingId } : {}),
+      ...(url ? { url } : {}),
+      ...(matches.length ? { matches } : {}),
+      ...(gap ? { gap } : {}),
+      ...(interview ? { interview } : {}),
+      ...(urgency ? { urgency } : {}),
+    };
+  });
+
+  const generatedAt = trimmedString(record.generatedAt);
+  const note = trimmedString(record.note);
+
+  return {
+    ...(generatedAt ? { generatedAt } : {}),
+    ...(note ? { note } : {}),
+    picks,
+  };
+}
+
 /** Most specific key first: a posting id is unambiguous, a URL nearly so, and company+title is a
  * guess that two sibling reqs at one company could both answer. */
 export function getTopPick(

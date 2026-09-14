@@ -165,3 +165,20 @@ export function matchesAnyRoleFamily(
 ): boolean {
   return families.some((family) => matchesRoleFamily(title, descriptionText, family));
 }
+
+/** Which of the candidate's families this posting matches, in the order they were given.
+ *
+ * `matchesAnyRoleFamily` answers whether to show the posting at all; this answers *as what*, which
+ * is what the interview research needs. Research and readiness are keyed by company AND role
+ * family (migration 0012), so a Caterpillar software posting and a Caterpillar mechanical posting
+ * must resolve to different loops even for one person who searches in both fields. Falling back to
+ * the whole profile would show whichever family happened to be rated first. */
+export function matchingRoleFamilyIds(
+  title: string,
+  descriptionText: string | null | undefined,
+  families: readonly RoleFamily[]
+): string[] {
+  return families
+    .filter((family) => matchesRoleFamily(title, descriptionText, family))
+    .map((family) => family.id);
+}

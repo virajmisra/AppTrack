@@ -46,7 +46,10 @@ Three files are meant to be edited by hand as gaps show up:
 | `sources.json` | Which job boards to pull from |
 | `role-families.json` | Which job titles count as which field |
 | `target-companies.json` | Which companies are worth applying to |
-| `company-tiers.json` | Optional. How demanding each company's interview loop is, used to sort postings. See `company-tiers.example.json` for the shape — without it, everything reads as unrated. |
+
+How demanding each company's interview loop is lives in the database rather than in a file, because
+it is shared between users and keyed by role family — see `/research` in the app, and
+`supabase/migrations/0012_research_by_role_family.sql` for the shape.
 
 ## Hosting it for other people
 

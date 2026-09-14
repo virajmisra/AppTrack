@@ -76,6 +76,7 @@ export function PostingRow({
       <CompanyResearchPopover
         company={posting.company}
         fit={posting.interviewFit}
+        roleFamily={posting.roleFamily}
         className="hidden sm:inline-flex"
       />
 
@@ -87,6 +88,7 @@ export function PostingRow({
         <CompanyResearchPopover
           company={posting.company}
           fit={posting.interviewFit}
+          roleFamily={posting.roleFamily}
           className="sm:hidden"
         />
         <span className="sm:hidden">
