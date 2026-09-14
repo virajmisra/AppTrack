@@ -10,18 +10,27 @@ import { matchingRoleFamilyIds, selectRoleFamilies } from "./role-families";
 import { postingFitsGoals } from "./posting-fit";
 import { isNonUsOnlyLocation } from "./work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "./application-match";
-import type { Posting } from "@/types/database";
+import type { Posting, VisiblePosting } from "@/types/database";
 
 /** Applies to postings as they come out — a listing sitting around for a month+ isn't worth
  * seeing. Postings without a `posted_at` can't have their age verified, so they're kept rather
  * than penalized. */
 export const MAX_POSTING_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
+/** The `postings` columns this module reads, as PostgREST wants them. Must stay in step with
+ * `VisiblePosting` in src/types/database.ts — that type is what makes a drift a compile error.
+ *
+ * Deliberately NOT `*`. See the note on `VisiblePosting`: `select("*")` moved 66 MB per page load,
+ * 13 MB of it the `raw` column, which nothing downstream of here reads. */
+const VISIBLE_POSTING_COLUMNS =
+  "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, description_text, requires_clearance, graduate_only, new_grad_only";
+
 export interface VisiblePostings {
-  /** Everything the Postings tab renders, newest first — including hidden rows, which carry a
-   * non-null `hidden_at`. The tab still sends those to the client so its "Show hidden" toggle
-   * works without a refetch; a consumer that wants only live opportunities filters them out. */
-  postings: Posting[];
+  /** Everything the Postings tab renders, newest first — including the rows this viewer has
+   * hidden, which are named by `hiddenPostingIds`. The tab still sends those to the client so its
+   * "Show hidden" toggle works without a refetch; a consumer that wants only live opportunities
+   * filters them out. */
+  postings: VisiblePosting[];
   /** Active postings before any display-layer filtering, for the "N synced, none match" copy. */
   totalActiveCount: number;
   /** Which of `postings` this viewer has hidden. A set rather than a column on the row, because
@@ -59,10 +68,10 @@ export async function loadVisiblePostings(
   // reports no error, and `postings` passed that long ago — so this chain was narrowing the first
   // 1,000 of 3,315 active postings and the tab was showing a third of the feed. See paginate.ts.
   const [postingsRes, applicationsRes, hiddenIds, targetCompanyNames, allRoleFamilies] = await Promise.all([
-    fetchAllRows<Posting>((from, to) =>
+    fetchAllRows<VisiblePosting>((from, to) =>
       supabase
         .from("postings")
-        .select("*")
+        .select(VISIBLE_POSTING_COLUMNS)
         .eq("is_active", true)
         // Deliberately no `.eq("is_eligible", true)`: that column is one candidate's verdict, and a
         // graduate student must be able to see the graduate-only postings it excludes. Eligibility
@@ -110,7 +119,7 @@ export async function loadVisiblePostings(
   // filter then drops the survivor, losing a posting that should have been visible. This was
   // invisible while the query itself filtered on `is_eligible`, because ineligible rows never
   // reached dedupe at all; moving the decision into code reintroduced the ordering hazard.
-  const eligible = ((postingsRes.data ?? []) as Posting[]).filter(
+  const eligible = ((postingsRes.data ?? []) as VisiblePosting[]).filter(
     (posting) =>
       isEligibleFor(
         {

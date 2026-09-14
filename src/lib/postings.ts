@@ -38,11 +38,16 @@ export function jobIdentityKey(url: string): string {
   return normalizeUrl(url).replace(/\/(apply|application)$/i, "");
 }
 
-/** Keeps one row per job, preferring a direct-source (greenhouse/lever) row over an aggregator (github-feed) row. */
-export function dedupePostings(postings: Posting[]): Posting[] {
-  const bySourcePriority = (posting: Posting) => (posting.source === "github-feed" ? 1 : 0);
+/** The three columns dedupe actually reads. Spelled out so `loadVisiblePostings` can hand over a
+ * row projected to the display columns rather than a whole `Posting` — see the note there about
+ * `select("*")` moving 66 MB per page load. */
+export type DedupableRow = Pick<Posting, "url" | "source" | "posted_at">;
 
-  const byUrl = new Map<string, Posting>();
+/** Keeps one row per job, preferring a direct-source (greenhouse/lever) row over an aggregator (github-feed) row. */
+export function dedupePostings<T extends DedupableRow>(postings: T[]): T[] {
+  const bySourcePriority = (posting: T) => (posting.source === "github-feed" ? 1 : 0);
+
+  const byUrl = new Map<string, T>();
   for (const posting of postings) {
     const key = jobIdentityKey(posting.url);
     const existing = byUrl.get(key);

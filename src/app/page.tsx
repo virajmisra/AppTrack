@@ -8,7 +8,7 @@ import { getInterviewFit, loadResearchContext, type ResearchContext } from "@/li
 import { loadTopPicks } from "@/lib/load-top-picks";
 import { getViewer, type Viewer } from "@/lib/auth";
 import { getTopPick, type TopPickIndex } from "@/lib/top-picks";
-import type { Posting, PostingRowData } from "@/types/database";
+import type { PostingRowData, VisiblePosting } from "@/types/database";
 
 /** Explicit rather than inferred. This page reads the database and the clock, so Next was already
  * treating it as dynamic — but it discovered that by *attempting* a prerender, which runs
@@ -53,7 +53,7 @@ async function readFreshness(): Promise<{ lastSyncedAt: string | null; stale: bo
  * actually is. An empty match falls back to the profile, which only happens for a posting the
  * filters let through on the company allowlist alone. */
 function toRowData(
-  posting: Posting,
+  posting: VisiblePosting,
   hiddenPostingIds: Set<string>,
   research: ResearchContext,
   roleFamilyIds: string[] | undefined,

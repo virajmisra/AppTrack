@@ -149,7 +149,12 @@ export async function GET(request: Request) {
           familyIds: matchedFamilies.length ? matchedFamilies : research.familyIds,
         }),
         roleFamily: matchedFamilies[0] ?? null,
-        hidden: posting.hidden_at != null,
+        // `posting_hides` (migration 0009), not the legacy `postings.hidden_at`. Hiding is one
+        // person's decision about a row everyone else can still see, so the shared column would
+        // report somebody else's — and `includeHidden` above has always filtered on the per-user
+        // set, so the two disagreed. `loadHiddenPostingIds` still reads the old column in
+        // single-user mode, which is where those hides live.
+        hidden: hiddenPostingIds.has(posting.id),
         hasDescription: Boolean(description),
       };
       if (withDescriptions && description) {

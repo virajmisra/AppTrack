@@ -261,3 +261,40 @@ create policy tier_notes_delete_own on tier_notes
 -- fallback to the null rows. Picks are one person's judgement about their own evening and their
 -- own resume gaps, so unlike the tier baseline there is nothing here worth sharing — and a null
 -- row that leaked onto a deployment would otherwise be visible to everybody.
+
+-- ---------------------------------------------------------------------------
+-- The index the Postings query has been missing since migration 0008
+-- ---------------------------------------------------------------------------
+
+-- Bundled into this migration rather than given its own file because both are run by hand in the
+-- SQL Editor, and one trip is better than two. It is otherwise unrelated to the research tables
+-- above: it fixes a plain performance bug that has been there for two migrations.
+--
+-- `loadVisiblePostings()` asks for `where is_active = true order by posted_at desc, id asc`, paged
+-- 1,000 rows at a time. The only index that looks like it should serve that is
+-- `postings_visible_idx` — `(is_active, is_eligible, posted_at DESC) WHERE hidden_at IS NULL` — and
+-- it cannot, for two independent reasons. Migration 0008 stopped the query filtering on
+-- `is_eligible`, because that column is one candidate's verdict and a graduate student must be able
+-- to see the postings it excludes; so the second key column is now a gap the planner cannot skip
+-- over to reach `posted_at`. And migration 0009 moved hiding into `posting_hides`, so the query no
+-- longer carries the `hidden_at IS NULL` predicate the partial index requires.
+--
+-- The result, measured on this database rather than guessed: every page sequentially scans all
+-- 9,549 active rows and sorts them, and `pg_stat_statements` puts that statement at 274 calls with
+-- a mean execution time of 1,006 ms and a maximum of 7.8 seconds. A single page load walks ten
+-- pages, so the tab pays that ten times over — most of the twelve seconds it takes to open.
+--
+-- `id` is the third key column because the query orders by it to break `posted_at` ties. Without a
+-- total order, paging can place a row on two pages or on neither (see src/lib/paginate.ts), so the
+-- tie-break is not optional and the index has to cover it to stay an ordered scan.
+--
+-- Deliberately not CREATE INDEX CONCURRENTLY: the Supabase SQL Editor runs statements inside a
+-- transaction, where CONCURRENTLY is not allowed. The table is ~57 MB, so the ordinary build takes
+-- a moment and the brief write lock costs nothing here — the only writer is a sync that runs every
+-- four hours.
+create index if not exists postings_active_posted_idx
+  on postings (is_active, posted_at desc, id);
+
+-- `postings_visible_idx` is left in place. It is dead for the query above, but `is_eligible` is
+-- still the derived verdict for the default profile and `scripts/backfill-eligibility.ts` reads it,
+-- so dropping it is a separate decision with its own evidence to gather.

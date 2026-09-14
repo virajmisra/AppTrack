@@ -18,6 +18,18 @@ export const POSTGREST_MAX_ROWS = 1000;
  * only so a misbehaving endpoint that keeps returning full pages cannot spin forever. */
 const MAX_PAGES = 200;
 
+/** How many pages to ask for at once, once a table is known to be bigger than one page.
+ *
+ * The pages are independent ranges, so nothing but the old `for` loop required them to be serial —
+ * and serial is what made them expensive. The postings walk is ten pages, and every one of them
+ * was a full round trip to a database in another region before the next could start.
+ *
+ * Four rather than ten-at-once, because the cost of guessing wrong is asymmetric. The last wave
+ * over-fetches: a walk that ends mid-wave has already issued the remaining requests of that wave,
+ * so a wider wave means more wasted queries against a table whose size nobody knows in advance.
+ * Four cuts the postings walk from ten round trips to four while wasting at most three. */
+const PAGE_CONCURRENCY = 4;
+
 export interface PageResult<T> {
   data: T[] | null;
   error: { message: string } | null;
@@ -38,25 +50,54 @@ export type PageFetcher<T> = (from: number, to: number) => PromiseLike<PageResul
  * breaks ties. A sort on a column with duplicates (`posted_at`, which many postings share and
  * others leave null) can place the same row on two pages, or on neither. Every caller therefore
  * orders by a unique column — the primary key — after whatever it really wants to sort by.
+ *
+ * **The first page is fetched alone, and only then does it fan out.** Most callers here read small
+ * tables — applications, hidden postings, tier notes — where one page is the whole answer, and
+ * speculatively firing four requests at a thirty-row table would spend three of them to learn
+ * nothing. A table that fills its first page is the only one worth fanning out over.
+ *
+ * Results are assembled strictly in page order however they arrive, so a short page still ends the
+ * walk and the *first* error in page order is the one returned — not whichever request happened to
+ * fail soonest. Concurrency changes how fast the walk runs, never what it returns.
  */
 export async function fetchAllRows<T>(
   fetchPage: PageFetcher<T>,
-  pageSize: number = POSTGREST_MAX_ROWS
+  pageSize: number = POSTGREST_MAX_ROWS,
+  concurrency: number = PAGE_CONCURRENCY
 ): Promise<PageResult<T>> {
   const rows: T[] = [];
 
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const from = page * pageSize;
-    const { data, error } = await fetchPage(from, from + pageSize - 1);
+  const first = await fetchPage(0, pageSize - 1);
+  if (first.error) return { data: rows, error: first.error };
 
-    if (error) return { data: rows, error };
+  const firstBatch = first.data ?? [];
+  rows.push(...firstBatch);
+  // A short page is the last page, so a table that fits in one response costs exactly one request.
+  if (firstBatch.length < pageSize) return { data: rows, error: null };
 
-    const batch = data ?? [];
-    rows.push(...batch);
+  const width = Math.max(1, Math.trunc(concurrency));
 
-    // A short page is the last page. An exactly-full final page costs one extra empty request,
-    // which is the price of not guessing.
-    if (batch.length < pageSize) return { data: rows, error: null };
+  for (let page = 1; page < MAX_PAGES; ) {
+    const wave = Math.min(width, MAX_PAGES - page);
+    const results = await Promise.all(
+      Array.from({ length: wave }, (_, offset) => {
+        const from = (page + offset) * pageSize;
+        return fetchPage(from, from + pageSize - 1);
+      })
+    );
+
+    // Scanned in page order, not completion order: that is what keeps the answer identical to the
+    // serial walk's. Anything after a short page or an error in the same wave is discarded, which
+    // it must be — those requests were speculative.
+    for (const { data, error } of results) {
+      if (error) return { data: rows, error };
+
+      const batch = data ?? [];
+      rows.push(...batch);
+      if (batch.length < pageSize) return { data: rows, error: null };
+    }
+
+    page += wave;
   }
 
   // Never reached in practice. Said out loud rather than returned silently, because a truncated
