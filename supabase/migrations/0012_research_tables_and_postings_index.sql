@@ -1,3 +1,12 @@
+-- A note on the punctuation below: every apostrophe in these comments is a typographic one
+-- (U+2019), not an ASCII quote. That is not a style choice. The Supabase SQL Editor splits a
+-- script into statements by tracking single quotes, and it does not skip `--` comments while doing
+-- it — so one ASCII apostrophe in a sentence like "the judgements of the owner" leaves the splitter
+-- believing it is inside an unterminated string literal, and every statement after that point is
+-- silently swallowed. This file hit exactly that: it applied as far as the `company_research`
+-- trigger, stopped at the next statement, and reported success. Keep prose apostrophes curly in
+-- any migration meant to be pasted whole.
+
 -- Interview research and top picks move out of gitignored JSON files and into the database, and
 -- the research gains the one axis it was missing: the role family it actually describes.
 --
@@ -11,17 +20,17 @@
 -- The schema below is not just those two files with a database in front of them. It splits what
 -- the tier file conflated:
 --
---   * **Research is shared.** How a company's loop actually works is a fact about the company, so
---     every signed-in user gets it, and one person's reading improves everybody's view.
---   * **The tier is per user.** Ready now / Target / Reach is a judgement about one person's
+--   * **Research is shared.** How a company’s loop actually works is a fact about the company, so
+--     every signed-in user gets it, and one person’s reading improves everybody’s view.
+--   * **The tier is per user.** Ready now / Target / Reach is a judgement about one person’s
 --     preparation against that loop, not a property of the company. Read the existing tier notes
---     and it is obvious: they are calibrated to one candidate's resume and to how much of
+--     and it is obvious: they are calibrated to one candidate’s resume and to how much of
 --     NeetCode 150 they had finished.
 --   * **Both are keyed by company AND role family.** A software intern and a mechanical intern at
 --     Caterpillar go through materially different loops. A company-keyed record shows one
---     discipline's process to a candidate in another and presents it as research into their
---     situation. The same person can be Ready now for one discipline's loop at a company and
---     Reach for another's.
+--     discipline’s process to a candidate in another and presents it as research into their
+--     situation. The same person can be Ready now for one discipline’s loop at a company and
+--     Reach for another’s.
 --
 -- `role_family` holds a `role-families.json` id (`software`, `mechanical`, `supply-chain`,
 -- `business`), or the reserved value **`general`** for the company-level layer: the assessment
@@ -34,7 +43,7 @@
 -- `general` is therefore reserved: never add a family with that id to `role-families.json`.
 
 -- ---------------------------------------------------------------------------
--- Shared: what a company's interview process actually consists of
+-- Shared: what a company’s interview process actually consists of
 -- ---------------------------------------------------------------------------
 
 create table if not exists company_research (
@@ -62,7 +71,7 @@ create table if not exists company_research (
   -- Who contributed it, once users can fill research gaps themselves (ROLLOUT task 3). Null for
   -- everything imported from the tier file, and for anything written by a Claude Code session
   -- acting with the service role. ON DELETE SET NULL: research outlives the account that wrote it,
-  -- because the pool is shared and deleting a user must not delete everyone else's view.
+  -- because the pool is shared and deleting a user must not delete everyone else’s view.
   contributed_by uuid references auth.users(id) on delete set null,
 
   created_at     timestamptz not null default now(),
@@ -82,8 +91,8 @@ comment on table company_research is
 -- here would mean a migration every time one is added.
 
 -- The primary key indexes (company_key, role_family), which serves every lookup this table has —
--- all research for one company, or one company's record for one family. The only other access
--- path is the cascade when a contributor's account is deleted.
+-- all research for one company, or one company’s record for one family. The only other access
+-- path is the cascade when a contributor’s account is deleted.
 create index if not exists company_research_contributed_by_idx
   on company_research (contributed_by)
   where contributed_by is not null;
@@ -100,15 +109,15 @@ create trigger company_research_set_updated_at
 -- `user_id` is NULLABLE, and the null rows carry two meanings that deliberately coincide:
 --
 --   * In **single-user mode** (no NEXT_PUBLIC_SUPABASE_* configured — the local default) there is
---     exactly one person's data in the database and `getViewer()` returns a null `userId`. These
---     are simply that person's rows. `applications.user_id` is nullable for exactly this reason.
---   * On a **multi-user deployment** they are the shared baseline: the owner's imported
+--     exactly one person’s data in the database and `getViewer()` returns a null `userId`. These
+--     are simply that person’s rows. `applications.user_id` is nullable for exactly this reason.
+--   * On a **multi-user deployment** they are the shared baseline: the owner’s imported
 --     judgements, which a signed-in user falls back to until they form their own. That is what
---     "seeded from the owner's" means in practice — no copy-on-signup step to get wrong, and a
---     new user's first view is useful rather than blank.
+--     "seeded from the owner’s" means in practice — no copy-on-signup step to get wrong, and a
+--     new user’s first view is useful rather than blank.
 --
--- Resolution order in code is: this user's row for this family, then this user's `general` row,
--- then the baseline for this family, then the baseline's `general` row, then unrated.
+-- Resolution order in code is: this user’s row for this family, then this user’s `general` row,
+-- then the baseline for this family, then the baseline’s `general` row, then unrated.
 create table if not exists company_tiers (
   id          bigint generated always as identity primary key,
   user_id     uuid references auth.users(id) on delete cascade,
@@ -145,7 +154,7 @@ create unique index if not exists company_tiers_scope_idx
   on company_tiers (user_id, company_key, role_family)
   nulls not distinct;
 
--- `user_id` leads that index, so reading one viewer's tiers and cascading an account deletion
+-- `user_id` leads that index, so reading one viewer’s tiers and cascading an account deletion
 -- both use it. No separate index needed.
 
 drop trigger if exists company_tiers_set_updated_at on company_tiers;
@@ -212,8 +221,8 @@ create policy company_research_read on company_research
   for select to authenticated using (true);
 
 -- Tiers: a user reads their own rows and the shared baseline, and writes only their own. The
--- baseline is readable but not writable through a user's own connection, so nobody can edit
--- everyone else's starting point. `(select auth.uid())` rather than a bare `auth.uid()` so the
+-- baseline is readable but not writable through a user’s own connection, so nobody can edit
+-- everyone else’s starting point. `(select auth.uid())` rather than a bare `auth.uid()` so the
 -- function is evaluated once per query instead of once per row.
 drop policy if exists company_tiers_read on company_tiers;
 create policy company_tiers_read on company_tiers
@@ -258,7 +267,7 @@ create policy tier_notes_delete_own on tier_notes
   using (user_id = (select auth.uid()));
 
 -- `user_top_picks` keeps the strict policy migration 0009 gave it: `user_id = auth.uid()`, with no
--- fallback to the null rows. Picks are one person's judgement about their own evening and their
+-- fallback to the null rows. Picks are one person’s judgement about their own evening and their
 -- own resume gaps, so unlike the tier baseline there is nothing here worth sharing — and a null
 -- row that leaked onto a deployment would otherwise be visible to everybody.
 
@@ -274,7 +283,7 @@ create policy tier_notes_delete_own on tier_notes
 -- 1,000 rows at a time. The only index that looks like it should serve that is
 -- `postings_visible_idx` — `(is_active, is_eligible, posted_at DESC) WHERE hidden_at IS NULL` — and
 -- it cannot, for two independent reasons. Migration 0008 stopped the query filtering on
--- `is_eligible`, because that column is one candidate's verdict and a graduate student must be able
+-- `is_eligible`, because that column is one candidate’s verdict and a graduate student must be able
 -- to see the postings it excludes; so the second key column is now a gap the planner cannot skip
 -- over to reach `posted_at`. And migration 0009 moved hiding into `posting_hides`, so the query no
 -- longer carries the `hidden_at IS NULL` predicate the partial index requires.
