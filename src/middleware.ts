@@ -25,16 +25,28 @@ function isPublic(pathname: string): boolean {
 /** Routes that carry their own credential instead of a session cookie.
  *
  * `/api/sync` takes a shared secret (a cron, or a Claude session running the hourly check);
- * `/api/shortlist` and `/api/applications/reconcile` take a bearer token, because the session
- * calling them reads the user's Gmail and resume with its own tools and has no cookie jar. Each
- * checks that credential in its own handler and answers 401 on its own.
+ * the rest take a bearer token, because the session calling them reads the user's Gmail and resume
+ * with its own tools and has no cookie jar. Each checks that credential in its own handler and
+ * answers 401 on its own.
  *
  * They have to be exempt here, and leaving them out was not a smaller gate but no gate at all in
  * the other direction: a caller holding a valid token has no cookie, so the redirect below
  * answered it with a 302 to /login. The whole `api-auth.ts` token path was unreachable, which
  * broke the `hourly-check` and `top-picks` skills against any deployment with accounts turned on.
- * An `Authorization` header can only be read where it is sent, and that is the handler. */
-const SELF_AUTHENTICATING_ROUTES = ["/api/sync", "/api/shortlist", "/api/applications/reconcile"];
+ * An `Authorization` header can only be read where it is sent, and that is the handler.
+ *
+ * **Every new token-authenticated route must be added here**, and forgetting is silent: the route
+ * works perfectly from a browser, which has a cookie, and answers a redirect to every token
+ * caller. `/api/research` and `/api/top-picks` were added in migration 0012's work and missed
+ * exactly that way — caught only because the verification called them with a token rather than
+ * from a signed-in tab. */
+const SELF_AUTHENTICATING_ROUTES = [
+  "/api/sync",
+  "/api/shortlist",
+  "/api/applications/reconcile",
+  "/api/research",
+  "/api/top-picks",
+];
 
 function isSelfAuthenticating(pathname: string): boolean {
   return SELF_AUTHENTICATING_ROUTES.some(
