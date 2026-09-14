@@ -44,9 +44,31 @@ if this is missed.
 
 ## 3. Invite people
 
-Supabase will happily create an account for anyone who completes a Google sign-in, so the gate is
-the app's own `invites` table. An address that is not in it gets signed straight back out and the
-orphaned account is deleted.
+Inviting somebody takes **two** steps in two different places, and missing the first one is the
+usual reason a sign-in fails for a person who is definitely in `invites`.
+
+### 3a. Add them as a Google test user, while the consent screen is unpublished
+
+A Google OAuth app starts in **Testing**, and a Testing app will only sign in addresses on its
+test-user list. Everyone else gets Google's own "app has not completed verification" refusal before
+your app ever sees them, so nothing in the database can rescue it.
+
+In the Google Cloud console, open **APIs & Services → OAuth consent screen → Audience**, find
+**Test users**, and add the person's Google address. The list holds 100.
+
+Two consequences of Testing mode worth knowing: a refresh token expires after **seven days**, so
+everybody has to sign in again weekly, and every new person needs this step as well as the SQL
+below. Publishing the consent screen removes both, and is the right move once more than one or two
+people use the deployment.
+
+Check which mode you are in before inviting. If the screen says the app is **In production**, skip
+this step entirely — the test-user list stops mattering.
+
+### 3b. Add them to the invite allowlist
+
+Supabase will happily create an account for anyone who completes a Google sign-in, so the second
+gate is the app's own `invites` table. An address that is not in it gets signed straight back out
+and the orphaned account is deleted.
 
 ```sql
 insert into invites (email, note) values
@@ -55,6 +77,21 @@ insert into invites (email, note) values
 ```
 
 Store addresses lower-cased — the app lower-cases before comparing, but the primary key does not.
+
+### 3c. What the new person sees first
+
+They land on the onboarding survey, which asks for their fields, academic level, target term, work
+authorization and clearance. Nothing works until they finish it: an un-onboarded profile has no role
+families, and the display filters treat an empty selection as matching nothing rather than
+everything, so their feed would otherwise be empty for a reason they cannot see.
+
+**Tell a non-software invitee that every company will read `unrated` at first.** All 485 baseline
+tier rows are `role_family = software` and none are `general`, so `resolveTier` finds nothing for a
+mechanical, supply-chain or business reader and honestly reports no rating. That is the design —
+readiness is a judgement about one person against one loop, and guessing it from brand reputation is
+the mistake this project reverted once already — but unexplained it reads as a broken feed. The
+research record is in better shape for them: 107 company-level write-ups resolve for any discipline,
+labelled as general. `/research/contribute` is how the role-specific gaps get filled.
 
 ## 4. Set the environment
 
