@@ -345,6 +345,9 @@
       "name": "Avis Budget Group"
     },
     {
+      "name": "AWE"
+    },
+    {
       "name": "Axiomatic AI"
     },
     {
@@ -502,6 +505,9 @@
       "aliases": [
         "BCG"
       ]
+    },
+    {
+      "name": "Boston Scientific"
     },
     {
       "name": "BP"
@@ -724,6 +730,9 @@
       "name": "Clerkie"
     },
     {
+      "name": "Cleveland-Cliffs"
+    },
+    {
       "name": "Clinical Ink"
     },
     {
@@ -833,6 +842,9 @@
     },
     {
       "name": "Corteva"
+    },
+    {
+      "name": "CoStar Group"
     },
     {
       "name": "Costco",
@@ -1124,6 +1136,9 @@
       "name": "Empirical Foods"
     },
     {
+      "name": "Enact Mortgage Insurance"
+    },
+    {
       "name": "Encephalo Investments"
     },
     {
@@ -1313,6 +1328,9 @@
       "name": "Flexport"
     },
     {
+      "name": "FNBO"
+    },
+    {
       "name": "Formlabs"
     },
     {
@@ -1488,6 +1506,9 @@
     },
     {
       "name": "GSK"
+    },
+    {
+      "name": "Guardian Life"
     },
     {
       "name": "GuideWell Mutual"
@@ -2009,6 +2030,9 @@
       "aliases": [
         "LPL Financial"
       ]
+    },
+    {
+      "name": "LSEG"
     },
     {
       "name": "Lumentum"
@@ -2738,6 +2762,9 @@
       "name": "RAVL"
     },
     {
+      "name": "Raymond James Financial"
+    },
+    {
       "name": "Realm"
     },
     {
@@ -2952,6 +2979,9 @@
     },
     {
       "name": "Semgrep"
+    },
+    {
+      "name": "SEP"
     },
     {
       "name": "Serval"
@@ -3524,6 +3554,9 @@
     },
     {
       "name": "Urban Science"
+    },
+    {
+      "name": "URBN"
     },
     {
       "name": "USAA"
