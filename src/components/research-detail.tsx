@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { CompanyResearch, ResearchEvidence, ResearchRecord } from "@/lib/company-research";
 
@@ -60,6 +61,23 @@ function GeneralLabel() {
   );
 }
 
+/** The quiet way out of a gap, offered where somebody just ran into one.
+ *
+ * Both places this appears are the moment a reader learns nobody has answered their question:
+ * either the company has nothing at all, or what it has is the company level rather than their
+ * discipline. Deliberately a text link and not a button — it sits inside a popover opened to read
+ * one company's loop, and a button there would compete with the thing the popover is for. */
+function ContributeLink() {
+  return (
+    <Link
+      href="/research/contribute"
+      className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+    >
+      Research the gaps in your feed →
+    </Link>
+  );
+}
+
 /**
  * The research behind one company's rating.
  *
@@ -91,6 +109,9 @@ export function ResearchDetail({
         <>
           <GeneralLabel />
           <RecordBody record={research.general} />
+          {/* After the write-up rather than beside the label, so the offer to fill the gap does not
+              sit between the reader and the record they opened this to read. */}
+          <ContributeLink />
         </>
       ) : (
         <>
@@ -121,9 +142,12 @@ export function ResearchDetail({
  * absence of research, which is what "unrated" has always meant here. */
 export function UnratedDetail() {
   return (
-    <p className="text-sm text-muted-foreground">
-      Not researched yet. Nobody has been through this company&apos;s interview process, so it has
-      no tier — that&apos;s an absence of information, not a judgement about the company.
-    </p>
+    <div className="flex flex-col gap-2">
+      <p className="text-sm text-muted-foreground">
+        Not researched yet. Nobody has been through this company&apos;s interview process, so it has
+        no tier — that&apos;s an absence of information, not a judgement about the company.
+      </p>
+      <ContributeLink />
+    </div>
   );
 }

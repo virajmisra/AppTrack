@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ResearchExplorer } from "@/components/research-explorer";
 import { loadResearchSections } from "@/lib/company-tier";
@@ -34,7 +35,18 @@ export default async function ResearchPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Research</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Research</h1>
+          {/* Named for what it does rather than for the page it opens. Somebody reading this page
+              has just seen which companies carry a write-up, so the useful offer is the inverse of
+              that list — the ones nobody has covered yet. */}
+          <Link
+            href="/research/contribute"
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Research a company nobody has covered
+          </Link>
+        </div>
         <p className="text-sm text-muted-foreground">
           Why each company is rated the way it is — read off real candidate reports of their
           interview loops, not brand reputation. The write-ups are shared with everyone who uses

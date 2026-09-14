@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
-import { loadCompanyResearch, saveResearch, type ResearchUpsert } from "@/lib/company-tier";
+import { loadCompanyResearch, saveResearch } from "@/lib/company-tier";
 import { getApiViewer } from "@/lib/api-auth";
-import { GENERAL_ROLE_FAMILY, isTierKey } from "@/lib/company-research";
+import { GENERAL_ROLE_FAMILY } from "@/lib/company-research";
+// The validator is shared with the copy-paste handoff in `research-contribution.ts`. Both
+// paths write the same rows, so a second hand-written copy here would drift from the one the
+// tests pin, and the error strings below are a contract a caller reads off a 400.
+import { parseResearchRecords, type ResearchUpsert } from "@/lib/research-contribution";
 import { loadRoleFamilies } from "@/lib/load-role-families";
 
 /**
@@ -22,8 +26,6 @@ import { loadRoleFamilies } from "@/lib/load-role-families";
  * judgement about one person's preparation. This is what the `hourly-check` skill's research pass
  * writes to now that `company-tiers.json` is no longer read at runtime.
  */
-
-const MAX_RECORDS = 100;
 
 export async function GET(request: Request) {
   const viewer = await getApiViewer(request);
@@ -92,59 +94,13 @@ async function buildContract(): Promise<ResearchContract> {
   };
 }
 
-function parseRecords(body: unknown): ResearchUpsert[] {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new Error('Expected a JSON object with a "records" array.');
-  }
-  const raw = (body as Record<string, unknown>).records;
-  if (!Array.isArray(raw)) throw new Error('Missing a "records" array.');
-  if (raw.length === 0) throw new Error('"records" is empty.');
-  if (raw.length > MAX_RECORDS) {
-    throw new Error(`Too many records: ${raw.length}, the maximum is ${MAX_RECORDS}.`);
-  }
-
-  return raw.map((entry, index) => {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
-      throw new Error(`Record ${index + 1} is not an object.`);
-    }
-    const row = entry as Record<string, unknown>;
-
-    const company = typeof row.company === "string" ? row.company.trim() : "";
-    const roleFamily = typeof row.roleFamily === "string" ? row.roleFamily.trim() : "";
-    const summary = typeof row.summary === "string" ? row.summary.trim() : "";
-    if (!company) throw new Error(`Record ${index + 1} needs a "company".`);
-    if (!roleFamily) throw new Error(`Record ${index + 1} needs a "roleFamily".`);
-    if (!summary) throw new Error(`Record ${index + 1} needs a "summary".`);
-
-    const tier = row.tier;
-    if (tier != null && !isTierKey(tier)) {
-      throw new Error(`Record ${index + 1} has an unknown "tier": ${String(tier)}.`);
-    }
-
-    const sources = Array.isArray(row.sources)
-      ? row.sources.filter((s): s is string => typeof s === "string" && s.trim().length > 0).map((s) => s.trim())
-      : null;
-
-    return {
-      company,
-      roleFamily,
-      summary,
-      evidence: row.evidence && typeof row.evidence === "object" ? (row.evidence as ResearchUpsert["evidence"]) : null,
-      sources,
-      researchedAt: typeof row.researchedAt === "string" ? row.researchedAt : null,
-      tier: tier ?? null,
-      tierRationale: typeof row.tierRationale === "string" ? row.tierRationale.trim() : null,
-    };
-  });
-}
-
 export async function PUT(request: Request) {
   const viewer = await getApiViewer(request);
   if (!viewer) return NextResponse.json({ error: "Not authorized." }, { status: 401 });
 
   let records: ResearchUpsert[];
   try {
-    records = parseRecords(await request.json());
+    records = parseResearchRecords(await request.json());
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not read the request body.";
     return NextResponse.json({ error: message, contract: await buildContract() }, { status: 400 });

@@ -19,6 +19,7 @@ import {
   type TierNoteRow,
   type TierRow,
 } from "./company-research";
+import type { ResearchUpsert, TierKeyInput } from "./research-contribution";
 import type { InterviewFit } from "@/types/database";
 
 export type { InterviewFit };
@@ -197,21 +198,13 @@ export async function loadResearchSections(
 // Writing research back
 // ---------------------------------------------------------------------------
 
-/** One company's loop, as a caller records it. The write-up goes into the shared pool; the tier,
- * when given, is the caller's own readiness and is stored against them alone. */
-export interface ResearchUpsert {
-  company: string;
-  roleFamily: string;
-  summary: string;
-  evidence?: ResearchEvidenceInput | null;
-  sources?: string[] | null;
-  researchedAt?: string | null;
-  tier?: TierKeyInput | null;
-  tierRationale?: string | null;
-}
-
-type ResearchEvidenceInput = { difficulty?: number; positivePct?: number; medianDays?: number };
-type TierKeyInput = "ready_now" | "target" | "reach";
+/** `ResearchUpsert` is defined in the pure `research-contribution.ts` alongside the validator that
+ * produces it, because two paths now write research — `PUT /api/research` and a pasted reply — and
+ * a shape whose only definition sat behind `server-only` could not be checked by the tests that
+ * pin that validator. Re-exported here so the callers that already import it from this module keep
+ * working. The dependency runs one way only: this module may reach into the pure one, never the
+ * reverse, since importing `server-only` would break `node --test`. */
+export type { ResearchUpsert } from "./research-contribution";
 
 /**
  * Records what somebody found out about a company's loop.
