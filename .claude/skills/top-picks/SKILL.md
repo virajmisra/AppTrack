@@ -17,8 +17,13 @@ Every command below uses `$APPTRACK`, which is the local dev server by default:
 
 ```bash
 APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
-AUTH=(${APPTRACK_TOKEN:+-H "Authorization: Bearer $APPTRACK_TOKEN"})
+AUTH=()
+[ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```
+
+Write the array that way rather than as a one-line `${APPTRACK_TOKEN:+...}` expansion. Bash splits
+such an expansion into two arguments and zsh does not, so under zsh the whole thing collapses into a
+single malformed argument, the header never arrives, and the request is answered as anonymous.
 
 Against a hosted, multi-user deployment, set `APPTRACK_URL` and `APPTRACK_TOKEN` (create a token on
 the Account page — see `DEPLOYING.md`). The token is what tells the server whose feed and whose
