@@ -223,3 +223,29 @@ test("the prefix rule needs a separator, so it cannot eat an ordinary city name"
   assert.equal(isNonUsOnlyLocation("Perry, GA"), false);
   assert.equal(isNonUsOnlyLocation("Finley, ND"), false);
 });
+
+test("Workday's Canadian site codes are Canada, and CA on its own is still California", () => {
+  // Real `postings.location` values from RTX, whose 41 active Quebec postings reached the business
+  // feed before this rule existed. These are tilde-separated, so the whole address arrives as one
+  // segment and no bare "QC" is ever seen.
+  assert.equal(
+    isNonUsOnlyLocation("CA-QC-LONGUEUIL-J01 ~ 1000 Blvd Marie-Victorin ~ J01 BLDG"),
+    true
+  );
+  assert.equal(isNonUsOnlyLocation("CA-QC-MIRABEL-M01 ~ 11155 Julien-Audette ~ M01 BLDG"), true);
+  assert.equal(isNonUsOnlyLocation("CA-ON-TORONTO-T01 ~ 100 King St"), true);
+
+  // The collision this rule has to survive: `CA` means California everywhere else. A province code
+  // in the second slot is the whole difference.
+  assert.equal(isNonUsOnlyLocation("San Jose, CA"), false);
+  assert.equal(isNonUsOnlyLocation("CA"), false);
+  assert.equal(isNonUsOnlyLocation("CA03-01-San Francisco-500 Market St"), false);
+  // "CA-" followed by something that is not a province is not evidence of Canada either.
+  assert.equal(isNonUsOnlyLocation("CA-SAN DIEGO-Building 4"), false);
+
+  // The asymmetry still holds: a US seat in the same string rescues it.
+  assert.equal(
+    isNonUsOnlyLocation("CA-QC-LONGUEUIL-J01 ~ 1000 Blvd Marie-Victorin, Tucson, AZ"),
+    false
+  );
+});

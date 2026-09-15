@@ -167,9 +167,33 @@ function hasForeignCountryCodePrefix(segment: string): boolean {
   return match !== null && FOREIGN_COUNTRY_CODES.has(match[1].toUpperCase());
 }
 
+/** Workday's Canadian site codes: `CA-<province>-<site>`, as in
+ * "CA-QC-LONGUEUIL-J01 ~ 1000 Blvd Marie-Victorin ~ J01 BLDG".
+ *
+ * This is the one place `CA` is allowed to mean Canada rather than California, and the province
+ * code immediately after it is what makes that safe. A bare "CA" segment is still California, and
+ * so is the two-letter-plus-digits form GE Healthcare uses ("CA03-01-…"), because neither has a
+ * province code in the second slot.
+ *
+ * It has to be its own rule because these strings are tilde-separated, not comma-separated, so
+ * `splitSegments` leaves the whole address as a single segment and none of the checks below ever
+ * see a bare "QC". 41 active RTX postings in Longueuil and Mirabel reached the feed this way —
+ * RTX advertises no country facet, so `workday.ts` cannot narrow it at ingestion either and the
+ * display rule is the only gate. Found by auditing what the business feed actually contained.
+ *
+ * The province list is reused rather than repeated, so adding a province cannot fix one check and
+ * miss the other. */
+const CANADIAN_SITE_CODE_PATTERN = /^ca-([a-z]{2})\b/i;
+
+function hasCanadianSiteCode(segment: string): boolean {
+  const match = CANADIAN_SITE_CODE_PATTERN.exec(segment);
+  return match !== null && CANADIAN_PROVINCE_CODES.has(match[1].toUpperCase());
+}
+
 function isCanadianSegment(segment: string): boolean {
   if (CANADIAN_PROVINCE_CODES.has(segment.toUpperCase())) return true;
   if (CANADIAN_CITIES.has(segment.toLowerCase())) return true;
+  if (hasCanadianSiteCode(segment)) return true;
   return /\bcanada\b/i.test(segment);
 }
 
