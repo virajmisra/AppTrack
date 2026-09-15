@@ -13,10 +13,10 @@ The natural next step after this skill is `stage-application`, which drives the 
 
 ## Which AppTrack this talks to
 
-Every command below uses `$APPTRACK`, which is the local dev server by default:
+Every command below uses `$APPTRACK`, which is the deployment by default:
 
 ```bash
-APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```
@@ -25,10 +25,15 @@ Write the array that way rather than as a one-line `${APPTRACK_TOKEN:+...}` expa
 such an expansion into two arguments and zsh does not, so under zsh the whole thing collapses into a
 single malformed argument, the header never arrives, and the request is answered as anonymous.
 
-Against a hosted, multi-user deployment, set `APPTRACK_URL` and `APPTRACK_TOKEN` (create a token on
-the Account page — see `DEPLOYING.md`). The token is what tells the server whose feed and whose
-applications these are; without it a hosted instance answers 401. Locally, where sign-in is off,
-the token is unnecessary and `AUTH` expands to nothing.
+`$APPTRACK` points at the deployment by default, which is where the data lives. Set
+`APPTRACK_TOKEN` to a token from the Account page (see `DEPLOYING.md`) — it tells the server whose
+feed and whose applications these are, and without it every route answers 401.
+
+To work against a local dev server instead, set `APPTRACK_URL=http://localhost:3000` and start it
+with `npm run dev`. That serves your working copy of the API routes, which is what you want when
+you are changing one. It is not a sandbox: local and deployed read and write the same Supabase
+project. The token is still required there whenever `.env.local` sets the
+`NEXT_PUBLIC_SUPABASE_*` values, which turns sign-in on locally too.
 
 ## The ranking is a reading, not a score
 
@@ -64,7 +69,14 @@ window, fewer at the default; a few hundred KB without descriptions. The respons
 `selectionContract`; read it, it is the authoritative version of the judging criteria below.
 
 `/api/shortlist` deliberately does **not** trigger a sync — the Postings page no longer syncs on
-load either (see AGENTS.md). If the feed looks stale, run `curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}` first.
+load either (see AGENTS.md). If the feed looks stale, sync first:
+
+```bash
+SYNC=()
+[ -n "${SYNC_SECRET:-}" ] && SYNC=(-H "x-sync-secret: $SYNC_SECRET")
+
+curl -X POST "$APPTRACK/api/sync" "${SYNC[@]}"
+```
 
 ## 2. Read the resume — every run, before ranking anything
 
