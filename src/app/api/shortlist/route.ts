@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { getApiViewer } from "@/lib/api-auth";
-import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
+import { loadVisiblePostings, postedTimestamp, MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
 import { getInterviewFit, loadResearchContext } from "@/lib/company-tier";
 import { normalizeCompanyName } from "@/lib/target-companies";
 
 /**
  * The candidate pool for "what should I apply to next?".
  *
- * GET -> `{ count, selectionContract, postings }` — exactly what the Postings tab currently
- * shows (same `loadVisiblePostings` chain: target company, technical role, US-workable location,
- * not already applied to, inside the 30-day window), minus the rows the user has hidden.
+ * GET -> `{ count, windowDays, selectionContract, postings }` — exactly what the Postings tab
+ * currently shows by default (same `loadVisiblePostings` chain: target company, technical role,
+ * US-workable location, not already applied to, inside the recency window), minus the rows the
+ * user has hidden.
  *
  * It deliberately does **no ranking of its own**. Picking the postings worth applying to means
  * reading a job description against a resume and judging whether the experience is really there —
@@ -25,6 +26,8 @@ import { normalizeCompanyName } from "@/lib/target-companies";
  *   ?company=a,b        restrict to these companies (normalized the same way the allowlist is).
  *   ?limit=n            cap the number of postings returned.
  *   ?includeHidden=1    also return postings the user hid ("looked at it, not applying").
+ *   ?window=all         widen past the viewer's default window to the full 30-day recency window
+ *                       — see the note on `windowDays` below.
  *
  * Authenticated: the pool it returns is one person's feed. The normal caller is a Claude Code
  * session running the `top-picks` skill, which has no cookie jar, so a bearer token is accepted
@@ -52,9 +55,9 @@ const SELECTION_CONTRACT = {
       "posting's bar sits above the resume, and how specialised the role is. A perfect skill " +
       "match at a company whose loop the candidate is not ready for is not a top pick.",
     costOfMissing:
-      "What is lost by not applying this week — ageDays against the 30-day window (postings are " +
-      "dropped from the feed at 30 days), plus stated deadlines or rolling-review language in " +
-      "the description.",
+      "What is lost by not applying this week — ageDays against windowDays (a pick older than " +
+      "that has already fallen out of the viewer's own default Postings view, even though it's " +
+      "still live), plus stated deadlines or rolling-review language in the description.",
   },
   interviewFit: {
     ready_now: "Loop the candidate could pass today — weight these up.",
@@ -112,10 +115,18 @@ export async function GET(request: Request) {
         .map((name) => normalizeCompanyName(name))
         .filter((name) => name.length > 0)
     );
+    // Defaults to the viewer's own `defaultPostingWindowDays` — the same window the Postings page
+    // opens to — so a pick this endpoint hands back is a pick the viewer will actually see without
+    // widening the page first. A pick that only exists because it's about to fall out of a 30-day
+    // window the viewer never looks at by default was reaching the top-picks list and then reading
+    // as broken: nothing rendered it, because nothing was there to render. `?window=all` opts back
+    // into the full 30-day pool for a caller that wants it.
+    const windowDays =
+      params.get("window") === "all" ? MAX_POSTING_AGE_DAYS : viewer.profile.defaultPostingWindowDays;
 
     const [{ postings, totalActiveCount, hiddenPostingIds, roleFamilyIdsByPosting }, research] =
       await Promise.all([
-        loadVisiblePostings(viewer.profile, viewer.userId),
+        loadVisiblePostings(viewer.profile, viewer.userId, windowDays),
         loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds),
       ]);
 
@@ -168,6 +179,7 @@ export async function GET(request: Request) {
       generatedAt: new Date(now).toISOString(),
       count: rows.length,
       totalActiveCount,
+      windowDays,
       selectionContract: SELECTION_CONTRACT,
       postings: rows,
     });

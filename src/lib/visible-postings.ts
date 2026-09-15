@@ -62,10 +62,12 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  *
  * `windowDays` narrows the 30-day recency window (`MAX_POSTING_AGE_DAYS`) rather than replacing
  * it — clamped into `[1, MAX_POSTING_AGE_DAYS]`, so a caller cannot widen past the fixed bound by
- * passing something larger. It defaults to the full 30 days, which is what `/api/shortlist` gets:
- * ranking "what to apply to next" should weigh the whole recency window, not one viewer's default
- * for how much of it to look at on a given visit. Only the Postings page passes a narrower value,
- * read from the viewer's `defaultPostingWindowDays` or from its own "show all" override.
+ * passing something larger. It defaults to the full 30 days here, but both real callers pass their
+ * own value rather than relying on that default: the Postings page passes the viewer's
+ * `defaultPostingWindowDays` or its own "show all" override, and `/api/shortlist` does the same —
+ * a top pick outside the viewer's default window used to render nothing, because the page never
+ * fetched a row for it to attach to. `/api/shortlist` still accepts `?window=all` for a caller that
+ * explicitly wants the full 30-day pool.
  */
 export async function loadVisiblePostings(
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,

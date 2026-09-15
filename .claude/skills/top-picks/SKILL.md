@@ -48,14 +48,15 @@ curl -s "${AUTH[@]}" "$APPTRACK/api/shortlist" > /tmp/pool.json   # use $CLAUDE_
 
 This runs the same `loadVisiblePostings()` the Postings tab does — target company, technical role,
 US-workable location, not already applied to — minus the postings the user hid, so the filters
-themselves cannot drift between the pool and the feed. One thing does differ: `/api/shortlist`
-always reads the full 30-day recency window, while the tab defaults to a narrower per-user window
-(`defaultPostingWindowDays`, set on the Account page) and only shows the full 30 days when the
-viewer clicks "Show all". Ranking "what to apply to next" should weigh the whole window regardless
-of what the viewer happens to have loaded on screen, so a pick can be one the tab isn't currently
-showing by default — that's expected, not a bug. Roughly 500 postings, a few hundred KB without
-descriptions. The response carries a `selectionContract`; read it, it is the authoritative version
-of the judging criteria below.
+themselves cannot drift between the pool and the feed. It also defaults to the same recency window
+the tab opens to (`defaultPostingWindowDays`, set on the Account page), for the same reason: a top
+pick outside the window the viewer actually sees by default has no row to attach its purple accent
+to, and used to render as though nothing had been posted. Pass `?window=all` to widen to the full
+30-day pool for one run without touching the stored preference — reach for it only when the default
+window is turning up too few genuine candidates to fill five picks, not as the normal path. The
+response's `windowDays` field says which one was actually used. Roughly 500 postings at the full
+window, fewer at the default; a few hundred KB without descriptions. The response carries a
+`selectionContract`; read it, it is the authoritative version of the judging criteria below.
 
 `/api/shortlist` deliberately does **not** trigger a sync — the Postings page no longer syncs on
 load either (see AGENTS.md). If the feed looks stale, run `curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}` first.
@@ -126,11 +127,11 @@ Two things worth looking for specifically, because they decide picks and are eas
 
 Weigh the three axes in `selectionContract`: **evidence match** (what the resume proves against
 what the posting asks), **conversion odds** (the interview tier, and how far the posting's bar sits
-above the resume), and **cost of missing** (`ageDays` against the 30-day window, plus any stated
-deadline or rolling-review language in the description).
+above the resume), and **cost of missing** (`ageDays` against `windowDays`, plus any stated deadline
+or rolling-review language in the description).
 
 - **One posting per company.** Five roles at one firm is one pick, not five.
-- Tie-break toward the older posting — it leaves the feed sooner.
+- Tie-break toward the older posting — it leaves the default window sooner.
 - A perfect skill match at a company whose loop the candidate is not ready for is not a top pick;
   a `reach` needs a standout reason to make the list.
 - **Do not pad to five.** If only three are genuinely worth the user's evening, give three and say
@@ -192,7 +193,7 @@ rather than from this page. The body:
       "matches": ["Posting: \"...\" / Resume: ..."],
       "gap": "The one real gap, stated plainly.",
       "interview": "What this company's loop actually consists of — the rounds and their content.",
-      "urgency": "A stated deadline, or how close it is to leaving the 30-day window."
+      "urgency": "A stated deadline, or how close it is to leaving the default recency window."
     }
   ]
 }
