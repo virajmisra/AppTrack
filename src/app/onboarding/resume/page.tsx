@@ -41,9 +41,27 @@ export default async function ResumeReviewPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-2xl font-semibold tracking-tight">Resume review</h1>
+      {/* This paragraph used to claim the review "calibrates which companies show as Ready now
+          rather than Reach". It does not, and nothing reads `profiles.resume_assessment` except
+          this page and the Account page's presence check. Opportunity tiers resolve from
+          `company_tiers` alone, which is a judgement about one person against one company's loop —
+          a single global readiness band is not even the right shape to produce one. Saying
+          otherwise sent a user off to do twenty minutes of work for a screen that did not change.
+          What would make the old claim true is feeding this assessment into the
+          `/research/contribute` prompt, which already accepts an optional per-user `tier` it
+          currently tells the model to omit for want of knowing the reader. Until that exists, this
+          says only what is true. */}
       <p className="mt-2 text-sm text-muted-foreground">
-        Optional. It calibrates which companies show as Ready now rather than Reach, and gives the
-        top-picks run something to weigh a posting against.
+        Optional. It records where your resume stands in the fields you picked — a score, a
+        readiness band, and the gaps a posting in those fields would ask about.
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        It does not change the Opportunity ratings on the Postings tab. Those come from research
+        into each company&apos;s interview loop, which anyone can add to from{" "}
+        <Link href="/research/contribute" className="underline underline-offset-4 hover:text-foreground">
+          Fill a research gap
+        </Link>
+        .
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
         Your resume is never uploaded here. Copy the prompt, paste it into Claude together with your

@@ -111,9 +111,13 @@ export default async function AccountPage() {
       <section className="mt-8 border-t pt-6">
         <h2 className="text-sm font-medium">Resume review</h2>
         <p className="mt-1 text-sm text-muted-foreground">
+          {/* Both strings used to promise this review calibrates the Opportunity tiers. It does
+              not: tiers resolve from `company_tiers`, and nothing reads `resume_assessment` except
+              the review page and the presence check above. See the note on
+              /onboarding/resume/page.tsx for what would make the claim true. */}
           {hasResumeAssessment
-            ? "Saved. It calibrates which companies read as Ready now rather than Reach, and gives a top-picks run something to weigh each posting against."
-            : "Not done yet. Optional — it calibrates which companies read as Ready now rather than Reach, and your resume is never uploaded."}
+            ? "Saved. It records your readiness in the fields you picked, and the gaps a posting in those fields would ask about."
+            : "Not done yet. Optional — it records your readiness and the gaps in your fields, and your resume is never uploaded."}
         </p>
         <Link
           href="/onboarding/resume"
