@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { SyncButton } from "@/components/sync-button";
 import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
 import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
@@ -147,10 +146,9 @@ export default async function Home({
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
       <div className="flex items-start justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
-        <div className="flex flex-col items-end gap-1">
-          <SyncButton />
-          {!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
-        </div>
+        {/* Syncing is a scheduled job, not something a reader triggers — see the note on
+            `/api/sync`. All that belongs here is when it last ran. */}
+        {!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
       </div>
 
       {/* Only worth a line when the default actually narrows the 30-day window — a default of 30
