@@ -38,7 +38,7 @@ applied to is still one you need researched.
 ## Which AppTrack this talks to
 
 ```bash
-APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```
@@ -47,8 +47,13 @@ Write the array that way rather than as a one-line `${APPTRACK_TOKEN:+...}` expa
 such an expansion into two arguments and zsh does not, so under zsh the whole thing collapses into a
 single malformed argument, the header never arrives, and the request is answered as anonymous.
 
-Against the hosted deployment set both. Any valid token works: the gap list is asked for by
-discipline, not inferred from whose token it is, and everything written goes to the shared pool.
+`$APPTRACK` points at the deployment by default. Set `APPTRACK_TOKEN` to a token from the Account
+page; any valid token works, because the gap list is asked for by discipline rather than inferred
+from whose token it is, and everything written goes to the shared pool.
+
+To work against a local dev server instead, set `APPTRACK_URL=http://localhost:3000`. That is not a
+sandbox: local and deployed read and write the same Supabase project, so a run there publishes to
+the shared pool exactly as a run against the deployment does.
 
 ## What this routine does and does not write
 
