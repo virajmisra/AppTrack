@@ -26,6 +26,23 @@ export const MAX_POSTING_AGE_DAYS = 30;
 const VISIBLE_POSTING_COLUMNS =
   "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, description_text, requires_clearance, graduate_only, new_grad_only";
 
+/** Switches on `loadVisiblePostings` that are about *whose* feed this is rather than what it
+ * contains. Every default is the current behaviour, so the Postings page and `/api/shortlist` are
+ * untouched by anything added here. */
+export interface VisiblePostingsOptions {
+  /** Drops the two personal filters: the rows this viewer has hidden, and the postings they have
+   * already applied to.
+   *
+   * `/api/research/gaps` is the caller. It builds a feed for a *discipline* rather than for a
+   * person — the whole point being that one session can drain a backlog it is not personally in —
+   * and both of those filters would quietly narrow the shared answer to one runner's history. A
+   * company the runner applied to is still one somebody else needs researched, and a posting the
+   * runner passed on is still live for everybody else.
+   *
+   * It skips the two reads as well as the two filters, since neither answer is used. */
+  ignorePersonalRows?: boolean;
+}
+
 export interface VisiblePostings {
   /** Everything the Postings tab renders, newest first — including the rows this viewer has
    * hidden, which are named by `hiddenPostingIds`. The tab still sends those to the client so its
@@ -37,7 +54,8 @@ export interface VisiblePostings {
    * `loadVisiblePostings`, not the full corpus, since the window is now applied in the query. */
   totalActiveCount: number;
   /** Which of `postings` this viewer has hidden. A set rather than a column on the row, because
-   * hiding is one person's decision about a posting everyone else can still see. */
+   * hiding is one person's decision about a posting everyone else can still see. Always empty
+   * under `ignorePersonalRows`, which does not read them. */
   hiddenPostingIds: Set<string>;
   /** Posting id -> which of the viewer's role families that posting matched, in profile order.
    * The interview research is keyed by company AND role family, so a row's Opportunity tier has
@@ -55,10 +73,12 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * allowlist, the technical-role check, the US-work-authorization rule, the already-applied match
  * and the recency window.
  *
- * Lives here rather than in `src/app/page.tsx` because it has a second caller — `/api/shortlist`,
- * which hands the same set to a Claude session for ranking. Two hand-written copies of this chain
- * would drift, and a filter silently missing from one copy is exactly how a queue ends up full of
- * postings the user can't take (see the `stage-application` skill's note on the location filter).
+ * Lives here rather than in `src/app/page.tsx` because the Postings tab is not its only caller:
+ * `/api/shortlist` hands the same set to a Claude session for ranking, `/research/contribute` reads
+ * it for the gap list, and `/api/research/gaps` does the same for a discipline that is nobody's
+ * profile. Two hand-written copies of this chain would drift, and a filter silently missing from
+ * one copy is exactly how a queue ends up full of postings the user can't take (see the
+ * `stage-application` skill's note on the location filter).
  *
  * `windowDays` narrows the 30-day recency window (`MAX_POSTING_AGE_DAYS`) rather than replacing
  * it — clamped into `[1, MAX_POSTING_AGE_DAYS]`, so a caller cannot widen past the fixed bound by
@@ -72,9 +92,11 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
 export async function loadVisiblePostings(
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
   userId: string | null = null,
-  windowDays: number = MAX_POSTING_AGE_DAYS
+  windowDays: number = MAX_POSTING_AGE_DAYS,
+  options: VisiblePostingsOptions = {}
 ): Promise<VisiblePostings> {
   const roleFamilyIds = profile.roleFamilyIds;
+  const ignorePersonalRows = options.ignorePersonalRows === true;
   const supabase = getSupabaseServerClient();
   const clampedWindowDays = Math.min(MAX_POSTING_AGE_DAYS, Math.max(1, Math.round(windowDays)));
   const cutoffIso = new Date(Date.now() - clampedWindowDays * 24 * 60 * 60 * 1000).toISOString();
@@ -108,15 +130,21 @@ export async function loadVisiblePostings(
     // `userId === null` is single-user mode, where there is exactly one person's data in the
     // database and an unfiltered query is correct. It cannot occur once auth is configured — see
     // `Viewer` in src/lib/auth.ts.
-    fetchAllRows<ApplicationLink>((from, to) => {
-      const query = supabase
-        .from("applications")
-        .select("posting_id, company, role_title, job_url")
-        .order("id", { ascending: true })
-        .range(from, to);
-      return userId ? query.eq("user_id", userId) : query;
-    }),
-    loadHiddenPostingIds(userId),
+    //
+    // Skipped entirely under `ignorePersonalRows`. Not filtered afterwards but skipped, because
+    // there is no safe query to run: a null `userId` means "no ownership filter", so reading the
+    // table at all would match every user's applications against this feed.
+    ignorePersonalRows
+      ? Promise.resolve({ data: [] as ApplicationLink[], error: null })
+      : fetchAllRows<ApplicationLink>((from, to) => {
+          const query = supabase
+            .from("applications")
+            .select("posting_id, company, role_title, job_url")
+            .order("id", { ascending: true })
+            .range(from, to);
+          return userId ? query.eq("user_id", userId) : query;
+        }),
+    ignorePersonalRows ? Promise.resolve(new Set<string>()) : loadHiddenPostingIds(userId),
     loadTargetCompanyNames(roleFamilyIds),
     loadRoleFamilies(),
   ]);

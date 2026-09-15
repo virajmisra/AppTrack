@@ -44,6 +44,9 @@ const SELF_AUTHENTICATING_ROUTES = [
   "/api/sync",
   "/api/shortlist",
   "/api/applications/reconcile",
+  // Covers `/api/research/gaps` too: the check below matches a prefix as well as an exact path,
+  // and every route under `/api/research` authenticates through `getApiViewer`. Verified with a
+  // real bearer token rather than assumed, because that is the only way this trap shows up.
   "/api/research",
   "/api/top-picks",
 ];

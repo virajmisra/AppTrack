@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildResearchGaps, type GapFeedPosting } from "./research-gaps.ts";
+import { buildGeneralResearchGaps, buildResearchGaps, type GapFeedPosting } from "./research-gaps.ts";
 import { buildResearchIndex, type ResearchIndex, type ResearchRow } from "./company-research.ts";
 import { normalizeCompanyName } from "./company-name.ts";
 
@@ -235,4 +235,100 @@ test("the sort is count first, then company, then family — a total order", () 
 
 test("an empty feed yields no gaps", () => {
   assert.deepEqual(buildResearchGaps([], new Map(), new Map(), FAMILY_LABELS), []);
+});
+
+// ---------------------------------------------------------------------------
+// The company-level (`general`) layer
+// ---------------------------------------------------------------------------
+//
+// One `general` record is the assessment vendor, the applicant tracking system and the end-to-end
+// timeline, so it serves every discipline at once. That is the half the backlog is drained from
+// first, and it asks a different question from the role layer — which is why it needs its own
+// fixtures rather than an extra assertion on the ones above.
+
+test("every company in the feed with no general record is a general gap", () => {
+  const gaps = buildGeneralResearchGaps(FEED, new Map(), FAMILY_LABELS);
+
+  assert.deepEqual(
+    gaps.map((gap) => `${gap.company}/${gap.postingCount}`),
+    ["Caterpillar/2", "Palantir Technologies/1", "Stryker/1"]
+  );
+  // Both Caterpillar spellings collapse onto one key, so researching the company once answers both
+  // postings — which is the whole reason this layer is drained first.
+  assert.equal(gaps[0].companyKey, normalizeCompanyName("Caterpillar Inc."));
+  assert.equal(gaps.every((gap) => gap.roleFamily === "general"), true);
+});
+
+test("a general record closes the general gap and leaves the role gaps standing", () => {
+  const research = researchIndex([
+    ["Caterpillar", "general", "Workday applications, a HireVue one-way video for most reqs, and about five weeks end to end."],
+  ]);
+
+  assert.deepEqual(
+    buildGeneralResearchGaps(FEED, research, FAMILY_LABELS).map((gap) => gap.companyKey),
+    ["palantir technologies", "stryker"]
+  );
+  // The role layer is untouched: how a company hires says nothing about what its mechanical loop
+  // tests. The two layers are drained separately for exactly this reason.
+  assert.deepEqual(
+    buildResearchGaps(FEED, FAMILIES, research, FAMILY_LABELS).map((gap) => `${gap.companyKey}/${gap.roleFamily}`),
+    ["caterpillar/mechanical", "caterpillar/supply-chain", "palantir technologies/software", "stryker/mechanical"]
+  );
+});
+
+test("a role-family record does not close the general gap", () => {
+  // The reverse of the rule the role layer already carries. Knowing what Caterpillar's mechanical
+  // panel tests says nothing about which applicant tracking system it runs or how long it takes.
+  const research = researchIndex([
+    ["Caterpillar", "mechanical", "Two rounds: a recruiter screen, then a panel on GD&T and a manufacturing process walkthrough."],
+  ]);
+
+  assert.deepEqual(
+    buildGeneralResearchGaps(FEED, research, FAMILY_LABELS).map((gap) => gap.companyKey),
+    ["caterpillar", "palantir technologies", "stryker"]
+  );
+});
+
+test("a posting nobody could file under a discipline is still a general gap", () => {
+  // The deliberate asymmetry against the role layer, which drops these. How a company hires is
+  // discipline-independent, so a posting that matched no family is still a reason to ask.
+  const feed: GapFeedPosting[] = [{ id: "p1", company: "Cummins", title: "Summer Intern Program" }];
+
+  const gaps = buildGeneralResearchGaps(feed, new Map(), FAMILY_LABELS);
+
+  assert.equal(gaps.length, 1);
+  assert.equal(gaps[0].companyKey, "cummins");
+  assert.deepEqual(buildResearchGaps(feed, new Map(), new Map(), FAMILY_LABELS), []);
+});
+
+test("a general gap carries no family label, because general is not in the taxonomy", () => {
+  const gaps = buildGeneralResearchGaps(FEED, new Map(), FAMILY_LABELS);
+
+  assert.equal(gaps[0].roleFamilyLabel, null);
+});
+
+test("general gaps sort by posting count, then company — a total order", () => {
+  const feed: GapFeedPosting[] = [
+    { id: "p1", company: "Stryker", title: "Quality Engineering Intern" },
+    { id: "p2", company: "Boeing", title: "Manufacturing Engineering Intern" },
+    { id: "p3", company: "Caterpillar", title: "Product Design Engineering Intern" },
+    { id: "p4", company: "Caterpillar", title: "Casting Engineering Intern" },
+  ];
+
+  const expected = ["Caterpillar/2", "Boeing/1", "Stryker/1"];
+  assert.deepEqual(
+    buildGeneralResearchGaps(feed, new Map(), FAMILY_LABELS).map((gap) => `${gap.company}/${gap.postingCount}`),
+    expected
+  );
+
+  // Same data, different input order: the output must be identical.
+  const shuffled = [feed[3], feed[1], feed[0], feed[2]];
+  assert.deepEqual(
+    buildGeneralResearchGaps(shuffled, new Map(), FAMILY_LABELS).map((gap) => `${gap.company}/${gap.postingCount}`),
+    expected
+  );
+});
+
+test("an empty feed yields no general gaps", () => {
+  assert.deepEqual(buildGeneralResearchGaps([], new Map(), FAMILY_LABELS), []);
 });

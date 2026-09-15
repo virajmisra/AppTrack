@@ -1,0 +1,148 @@
+---
+name: drain-research
+description: Fill AppTrack's shared company-research backlog — find (company, discipline) pairs nobody has written up, research their real interview loops, and publish the write-ups to the shared pool. Use when asked to drain the research backlog, research companies for other fields, or bring the research record up to date. Not the hourly check.
+---
+
+# Drain the research backlog
+
+AppTrack's interview research is **shared**: one write-up about a company's loop is read by every
+user of the deployment. This routine is what fills it. It is deliberately separate from
+`hourly-check`, which does one person's daily work — Gmail reconciliation, top picks, their own
+feed. This one touches nothing personal and can run unattended.
+
+## Two settled decisions
+
+Both were decided deliberately on 2026-09-15. Do not relitigate them without saying why.
+
+**This routine never writes a tier.** Ready now / Target / Reach is a judgement about one person's
+preparation against one loop, and a scheduled job is not a person. The consequence is accepted: the
+routine alone can never light up anybody's Opportunity column. Ratings come from each user's own
+resume assessment, later and separately.
+
+**The `general` layer is drained before anything role-specific.** One company-level record serves
+every discipline at once and is the cheaper half to research. Measured on 2026-09-15: 318 distinct
+companies across the mechanical, supply-chain and business feeds, of which 257 lack a `general`
+record and 153 have no research of any kind. 124 of the 318 appear in two or more of those fields,
+so role-by-role draining would do the same company up to three times.
+
+**The work list comes from `GET /api/research/gaps`.** Never from `/api/shortlist`, whose
+`interviewFit == "unrated"` is a per-user *tier* gap rather than a research gap — the two disagree
+on every company that carries a tier but no write-up, and working from it would send you to
+re-research companies that already have a record. If `/api/research/gaps` answers 404, it has not
+been deployed yet; stop and say so.
+
+The route takes the disciplines to ask about rather than reading them off your token, and it
+deliberately ignores the token holder's hidden and already-applied rows: a company somebody else
+applied to is still one you need researched.
+
+## Which AppTrack this talks to
+
+```bash
+APPTRACK="${APPTRACK_URL:-http://localhost:3000}"
+AUTH=()
+[ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
+```
+
+Write the array that way rather than as a one-line `${APPTRACK_TOKEN:+...}` expansion. Bash splits
+such an expansion into two arguments and zsh does not, so under zsh the whole thing collapses into a
+single malformed argument, the header never arrives, and the request is answered as anonymous.
+
+Against the hosted deployment set both. Any valid token works: the gap list is asked for by
+discipline, not inferred from whose token it is, and everything written goes to the shared pool.
+
+## What this routine does and does not write
+
+**Writes:** `company_research` rows — the write-up, evidence, sources, keyed by company and role
+family.
+
+**Never writes:** a `tier`. Ready now / Target / Reach is a judgement about one person's
+preparation against one loop, and this routine is not acting for a person. Omit the field entirely.
+Writing one would quietly make the runner's readiness everybody's default, which is the opposite of
+"research is shared, ratings are yours".
+
+## 1. Take the general layer first
+
+The reserved family `general` is the company level — the assessment vendor, the applicant tracking
+system and its quirks, end-to-end timelines, recruiter behaviour, how offers are made. Those are
+procurement and HR decisions, so **one `general` record serves every discipline at once**. It is
+also the cheaper half to research: one pass over how a company hires, not four passes over four
+loops.
+
+Drain it before anything role-specific.
+
+```bash
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?layer=general&limit=25" | jq -r \
+  '.gaps[] | "\(.company)\t\(.postingCount)\t\(.exampleTitles | join(" | "))"'
+```
+
+## 2. Then the role-specific gaps, widest field first
+
+```bash
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical&limit=25" | jq -r \
+  '.gaps[] | "\(.company)\t\(.roleFamily)\t\(.postingCount)"'
+```
+
+The list arrives sorted by how many postings sit behind each pair, so working top-down answers the
+most postings per unit of research. Do not reorder it by company name or familiarity.
+
+## 3. Research each one for real
+
+WebSearch-backed, into the company's *actual* internship process: Glassdoor and Indeed interview
+reports, LeetCode Discuss, Blind, Reddit, the company's own careers and early-talent pages.
+
+Then publish. `GET $APPTRACK/api/research` returns the authoritative contract — read it from there
+rather than from this page, which can drift.
+
+```bash
+curl -s -X PUT "${AUTH[@]}" -H 'content-type: application/json' "$APPTRACK/api/research" -d '{
+  "records": [
+    {
+      "company": "Example Corp",
+      "roleFamily": "general",
+      "summary": "Applications go through Workday and a HireVue one-way video comes before any human round. Candidates report about ten days from application to decision, and the recruiter makes the offer by phone. What each round tests varies by team and is not reported.",
+      "evidence": { "medianDays": 10 },
+      "sources": ["Glassdoor interview reports"],
+      "researchedAt": "2026-09-16"
+    }
+  ]
+}'
+```
+
+**`roleFamily` is not decoration.** Use `general` only for what genuinely holds across disciplines.
+"There is no coding round" is a **software** observation — filing it as general tells a mechanical
+candidate their loop has no technical gate, which the research never established. When in doubt,
+file it under the discipline you actually read about.
+
+**`summary` is written for a stranger.** It is what the Opportunity popover and `/research` show.
+Say plainly when something is not reported rather than smoothing over it.
+
+**`evidence` records only numbers actually found.** A missing field means "not reported", never zero.
+
+## 4. Stop at the cap, and report what you could not find
+
+Research **15–30 companies per run**. Let the backlog drain over successive runs rather than
+clearing it in one pass.
+
+**Finding less than you looked for is a successful run.** If a company's real process cannot be
+found, post no record at all — an empty or hedged write-up is worse than an absent one, because the
+next reader cannot tell a guess from a finding. A run that researched 20 companies and published 13
+should report 13 and stop. Never pad to hit the cap.
+
+Close by reporting: how many gaps were listed, how many were researched, how many were published,
+how many were left because nothing credible was found, and roughly how many remain.
+
+## 5. Check the backlog is actually shrinking
+
+```bash
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?layer=general" | jq '.total'
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical" | jq '.total'
+```
+
+Both numbers should fall run over run. If one does not, something is being researched and rejected
+silently — check the `PUT` responses rather than assuming the write landed.
+
+## Scheduling
+
+Built to run unattended, once or twice a day. Research is about companies, which do not change
+hourly; the corpus gains roughly 20–35 new companies a day and only a fraction reach any one feed.
+Start at once a day and raise it only if the backlog is not shrinking.
