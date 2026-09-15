@@ -19,6 +19,10 @@ export interface CandidateProfile {
    * foreign site flags a posting but only a US site rescues it, so Toronto+SF stays. */
   requiresUsLocation: boolean;
   eligibility: EligibilityPreferences;
+  /** How many days back the Postings tab shows by default, 1-30 (migration 0014). Narrows the
+   * fixed 30-day recency window in `visible-postings.ts`; never widens it — the tab's per-load
+   * "show all" link can override this without touching the stored preference. */
+  defaultPostingWindowDays: number;
 }
 
 /** The single candidate the tracker served before it had accounts. Kept as the fallback so every
@@ -31,6 +35,7 @@ export const DEFAULT_CANDIDATE_PROFILE: CandidateProfile = {
     academicLevel: "undergraduate",
     seeking: "internship",
   },
+  defaultPostingWindowDays: 7,
 };
 
 /** The shape migration 0009 stores. Kept separate from `CandidateProfile` because the database row
@@ -41,6 +46,7 @@ export interface ProfileRow {
   has_clearance: boolean | null;
   academic_level: string | null;
   seeking: string | null;
+  default_posting_window_days: number | null;
 }
 
 function academicLevel(value: string | null | undefined): EligibilityPreferences["academicLevel"] {
@@ -49,6 +55,14 @@ function academicLevel(value: string | null | undefined): EligibilityPreferences
 
 function seeking(value: string | null | undefined): EligibilityPreferences["seeking"] {
   return value === "new_grad" ? "new_grad" : "internship";
+}
+
+/** Clamped the same way the database column's `check` constraint clamps it, so a value read from
+ * anywhere else (the default profile, a stale row) can't slip outside 1-30 and either widen the
+ * fixed recency window or collapse to an empty one. */
+function postingWindowDays(value: number | null | undefined): number {
+  if (value == null || !Number.isFinite(value)) return 7;
+  return Math.min(30, Math.max(1, Math.round(value)));
 }
 
 /** Maps a stored row onto the filters' shape, falling back to the default for anything null.
@@ -69,5 +83,6 @@ export function profileFromRow(row: ProfileRow | null | undefined): CandidatePro
       academicLevel: academicLevel(row.academic_level),
       seeking: seeking(row.seeking),
     },
+    defaultPostingWindowDays: postingWindowDays(row.default_posting_window_days),
   };
 }

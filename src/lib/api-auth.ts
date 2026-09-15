@@ -14,7 +14,8 @@ import { profileFromRow, DEFAULT_CANDIDATE_PROFILE } from "./candidate-profile";
  */
 
 const TOKEN_PREFIX = "apptrack_";
-const PROFILE_COLUMNS = "role_families, requires_us_location, has_clearance, academic_level, seeking, onboarded_at";
+const PROFILE_COLUMNS =
+  "role_families, requires_us_location, has_clearance, academic_level, seeking, default_posting_window_days, onboarded_at";
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");

@@ -16,7 +16,8 @@ export interface SessionUser {
   onboarded: boolean;
 }
 
-const PROFILE_COLUMNS = "role_families, requires_us_location, has_clearance, academic_level, seeking, onboarded_at";
+const PROFILE_COLUMNS =
+  "role_families, requires_us_location, has_clearance, academic_level, seeking, default_posting_window_days, onboarded_at";
 
 /** Whether this deployment has sign-in turned on.
  *

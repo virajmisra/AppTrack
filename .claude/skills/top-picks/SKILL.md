@@ -46,14 +46,19 @@ Make sure the dev server is up (`npm run dev`), then:
 curl -s "${AUTH[@]}" "$APPTRACK/api/shortlist" > /tmp/pool.json   # use $CLAUDE_JOB_DIR/tmp in a job
 ```
 
-This is exactly what the Postings tab shows — target company, technical role, US-workable
-location, not already applied to, inside the 30-day window — minus the postings the user hid. It
-runs the same `loadVisiblePostings()` the page does, so the pool and the feed cannot drift.
-Roughly 500 postings, a few hundred KB without descriptions. The response carries a
-`selectionContract`; read it, it is the authoritative version of the judging criteria below.
+This runs the same `loadVisiblePostings()` the Postings tab does — target company, technical role,
+US-workable location, not already applied to — minus the postings the user hid, so the filters
+themselves cannot drift between the pool and the feed. One thing does differ: `/api/shortlist`
+always reads the full 30-day recency window, while the tab defaults to a narrower per-user window
+(`defaultPostingWindowDays`, set on the Account page) and only shows the full 30 days when the
+viewer clicks "Show all". Ranking "what to apply to next" should weigh the whole window regardless
+of what the viewer happens to have loaded on screen, so a pick can be one the tab isn't currently
+showing by default — that's expected, not a bug. Roughly 500 postings, a few hundred KB without
+descriptions. The response carries a `selectionContract`; read it, it is the authoritative version
+of the judging criteria below.
 
-`/api/shortlist` deliberately does **not** trigger a sync. If the feed looks stale, load `/` once
-(it auto-syncs when stale) or `curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}` first.
+`/api/shortlist` deliberately does **not** trigger a sync — the Postings page no longer syncs on
+load either (see AGENTS.md). If the feed looks stale, run `curl -X POST "$APPTRACK/api/sync" ${SYNC_SECRET:+-H "x-sync-secret: $SYNC_SECRET"}` first.
 
 ## 2. Read the resume — every run, before ranking anything
 

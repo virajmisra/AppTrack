@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getSessionUser, isAuthConfigured, isOwner } from "@/lib/auth";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
 import { AccountPanel } from "@/components/account-panel";
+import { savePostingWindow } from "./actions";
+import { MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
 
 export const dynamic = "force-dynamic";
 
@@ -30,10 +32,11 @@ export default async function AccountPage() {
   // page only needs to know which of the two invitations below to word.
   const { data: profileRow } = await supabase
     .from("profiles")
-    .select("resume_assessment")
+    .select("resume_assessment, default_posting_window_days")
     .eq("id", user.id)
     .maybeSingle();
   const hasResumeAssessment = Boolean(profileRow?.resume_assessment);
+  const postingWindowDays = profileRow?.default_posting_window_days ?? 7;
 
   const { data: tokens } = await supabase
     .from("api_tokens")
@@ -67,6 +70,40 @@ export default async function AccountPage() {
         }))}
         unclaimedApplications={unclaimed}
       />
+
+      {/* Reading every active posting on every visit to the Postings tab was slow, and most of what
+          it read was never wanted — the tab already discards anything past a fixed 30-day window,
+          and most people only want the most recent week or two of that. This is a per-user default
+          for how much of the 30-day window loads without asking; the tab's own "Show all" link can
+          still widen back up to the full 30 days for one visit, without changing this. */}
+      <section className="mt-8 border-t pt-6">
+        <h2 className="text-sm font-medium">Postings window</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          How far back the Postings tab looks by default. It never shows anything older than{" "}
+          {MAX_POSTING_AGE_DAYS} days regardless of this setting — a narrower default just loads
+          faster.
+        </p>
+        <form action={savePostingWindow} className="mt-3 flex items-center gap-3">
+          <select
+            name="default_posting_window_days"
+            className="rounded-md border px-3 py-2 text-sm"
+            defaultValue={String(postingWindowDays)}
+          >
+            <option value="3">Last 3 days</option>
+            <option value="7">Last 7 days</option>
+            <option value="14">Last 14 days</option>
+            <option value={String(MAX_POSTING_AGE_DAYS)}>
+              All (up to {MAX_POSTING_AGE_DAYS} days)
+            </option>
+          </select>
+          <button
+            type="submit"
+            className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-background"
+          >
+            Save
+          </button>
+        </form>
+      </section>
 
       {/* The resume review's permanent home. Onboarding hands off to it once, which is the wrong
           moment for anyone who does not have their resume open, so it needs somewhere to be found

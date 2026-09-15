@@ -88,6 +88,25 @@ export async function mintApiToken(formData: FormData) {
   return token;
 }
 
+/** How many days back the Postings tab shows by default (migration 0014). Clamped server-side
+ * the same way the column's `check` constraint clamps it, since a form POST is whatever the
+ * caller sent — an out-of-range value should fall back to something safe rather than reach the
+ * database and fail the whole save. */
+export async function savePostingWindow(formData: FormData) {
+  const user = await requireSessionUser();
+  const raw = Number(formData.get("default_posting_window_days"));
+  const days = Number.isFinite(raw) ? Math.min(30, Math.max(1, Math.round(raw))) : 7;
+
+  const { error } = await getSupabaseServiceClient()
+    .from("profiles")
+    .update({ default_posting_window_days: days })
+    .eq("id", user.id);
+
+  if (error) throw new Error(`Could not save your posting window: ${error.message}`);
+  revalidatePath("/");
+  revalidatePath("/account");
+}
+
 export async function revokeApiToken(tokenHash: string) {
   const user = await requireSessionUser();
 

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SyncButton } from "@/components/sync-button";
 import { LastSynced } from "@/components/last-synced";
 import { PostingsExplorer } from "@/components/postings-explorer";
 import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
-import { loadVisiblePostings, postedTimestamp } from "@/lib/visible-postings";
+import { loadVisiblePostings, postedTimestamp, MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
 import { getInterviewFit, loadResearchContext, type ResearchContext } from "@/lib/company-tier";
 import { loadTopPicks } from "@/lib/load-top-picks";
 import { getViewer, type Viewer } from "@/lib/auth";
@@ -30,6 +31,10 @@ interface LoadedPostings {
    * first client render agree before the browser's own clock takes over. */
   nowSeed: number;
 }
+
+/** Query param that overrides the viewer's stored `defaultPostingWindowDays` for one load,
+ * without changing the stored preference — the account page is where that changes for good. */
+const SHOW_ALL_PARAM = "all";
 
 /** Reports how fresh the feed is. It no longer *makes* it fresh.
  *
@@ -78,7 +83,10 @@ function toRowData(
   };
 }
 
-async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { setupError: string }> {
+async function loadActivePostings(
+  viewer: Viewer,
+  windowDays: number
+): Promise<LoadedPostings | { setupError: string }> {
   try {
     const { lastSyncedAt, stale } = await readFreshness();
 
@@ -90,7 +98,7 @@ async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { se
       research,
       topPicks,
     ] = await Promise.all([
-      loadVisiblePostings(viewer.profile, viewer.userId),
+      loadVisiblePostings(viewer.profile, viewer.userId, windowDays),
       loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds),
       loadTopPicks(viewer.userId),
     ]);
@@ -116,14 +124,24 @@ async function loadActivePostings(viewer: Viewer): Promise<LoadedPostings | { se
   }
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const viewer = await getViewer();
 
   // A signed-in user with no role families has not finished the survey, and their feed would be
   // empty for a reason nothing on the page explains. Send them to finish it instead.
   if (!viewer.onboarded) redirect("/onboarding");
 
-  const result = await loadActivePostings(viewer);
+  const showingAll = (await searchParams).window === SHOW_ALL_PARAM;
+  const defaultWindowDays = viewer.profile.defaultPostingWindowDays;
+  // A default already set to the full window has nothing to narrow, so there is no "show all" to
+  // offer — showingAll only ever widens back up to MAX_POSTING_AGE_DAYS, never past it.
+  const windowDays = showingAll ? MAX_POSTING_AGE_DAYS : defaultWindowDays;
+
+  const result = await loadActivePostings(viewer, windowDays);
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
@@ -134,6 +152,31 @@ export default async function Home() {
           {!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
         </div>
       </div>
+
+      {/* Only worth a line when the default actually narrows the 30-day window — a default of 30
+          has nothing to toggle to. */}
+      {!("setupError" in result) && defaultWindowDays < MAX_POSTING_AGE_DAYS && (
+        <p className="text-sm text-muted-foreground">
+          {showingAll ? (
+            <>
+              Showing every posting from the last {MAX_POSTING_AGE_DAYS} days.{" "}
+              <Link href="/" className="underline underline-offset-4 hover:text-foreground">
+                Show the last {defaultWindowDays} days only
+              </Link>
+            </>
+          ) : (
+            <>
+              Showing postings from the last {defaultWindowDays} days.{" "}
+              <Link
+                href={`/?window=${SHOW_ALL_PARAM}`}
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                Show all (up to {MAX_POSTING_AGE_DAYS} days) — this takes longer
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
       {"setupError" in result ? (
         <div className="rounded-lg border border-dashed p-6 text-sm">
@@ -154,15 +197,29 @@ export default async function Home() {
           {result.postings.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
               {result.totalActiveCount === 0 ? (
-                <>
-                  No postings yet. Click &quot;Sync now&quot; to pull the latest from the configured
-                  companies in sources.json.
-                </>
+                windowDays < MAX_POSTING_AGE_DAYS ? (
+                  <>
+                    No postings synced in the last {windowDays} days.{" "}
+                    <Link
+                      href={`/?window=${SHOW_ALL_PARAM}`}
+                      className="underline underline-offset-4 hover:text-foreground"
+                    >
+                      Show all (up to {MAX_POSTING_AGE_DAYS} days)
+                    </Link>
+                    , or click &quot;Sync now&quot; to pull the latest.
+                  </>
+                ) : (
+                  <>
+                    No postings yet. Click &quot;Sync now&quot; to pull the latest from the configured
+                    companies in sources.json.
+                  </>
+                )
               ) : (
                 <>
-                  {result.totalActiveCount} active postings synced, but none match your target companies
-                  or technical-role filters. Edit <code>target-companies.json</code> to adjust the
-                  allowlist.
+                  {result.totalActiveCount} active postings synced
+                  {windowDays < MAX_POSTING_AGE_DAYS ? ` in the last ${windowDays} days` : ""}, but none
+                  match your target companies or technical-role filters. Edit{" "}
+                  <code>target-companies.json</code> to adjust the allowlist.
                 </>
               )}
             </div>

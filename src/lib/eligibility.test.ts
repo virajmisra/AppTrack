@@ -226,10 +226,12 @@ test("profileFromRow falls back to the more restrictive reading", () => {
     has_clearance: null,
     academic_level: null,
     seeking: null,
+    default_posting_window_days: null,
   });
   assert.deepEqual(bare.roleFamilyIds, []);
   assert.equal(bare.requiresUsLocation, true);
   assert.deepEqual(bare.eligibility, DEFAULT_ELIGIBILITY_PREFERENCES);
+  assert.equal(bare.defaultPostingWindowDays, 7);
 
   assert.deepEqual(profileFromRow(null), DEFAULT_CANDIDATE_PROFILE);
 
@@ -239,6 +241,7 @@ test("profileFromRow falls back to the more restrictive reading", () => {
     has_clearance: true,
     academic_level: "graduate",
     seeking: "new_grad",
+    default_posting_window_days: 14,
   });
   assert.deepEqual(grad.roleFamilyIds, ["mechanical", "supply-chain"]);
   assert.equal(grad.requiresUsLocation, false);
@@ -247,6 +250,7 @@ test("profileFromRow falls back to the more restrictive reading", () => {
     academicLevel: "graduate",
     seeking: "new_grad",
   });
+  assert.equal(grad.defaultPostingWindowDays, 14);
 });
 
 test("an unrecognized stored value falls back rather than being trusted", () => {
@@ -256,7 +260,11 @@ test("an unrecognized stored value falls back rather than being trusted", () => 
     has_clearance: false,
     academic_level: "postdoc",
     seeking: "sabbatical",
+    default_posting_window_days: 45,
   });
   assert.equal(row.eligibility.academicLevel, "undergraduate");
   assert.equal(row.eligibility.seeking, "internship");
+  // Clamped into [1, 30] the same way the database column's `check` constraint clamps it, so a
+  // stray value can't widen the fixed 30-day recency window past its bound.
+  assert.equal(row.defaultPostingWindowDays, 30);
 });

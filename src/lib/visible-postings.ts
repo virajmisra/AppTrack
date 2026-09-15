@@ -14,8 +14,9 @@ import type { Posting, VisiblePosting } from "@/types/database";
 
 /** Applies to postings as they come out — a listing sitting around for a month+ isn't worth
  * seeing. Postings without a `posted_at` can't have their age verified, so they're kept rather
- * than penalized. */
-export const MAX_POSTING_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+ * than penalized. This is the outer bound: `loadVisiblePostings`'s `windowDays` can narrow it
+ * (per the profile's `defaultPostingWindowDays`, migration 0014) but never widen past it. */
+export const MAX_POSTING_AGE_DAYS = 30;
 
 /** The `postings` columns this module reads, as PostgREST wants them. Must stay in step with
  * `VisiblePosting` in src/types/database.ts — that type is what makes a drift a compile error.
@@ -31,7 +32,9 @@ export interface VisiblePostings {
    * "Show hidden" toggle works without a refetch; a consumer that wants only live opportunities
    * filters them out. */
   postings: VisiblePosting[];
-  /** Active postings before any display-layer filtering, for the "N synced, none match" copy. */
+  /** Active postings inside the recency window, before any display-layer filtering — for the
+   * "N synced, none match" copy. Reflects whatever `windowDays` was passed to
+   * `loadVisiblePostings`, not the full corpus, since the window is now applied in the query. */
   totalActiveCount: number;
   /** Which of `postings` this viewer has hidden. A set rather than a column on the row, because
    * hiding is one person's decision about a posting everyone else can still see. */
@@ -56,13 +59,23 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * which hands the same set to a Claude session for ranking. Two hand-written copies of this chain
  * would drift, and a filter silently missing from one copy is exactly how a queue ends up full of
  * postings the user can't take (see the `stage-application` skill's note on the location filter).
+ *
+ * `windowDays` narrows the 30-day recency window (`MAX_POSTING_AGE_DAYS`) rather than replacing
+ * it — clamped into `[1, MAX_POSTING_AGE_DAYS]`, so a caller cannot widen past the fixed bound by
+ * passing something larger. It defaults to the full 30 days, which is what `/api/shortlist` gets:
+ * ranking "what to apply to next" should weigh the whole recency window, not one viewer's default
+ * for how much of it to look at on a given visit. Only the Postings page passes a narrower value,
+ * read from the viewer's `defaultPostingWindowDays` or from its own "show all" override.
  */
 export async function loadVisiblePostings(
   profile: CandidateProfile = DEFAULT_CANDIDATE_PROFILE,
-  userId: string | null = null
+  userId: string | null = null,
+  windowDays: number = MAX_POSTING_AGE_DAYS
 ): Promise<VisiblePostings> {
   const roleFamilyIds = profile.roleFamilyIds;
   const supabase = getSupabaseServerClient();
+  const clampedWindowDays = Math.min(MAX_POSTING_AGE_DAYS, Math.max(1, Math.round(windowDays)));
+  const cutoffIso = new Date(Date.now() - clampedWindowDays * 24 * 60 * 60 * 1000).toISOString();
 
   // Both reads below are paged. PostgREST answers an unranged request with at most 1,000 rows and
   // reports no error, and `postings` passed that long ago — so this chain was narrowing the first
@@ -76,6 +89,13 @@ export async function loadVisiblePostings(
         // Deliberately no `.eq("is_eligible", true)`: that column is one candidate's verdict, and a
         // graduate student must be able to see the graduate-only postings it excludes. Eligibility
         // is decided below, per profile, from the signal columns migration 0008 added.
+        //
+        // The recency window is applied here, in SQL, rather than as a JavaScript filter after the
+        // fetch — the fetch used to read every active posting (9,965 of them) and discard most of
+        // it client-side against the same cutoff. A null `posted_at` is kept regardless of
+        // `cutoffIso`, matching the fallback the old JS filter had: a posting whose age can't be
+        // verified is never disqualified for being old.
+        .or(`posted_at.is.null,posted_at.gte.${cutoffIso}`)
         .order("posted_at", { ascending: false })
         // `id` breaks the ties `posted_at` leaves — plenty of postings share a date and others
         // carry none — so every request cuts the pages in the same place. Without a total order a
@@ -111,7 +131,6 @@ export async function loadVisiblePostings(
   }
 
   const applications = (applicationsRes.data ?? []) as ApplicationLink[];
-  const now = Date.now();
 
   // Eligibility is applied BEFORE dedupe, and the order is load-bearing. `dedupePostings` keeps one
   // row per job identity and prefers a direct ATS row over an aggregator one — so an ineligible
@@ -139,11 +158,9 @@ export async function loadVisiblePostings(
     // seat. Filtered here rather than at ingestion, like every other display-layer rule, so the
     // stored set stays usable for a candidate whose authorization differs.
     .filter((posting) => !profile.requiresUsLocation || !isNonUsOnlyLocation(posting.location))
+    // The recency window itself is enforced by the `.or()` clause on the query above, not here —
+    // see the comment there.
     .filter((posting) => !applications.some((application) => applicationMatchesPosting(posting, application)))
-    .filter((posting) => {
-      if (!posting.posted_at) return true;
-      return now - new Date(posting.posted_at).getTime() <= MAX_POSTING_AGE_MS;
-    })
     .sort((a, b) => postedTimestamp(b) - postedTimestamp(a));
 
   // Recomputed rather than captured during the filter above, because `postingFitsGoals` answers a

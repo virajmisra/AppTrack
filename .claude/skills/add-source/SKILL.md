@@ -221,7 +221,7 @@ Follow `src/lib/lever.ts` — it is the smallest complete example. The pieces ar
 
 No DB migration is needed — `postings.source` is untyped `text`.
 
-**Watch the date field.** `posted_at` drives the 30-day recency filter in `src/app/page.tsx`. Lever's
+**Watch the date field.** `posted_at` drives the 30-day recency filter in `src/lib/visible-postings.ts`. Lever's
 `createdAt` is when the requisition was created, not when the role was posted: Palantir's spans up
 to 10 years, so 55 of 56 eligible Palantir postings are filtered out of the page. If a provider's
 date has this problem, say so — it decides whether the source shows up at all.
