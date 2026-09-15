@@ -23,8 +23,19 @@ const UPSERT_CHUNK_SIZE = 500;
 
 /** Per-sync cap on eligibility checks — bounds how many external fetches (for github-feed
  * postings without a saved description) a single sync run can trigger. The ~1,700 postings
- * already active when this shipped backfill over several sync cycles rather than one slow run. */
-const ELIGIBILITY_BATCH_SIZE = 200;
+ * already active when this shipped backfill over several sync cycles rather than one slow run.
+ *
+ * Raised from 200 to 400 once the pool changes below and in `BOARD_CONCURRENCY` took a sync from
+ * 231s to 139s, leaving room to spend. It is deliberately this number that grew and **not**
+ * `ELIGIBILITY_CONCURRENCY`: the cap decides how long the pass runs, the width decides how hard it
+ * hits the other end. Most of these rows are Workday detail reads, and Workday's CXS edge
+ * rate-limits by caller (see `fetchPage`), so widening would raise the request *rate* against it
+ * while doubling the cap only makes the same rate last longer.
+ *
+ * The backlog this drains is postings the sync has ingested but not yet read a description for.
+ * It is unrelated to the research backlog behind `/api/research/gaps`, which counts companies
+ * needing a reading pass and is drained by the `drain-research` skill. */
+const ELIGIBILITY_BATCH_SIZE = 400;
 
 /** Width of the enrichment pool. These are almost all external fetches — of one real 200-row
  * batch, 139 were Workday detail reads and 59 were GitHub-feed pages, leaving 2 that needed no
