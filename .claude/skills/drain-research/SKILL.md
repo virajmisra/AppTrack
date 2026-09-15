@@ -71,9 +71,12 @@ loops.
 Drain it before anything role-specific.
 
 ```bash
-curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?layer=general&limit=25" | jq -r \
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical&layer=general&limit=25" | jq -r \
   '.gaps[] | "\(.company)\t\(.postingCount)\t\(.exampleTitles | join(" | "))"'
 ```
+
+Name the fields even here. Without `families` the route falls back to the **caller's own** profile,
+which for the owner's token is `software` — the one backlog this routine does not exist to fill.
 
 ## 2. Then the role-specific gaps, widest field first
 
@@ -134,9 +137,12 @@ how many were left because nothing credible was found, and roughly how many rema
 ## 5. Check the backlog is actually shrinking
 
 ```bash
-curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?layer=general" | jq '.total'
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical&layer=general" | jq '.total'
 curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical" | jq '.total'
 ```
+
+Only the number for the layer you drained should move. A run that wrote nothing but `general`
+records and saw the role-layer total fall as well is reporting something you did not do.
 
 Both numbers should fall run over run. If one does not, something is being researched and rejected
 silently — check the `PUT` responses rather than assuming the write landed.
