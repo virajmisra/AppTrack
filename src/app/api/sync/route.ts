@@ -17,15 +17,25 @@ import { isAuthorizedSync } from "@/lib/api-auth";
 /** A full sync walks every configured board page by page, which is past the default serverless
  * limit on most hosts.
  *
- * **This is a ceiling the sync is approaching, not headroom.** Measured from the workflow's own run
- * durations, a sync took 162s on 2026-09-13 and 231s on 2026-09-15 — the growth tracks the source
- * count, which went from 48 to 383. Crossing 300s does not make the sync slow, it makes it fail
- * part-way through, and lowering the cron's frequency does not help because each run still walks
- * every board. Watch the run durations in `.github/workflows/sync.yml`; the levers when it gets
- * close are conditional requests (Greenhouse and both GitHub feeds honour `If-None-Match` and
- * answer `304` with no body, against roughly 225 MB fetched per sync today), caching the Workday
- * country-facet parameter so each of the 248 boards costs one fewer request, or splitting the walk
- * across more than one invocation. */
+ * **This ceiling was being approached and has been pushed back once.** Measured from the workflow's
+ * own run durations, a sync took 162s on 2026-09-13 and 231s on 2026-09-15 — the growth tracks the
+ * source count, which went from 48 to 383. Crossing 300s does not make the sync slow, it makes it
+ * fail part-way through, and lowering the cron's frequency does not help because each run still
+ * walks every board.
+ *
+ * Two levers were taken on 2026-09-15, both by widening a pool rather than by fetching less, and
+ * both measured against the real corpus. `BOARD_CONCURRENCY` went from 8 to 16, which takes the
+ * board walk from ~187s to ~113s; `enrichEligibility` moved off fixed batches onto
+ * `mapWithConcurrency`, which takes the enrichment pass from ~40s to ~17s. Together that is about
+ * 227s of work in ~130s.
+ *
+ * What is left, if it climbs again: conditional requests (Greenhouse and both GitHub feeds honour
+ * `If-None-Match` and answer `304` with no body, against roughly 260 MB fetched per sync today),
+ * dropping `?content=true` on the Greenhouse boards and fetching descriptions only for postings
+ * that survive the title filter (Anduril alone returns 40 MB and SpaceX 27 MB, nearly all of it
+ * discarded), caching the Workday country-facet parameter so the 115 boards that advertise one
+ * cost a request less, or splitting the walk across more than one invocation. Raising the pool
+ * further is *not* on that list — see the note on `BOARD_CONCURRENCY`. */
 export const maxDuration = 300;
 
 async function handle(request: Request) {

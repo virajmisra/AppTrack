@@ -25,12 +25,36 @@ const UPSERT_CHUNK_SIZE = 500;
  * postings without a saved description) a single sync run can trigger. The ~1,700 postings
  * already active when this shipped backfill over several sync cycles rather than one slow run. */
 const ELIGIBILITY_BATCH_SIZE = 200;
+
+/** Width of the enrichment pool. These are almost all external fetches — of one real 200-row
+ * batch, 139 were Workday detail reads and 59 were GitHub-feed pages, leaving 2 that needed no
+ * network at all — so the work is I/O and the width sets the wall clock.
+ *
+ * This pass used to be `chunk` + `Promise.all`, which is the same batch-waits-for-its-slowest
+ * problem `mapWithConcurrency` was written to fix for boards, and it cost about as much here.
+ * Measured over the exact 200 rows the next sync would take: median fetch 458 ms, p95 1.26 s, and
+ * three fetches that ran the full 6-second `DETAIL_TIMEOUT_MS`. In batches that took 40.4 s;
+ * replaying the same measured durations through a pool of the same width gives 16.7 s. The
+ * timeouts are why the gap is so wide — each one held nine other rows for six seconds. */
 const ELIGIBILITY_CONCURRENCY = 10;
 
 /** How many boards are walked at once. Each one is a different employer's careers host, so this
  * does not concentrate load on any single site — the sequential page-walk *within* one board, and
- * the politeness argument behind it, are unchanged (see `workday.ts`). */
-const BOARD_CONCURRENCY = 8;
+ * the politeness argument behind it, are unchanged (see `workday.ts`).
+ *
+ * **16 is measured, not chosen.** The walk is pure I/O and its total cost is about 1,260
+ * board-seconds, so the pool width sets the wall clock almost linearly until it reaches the
+ * slowest single board (Walmart, 43s). Timing the real 382-board walk twice at each width gave
+ * 189s and 185s at 8, 113.0s and 113.5s at 16, and 90s at 24.
+ *
+ * The ceiling is Workday's CXS edge, which rate-limits by caller rather than by tenant (see
+ * `fetchPage`). Across two full runs at 16 — 3,896 requests — it returned no 429 at all. At 24 it
+ * returned eleven. Those were all recovered by the retry, but a 429 that outlives its one retry
+ * drops a board, and a dropped board looks exactly like a quiet one. So the gain from 24 is real
+ * and is deliberately not taken: it buys 23 seconds by starting an argument with the rate limiter.
+ *
+ * Re-measure before raising this again rather than assuming the headroom scales. */
+const BOARD_CONCURRENCY = 16;
 
 export interface SourceSyncResult {
   source: string;
@@ -90,7 +114,11 @@ function toRow(posting: NormalizedPosting, syncStartedAt: string) {
 /** Best-effort eligibility enrichment: pulls a bounded batch of active postings that haven't
  * been checked yet, fetches/extracts each description, and records is_eligible. Runs after the
  * main sync and never throws — a partial or failed enrichment pass shouldn't fail a sync that
- * otherwise succeeded. */
+ * otherwise succeeded.
+ *
+ * Runs through `mapWithConcurrency` rather than fixed batches; see `ELIGIBILITY_CONCURRENCY`. The
+ * counters below are incremented from concurrent callbacks, which is safe because there is one
+ * thread here — the pool interleaves awaits, it does not run JavaScript in parallel. */
 async function enrichEligibility(): Promise<{ checked: number; ineligible: number; payFound: number }> {
   const supabase = getSupabaseServerClient();
 
@@ -109,61 +137,61 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
   let payFoundCount = 0;
   const checkedAt = new Date().toISOString();
 
-  for (const batch of chunk(candidates, ELIGIBILITY_CONCURRENCY)) {
-    await Promise.all(
-      batch.map(async (row: { id: string; source: string; url: string; raw: unknown }) => {
-        try {
-          const descriptionText =
-            row.source === "greenhouse"
-              ? extractDescriptionFromRawContent(row.raw)
-              : row.source === "lever"
-                ? extractDescriptionFromLeverRaw(row.raw)
-                : // Workday needs its own fetch rather than the generic one: `row.url` is the SPA
-                  // page, whose HTML shell contains no description, so `fetchDescriptionText`
-                  // would record every Workday posting as unverifiable. The coordinates stamped
-                  // onto `raw` at fetch time are what make the JSON detail endpoint reachable.
-                  row.source === "workday"
-                  ? await fetchWorkdayDescription(row.raw)
-                  : await fetchDescriptionText(row.url);
+  await mapWithConcurrency(
+    candidates as { id: string; source: string; url: string; raw: unknown }[],
+    ELIGIBILITY_CONCURRENCY,
+    async (row) => {
+      try {
+        const descriptionText =
+          row.source === "greenhouse"
+            ? extractDescriptionFromRawContent(row.raw)
+            : row.source === "lever"
+              ? extractDescriptionFromLeverRaw(row.raw)
+              : // Workday needs its own fetch rather than the generic one: `row.url` is the SPA
+                // page, whose HTML shell contains no description, so `fetchDescriptionText`
+                // would record every Workday posting as unverifiable. The coordinates stamped
+                // onto `raw` at fetch time are what make the JSON detail endpoint reachable.
+                row.source === "workday"
+                ? await fetchWorkdayDescription(row.raw)
+                : await fetchDescriptionText(row.url);
 
-          // Signals are what gets stored; `is_eligible` is derived from them for the default
-          // profile and kept only so the 0005 partial index and the backfill script keep working.
-          // The display layer reads the signals against each profile instead — see migration 0008.
-          const signals = detectEligibilitySignals(descriptionText);
-          const { eligible, reason } = isEligibleFor(signals);
-          if (!eligible) ineligibleCount++;
+        // Signals are what gets stored; `is_eligible` is derived from them for the default
+        // profile and kept only so the 0005 partial index and the backfill script keep working.
+        // The display layer reads the signals against each profile instead — see migration 0008.
+        const signals = detectEligibilitySignals(descriptionText);
+        const { eligible, reason } = isEligibleFor(signals);
+        if (!eligible) ineligibleCount++;
 
-          // Pay comes from the same text, so it is read here rather than at fetch time. This is
-          // the only place GitHub-feed postings — the overwhelming majority of the feed — can get
-          // it at all: their feed entry carries a URL and nothing else, so `github-feed.ts` has no
-          // description to read and sets `pay_range_text: null`. Only written when something was
-          // found, so an adapter that already supplied pay is never blanked.
-          const payRangeText = extractPayRange(descriptionText);
-          if (payRangeText) payFoundCount++;
+        // Pay comes from the same text, so it is read here rather than at fetch time. This is
+        // the only place GitHub-feed postings — the overwhelming majority of the feed — can get
+        // it at all: their feed entry carries a URL and nothing else, so `github-feed.ts` has no
+        // description to read and sets `pay_range_text: null`. Only written when something was
+        // found, so an adapter that already supplied pay is never blanked.
+        const payRangeText = extractPayRange(descriptionText);
+        if (payRangeText) payFoundCount++;
 
-          await supabase
-            .from("postings")
-            .update({
-              description_text: descriptionText,
-              is_eligible: eligible,
-              requires_clearance: signals.requiresClearance,
-              graduate_only: signals.graduateOnly,
-              new_grad_only: signals.newGradOnly,
-              eligibility_checked_at: checkedAt,
-              ...(payRangeText ? { pay_range_text: payRangeText } : {}),
-            })
-            .eq("id", row.id);
+        await supabase
+          .from("postings")
+          .update({
+            description_text: descriptionText,
+            is_eligible: eligible,
+            requires_clearance: signals.requiresClearance,
+            graduate_only: signals.graduateOnly,
+            new_grad_only: signals.newGradOnly,
+            eligibility_checked_at: checkedAt,
+            ...(payRangeText ? { pay_range_text: payRangeText } : {}),
+          })
+          .eq("id", row.id);
 
-          if (!eligible) {
-            console.log(`[eligibility] excluded posting ${row.id}: ${reason}`);
-          }
-        } catch {
-          // Leave eligibility_checked_at unset so this row gets retried next sync rather than
-          // silently marked as checked when the failure was ours (not a genuine unfetchable page).
+        if (!eligible) {
+          console.log(`[eligibility] excluded posting ${row.id}: ${reason}`);
         }
-      })
-    );
-  }
+      } catch {
+        // Leave eligibility_checked_at unset so this row gets retried next sync rather than
+        // silently marked as checked when the failure was ours (not a genuine unfetchable page).
+      }
+    }
+  );
 
   return { checked: candidates.length, ineligible: ineligibleCount, payFound: payFoundCount };
 }
