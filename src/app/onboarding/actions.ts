@@ -5,22 +5,17 @@ import { redirect } from "next/navigation";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
 import { requireSessionUser } from "@/lib/auth";
 import { loadRoleFamilies } from "@/lib/load-role-families";
+import { parsePrepForm } from "@/lib/candidate-preferences";
 
-/** What the survey collects, beyond the filters themselves. Stored as `prep_self_assessment` so a
- * candidate without Claude Code still has something to calibrate their tiers against — see the
- * note in migration 0009. */
-interface PrepAssessment {
-  internshipsCompleted: string;
-  technicalInterviews: string;
-  prepLevel: string;
-}
-
-function readPrep(formData: FormData): PrepAssessment {
-  return {
-    internshipsCompleted: String(formData.get("internships_completed") ?? "none"),
-    technicalInterviews: String(formData.get("technical_interviews") ?? "none"),
-    prepLevel: String(formData.get("prep_level") ?? "starting"),
-  };
+/** What the survey collects beyond the filters themselves goes to `profiles.prep_self_assessment`,
+ * so a candidate without Claude Code still has something to calibrate their tiers against — see
+ * the note in migration 0009. The questions and their answers live in `candidate-preferences.ts`,
+ * because the account panel now asks the same three and two hardcoded copies would drift. */
+function readPrep(formData: FormData) {
+  return parsePrepForm((name) => {
+    const value = formData.get(name);
+    return typeof value === "string" ? value : null;
+  });
 }
 
 /** Saves the onboarding survey.

@@ -3,8 +3,11 @@ import { redirect } from "next/navigation";
 import { getSessionUser, isAuthConfigured, isOwner } from "@/lib/auth";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
 import { AccountPanel } from "@/components/account-panel";
+import { PreferencesPanel } from "@/components/preferences-panel";
 import { savePostingWindow } from "./actions";
 import { MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
+import { loadRoleFamilies } from "@/lib/load-role-families";
+import { readPrepAssessment } from "@/lib/candidate-preferences";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +35,25 @@ export default async function AccountPage() {
   // page only needs to know which of the two invitations below to word.
   const { data: profileRow } = await supabase
     .from("profiles")
-    .select("resume_assessment, default_posting_window_days")
+    .select(
+      "resume_assessment, default_posting_window_days, role_families, academic_level, seeking, target_term, graduation_date, requires_us_location, has_clearance, prep_self_assessment"
+    )
     .eq("id", user.id)
     .maybeSingle();
   const hasResumeAssessment = Boolean(profileRow?.resume_assessment);
   const postingWindowDays = profileRow?.default_posting_window_days ?? 7;
+
+  // Both scopes of the tier definitions, because the panel shows them differently: the reader's own
+  // text is editable, and the shared baseline is a placeholder behind it. Three rows each, so no
+  // paging — but still scoped in SQL rather than read wholesale, since the service client bypasses
+  // RLS and would otherwise pull every user's calibration into memory.
+  const [ownNotes, baselineNotes, families] = await Promise.all([
+    supabase.from("tier_notes").select("tier, note").eq("user_id", user.id),
+    supabase.from("tier_notes").select("tier, note").is("user_id", null),
+    loadRoleFamilies(),
+  ]);
+  const byTier = (rows: { tier: string; note: string }[] | null): Record<string, string> =>
+    Object.fromEntries((rows ?? []).map((row) => [row.tier, row.note]));
 
   const { data: tokens } = await supabase
     .from("api_tokens")
@@ -69,6 +86,23 @@ export default async function AccountPage() {
           lastUsedAt: token.last_used_at,
         }))}
         unclaimedApplications={unclaimed}
+      />
+
+      {/* The inputs behind this reader's feed and ratings. They were asked once during onboarding
+          and then never shown again, so a rating read as something the app asserted rather than
+          something the reader could argue with. */}
+      <PreferencesPanel
+        families={families}
+        roleFamilyIds={profileRow?.role_families ?? []}
+        academicLevel={profileRow?.academic_level ?? "undergraduate"}
+        seeking={profileRow?.seeking ?? "internship"}
+        targetTerm={profileRow?.target_term ?? null}
+        graduationDate={profileRow?.graduation_date ?? null}
+        requiresUsLocation={profileRow?.requires_us_location ?? true}
+        hasClearance={profileRow?.has_clearance ?? false}
+        prep={readPrepAssessment(profileRow?.prep_self_assessment)}
+        ownTierNotes={byTier(ownNotes.data)}
+        baselineTierNotes={byTier(baselineNotes.data)}
       />
 
       {/* Reading every active posting on every visit to the Postings tab was slow, and most of what
