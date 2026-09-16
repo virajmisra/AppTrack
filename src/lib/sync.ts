@@ -105,7 +105,13 @@ function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPosting[]
 /** Deliberately omits `pay_range_text`: this upsert runs ON CONFLICT DO UPDATE on every sync, so
  * any column named here is overwritten every time. Pay is derived from the description during
  * enrichment, which the adapters can't see at fetch time, so listing it here would reset every
- * enriched value to the adapter's null on the next sync. `enrichEligibility` is its only writer. */
+ * enriched value to the adapter's null on the next sync. `enrichEligibility` is its only writer.
+ *
+ * `posted_at` *is* named here, because a new row has to get one, but what lands in the column is
+ * not always what this payload carries: migration `0015` puts a trigger in front of the update
+ * that keeps the earliest date the row has ever had, and never lets it pass `first_seen_at`.
+ * Workday reads its date out of relative prose ("Posted Today"), so without that trigger this
+ * upsert re-stamped the same posting with the sync clock every four hours and it never aged. */
 function toRow(posting: NormalizedPosting, syncStartedAt: string) {
   return {
     source: posting.source,

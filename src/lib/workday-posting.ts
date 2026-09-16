@@ -116,6 +116,13 @@ export function workdayJobUrl(coordinates: WorkdayCoordinates, externalPath: str
  * bucket does tell us the posting is at least 31 days old, so saying so is more honest than
  * claiming to know nothing, even though the true date is older than what's recorded.
  *
+ * Because the prose is relative, this parser reads a *different* timestamp for the same posting
+ * on every sync — "Posted Today" is the moment the sync ran, whenever that was. The sync's upsert
+ * would otherwise rewrite `posted_at` each run and the posting would never age: a real Walmart row
+ * read "posted 12 minutes ago" four hours after it last read "posted 12 minutes ago". Holding the
+ * first date still is the database's job, not this function's — migration `0015` adds a trigger
+ * that only ever lets `posted_at` move earlier, and never past `first_seen_at`.
+ *
  * Returns null only for genuinely unrecognized wording, where "no date" is the truthful answer. */
 export function parseWorkdayPostedOn(postedOn: string | undefined | null, now: Date = new Date()): string | null {
   if (!postedOn) return null;
