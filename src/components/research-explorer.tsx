@@ -1,12 +1,31 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { FitBadge, fitLabel } from "@/components/fit-badge";
 import { EvidenceChips } from "@/components/research-detail";
 import type { ResearchListing, ResearchSection } from "@/lib/company-research";
 import type { InterviewFit } from "@/types/database";
+import { formatDate, formatRelativeTime } from "@/lib/format";
+
+const noopSubscribe = () => () => {};
+
+/** How long ago this company's record was read, under its name. The relative string depends on
+ * `Date.now()`, so it follows the same `useSyncExternalStore` pattern as `relative-time.tsx`:
+ * the server emits "…" and the client renders the real value, which keeps hydration stable. */
+function LastResearched({ iso }: { iso: string }) {
+  const label = useSyncExternalStore(
+    noopSubscribe,
+    () => formatRelativeTime(iso),
+    () => "…"
+  );
+  return (
+    <span className="text-[0.7rem] text-muted-foreground" title={formatDate(iso)}>
+      Last researched at: {label}
+    </span>
+  );
+}
 
 type TierFilter = InterviewFit | "all";
 
@@ -134,22 +153,24 @@ export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) 
 
             {section.groups.map((group, groupIndex) => (
               <div key={groupIndex} className="flex flex-col gap-2">
-                {(group.note || group.researchedAt) && (
-                  <p className="text-xs text-muted-foreground/90 italic">
-                    {group.researchedAt && (
-                      <span className="not-italic">{group.researchedAt} · </span>
-                    )}
-                    {group.note}
-                  </p>
-                )}
-
                 <ul className="flex flex-col divide-y divide-border/60">
                   {group.companies.map((listing) => (
                     <li
                       key={listing.company}
                       className="grid gap-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-3"
                     >
-                      <span className="text-sm font-medium">{listing.company}</span>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-sm font-medium">{listing.company}</span>
+                        {(() => {
+                          // The date of the write-up the row actually shows, so the line describes
+                          // the prose beside it rather than whichever batch the company sat in.
+                          const iso =
+                            listing.role?.researchedAt ??
+                            listing.general?.researchedAt ??
+                            group.researchedAt;
+                          return iso ? <LastResearched iso={iso} /> : null;
+                        })()}
+                      </div>
                       <div className="flex flex-col gap-1.5">
                         {listing.role ? (
                           <Record record={listing.role} label={listing.roleFamilyLabel} />
