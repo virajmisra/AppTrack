@@ -115,6 +115,9 @@
       "name": "Allen Control Systems"
     },
     {
+      "name": "Alliance Laundry Systems"
+    },
+    {
       "name": "Allied Solutions"
     },
     {
@@ -125,6 +128,9 @@
     },
     {
       "name": "AltaML"
+    },
+    {
+      "name": "Altar'd State"
     },
     {
       "name": "Altice USA"
@@ -219,7 +225,13 @@
       "name": "Anthropic"
     },
     {
+      "name": "Apera AI"
+    },
+    {
       "name": "Apex"
+    },
+    {
+      "name": "APEX Analytix"
     },
     {
       "name": "Apex Technology, Inc."
@@ -300,6 +312,9 @@
       "name": "ASM International"
     },
     {
+      "name": "AspenTech"
+    },
+    {
       "name": "Astera"
     },
     {
@@ -321,7 +336,7 @@
       "name": "ATCO"
     },
     {
-      "name": "AtkinsR\u00e9alis"
+      "name": "AtkinsRéalis"
     },
     {
       "name": "Atlassian"
@@ -844,6 +859,9 @@
       "name": "Contoro"
     },
     {
+      "name": "Cook Group"
+    },
+    {
       "name": "Cooper Companies"
     },
     {
@@ -944,6 +962,9 @@
       "name": "Dallas College"
     },
     {
+      "name": "Dallas Fort Worth International Airport"
+    },
+    {
       "name": "Danaher"
     },
     {
@@ -954,6 +975,9 @@
     },
     {
       "name": "Dayshape"
+    },
+    {
+      "name": "DE Shaw"
     },
     {
       "name": "Dedalus Labs"
@@ -1130,6 +1154,9 @@
       "name": "Eight Sleep"
     },
     {
+      "name": "Ekimetrics"
+    },
+    {
       "name": "Elastic"
     },
     {
@@ -1137,6 +1164,9 @@
       "aliases": [
         "EA"
       ]
+    },
+    {
+      "name": "Elire"
     },
     {
       "name": "Elk Valley Resources"
@@ -1400,7 +1430,7 @@
       "name": "Fundwell"
     },
     {
-      "name": "Fussball Club Cincinnati LLC (\u201cFC Cincinnati\u201d)"
+      "name": "Fussball Club Cincinnati LLC (“FC Cincinnati”)"
     },
     {
       "name": "G-Research"
@@ -1431,6 +1461,9 @@
     },
     {
       "name": "GE Vernova"
+    },
+    {
+      "name": "Gecko Robotics"
     },
     {
       "name": "GEICO"
@@ -1644,6 +1677,9 @@
     },
     {
       "name": "Homebase"
+    },
+    {
+      "name": "Hometap"
     },
     {
       "name": "Hone Health"
@@ -1927,6 +1963,9 @@
       "name": "K2 Space"
     },
     {
+      "name": "Kaiser Permanente"
+    },
+    {
       "name": "Kastle"
     },
     {
@@ -2020,6 +2059,9 @@
       "name": "LAXIR"
     },
     {
+      "name": "Léger"
+    },
+    {
       "name": "LEGO"
     },
     {
@@ -2039,6 +2081,9 @@
     },
     {
       "name": "Lexington Medical"
+    },
+    {
+      "name": "LexisNexis Legal & Professional"
     },
     {
       "name": "Liberty Mutual"
@@ -2092,10 +2137,10 @@
       "name": "Luminance"
     },
     {
-      "name": "Lyft"
+      "name": "Lunar Outpost"
     },
     {
-      "name": "L\u00e9ger"
+      "name": "Lyft"
     },
     {
       "name": "M.C. Dean"
@@ -2342,6 +2387,9 @@
       "name": "MyEmployment"
     },
     {
+      "name": "Naïve"
+    },
+    {
       "name": "Nasdaq"
     },
     {
@@ -2370,9 +2418,6 @@
       "aliases": [
         "Navy Federal Credit Union"
       ]
-    },
-    {
-      "name": "Na\u00efve"
     },
     {
       "name": "NBCUniversal"
@@ -2469,6 +2514,9 @@
     },
     {
       "name": "Notion"
+    },
+    {
+      "name": "NOV"
     },
     {
       "name": "Nova-Tech"
@@ -2684,6 +2732,9 @@
       "name": "Planview"
     },
     {
+      "name": "Plastipak"
+    },
+    {
       "name": "PNC Financial Services",
       "aliases": [
         "PNC"
@@ -2774,7 +2825,13 @@
       "name": "Publicis Groupe"
     },
     {
+      "name": "PwC"
+    },
+    {
       "name": "Pylon"
+    },
+    {
+      "name": "Q2"
     },
     {
       "name": "Qorvo"
@@ -2826,6 +2883,9 @@
     },
     {
       "name": "Raymond James Financial"
+    },
+    {
+      "name": "Raytheon"
     },
     {
       "name": "Realm"
@@ -2996,6 +3056,9 @@
       ]
     },
     {
+      "name": "Samsung Research America"
+    },
+    {
       "name": "Sandhills Global"
     },
     {
@@ -3096,6 +3159,9 @@
     },
     {
       "name": "SimonComputing"
+    },
+    {
+      "name": "SimVentions"
     },
     {
       "name": "Sixtyfour (X25)"
@@ -3539,6 +3605,9 @@
     },
     {
       "name": "Two Six Technologies"
+    },
+    {
+      "name": "Tyler Technologies"
     },
     {
       "name": "Tyson Foods"
