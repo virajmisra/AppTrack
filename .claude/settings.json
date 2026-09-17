@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm test *)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx tsc --noEmit *)",
+      "Bash(npm run lint)",
+      "Bash(npm run lint *)",
+      "Bash(scripts/db.sh '*)",
+      "Bash(./scripts/db.sh '*)",
+      "Bash(scripts/db.sh \"*)",
+      "Bash(./scripts/db.sh \"*)",
+      "Bash(scripts/db.sh --count '*)",
+      "Bash(./scripts/db.sh --count '*)",
+      "mcp__claude_ai_Gmail__get_thread",
+      "mcp__claude_ai_Gmail__search_threads",
+      "mcp__claude_ai_Gmail__get_message",
+      "mcp__plugin_supabase_supabase__list_projects",
+      "mcp__plugin_supabase_supabase__list_tables",
+      "mcp__plugin_supabase_supabase__list_migrations",
+      "mcp__plugin_supabase_supabase__query_logs",
+      "mcp__plugin_supabase_supabase__get_advisors",
+      "mcp__claude-in-chrome__navigate",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "mcp__claude-in-chrome__get_page_text",
+      "mcp__claude-in-chrome__read_page",
+      "mcp__claude-in-chrome__find"
+    ]
+  }
+}
