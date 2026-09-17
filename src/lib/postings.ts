@@ -31,11 +31,28 @@ export function normalizeUrl(url: string): string {
  * `.../<uuid>` from lever.ts and `.../<uuid>/apply` from a GitHub feed; the trailing segment has
  * to come off before the two can be recognised as one job.
  *
+ * Workday splits the same job the other way, on a locale segment. `workday.ts` builds its URLs
+ * with the tenant's own `/en-US/` prefix while the GitHub feeds carry the same requisition with
+ * no locale at all:
+ *
+ *     workday      .../en-US/AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482
+ *     github-feed  .../AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482
+ *
+ * Those are one requisition, and because the feeds reword the title ("Data Engineer Intern")
+ * nothing downstream catches it either — both rows reach the feed and read as two openings. It
+ * accounted for 476 duplicate rows across 133 companies, about 5% of the active feed.
+ *
+ * The segment is only ever stripped directly after the host, which is where every one of the
+ * 6,300 locale segments in the data sits; a locale-shaped segment deeper in a path would be part
+ * of the job's own URL, so matching one anywhere risks collapsing two real postings.
+ *
  * Deliberately separate from `normalizeUrl`, which also generates github-feed's `external_id`
- * and therefore has to stay stable — folding this in would re-key ~200 existing rows, resetting
+ * and therefore has to stay stable — folding either rule in would re-key existing rows, resetting
  * their `first_seen_at` (and so their apparent posted date) for a purely cosmetic gain. */
 export function jobIdentityKey(url: string): string {
-  return normalizeUrl(url).replace(/\/(apply|application)$/i, "");
+  return normalizeUrl(url)
+    .replace(/^(https?:\/\/[^/]+)\/[a-z]{2}-[a-z]{2}(?=\/)/i, "$1")
+    .replace(/\/(apply|application)$/i, "");
 }
 
 /** The three columns dedupe actually reads. Spelled out so `loadVisiblePostings` can hand over a

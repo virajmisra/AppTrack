@@ -54,6 +54,58 @@ test("jobIdentityKey leaves a job whose own path ends in something else alone", 
   assert.equal(jobIdentityKey(url), url);
 });
 
+test("jobIdentityKey folds Workday's locale segment onto the same requisition", () => {
+  const withLocale =
+    "https://acxiomllc.wd5.myworkdayjobs.com/en-US/AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482";
+  const without =
+    "https://acxiomllc.wd5.myworkdayjobs.com/AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482";
+  assert.equal(jobIdentityKey(withLocale), without);
+  assert.equal(jobIdentityKey(without), without);
+  // Any locale, not just en-US — Workday tenants serve fr-CA and zh-CN paths too.
+  assert.equal(
+    jobIdentityKey("https://acme.wd1.myworkdayjobs.com/fr-CA/careers/job/Toronto/Intern_JR1"),
+    "https://acme.wd1.myworkdayjobs.com/careers/job/Toronto/Intern_JR1"
+  );
+});
+
+test("jobIdentityKey only strips a locale directly after the host", () => {
+  // A locale-shaped segment deeper in the path belongs to the job's own URL. Stripping one there
+  // would collapse two real postings into one.
+  const url = "https://example.com/careers/en-US/jobs/7";
+  assert.equal(jobIdentityKey(url), url);
+  // And a two-letter-dash-two-letter *host* segment is not a path segment at all.
+  assert.equal(jobIdentityKey("https://en-us.example.com/jobs/7"), "https://en-us.example.com/jobs/7");
+});
+
+test("dedupePostings collapses a Workday locale URL onto its aggregator twin", () => {
+  const deduped = dedupePostings([
+    posting({
+      id: "feed",
+      source: "github-feed",
+      url: "https://acxiomllc.wd5.myworkdayjobs.com/AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482",
+    }),
+    posting({
+      id: "direct",
+      source: "workday",
+      url: "https://acxiomllc.wd5.myworkdayjobs.com/en-US/AcxiomUSA/job/RemoteHomebased/Intern---Data-Engineer_JR014482",
+    }),
+  ]);
+  assert.equal(deduped.length, 1);
+  assert.equal(deduped[0].id, "direct", "the direct Workday row should win over the aggregator");
+});
+
+test("dedupePostings keeps separate requisitions with the same title", () => {
+  // Acxiom really does post five distinct "Intern - Product Operations" requisitions. Identical
+  // titles and locations are not evidence of a duplicate; the requisition id is what decides.
+  const base = "https://acxiomllc.wd5.myworkdayjobs.com/en-US/AcxiomUSA/job/RemoteHomebased";
+  const deduped = dedupePostings([
+    posting({ id: "a", source: "workday", url: `${base}/Intern---Product-Operations_JR014477` }),
+    posting({ id: "b", source: "workday", url: `${base}/Intern---Product-Operations_JR014478` }),
+    posting({ id: "c", source: "workday", url: `${base}/Intern---Product-Operations_JR014479` }),
+  ]);
+  assert.equal(deduped.length, 3);
+});
+
 test("dedupePostings collapses a feed's apply URL onto the direct-source posting", () => {
   const deduped = dedupePostings([
     posting({ id: "feed", source: "github-feed", url: "https://jobs.lever.co/palantir/4d29249a/apply" }),
