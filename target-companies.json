@@ -46,6 +46,9 @@
       "name": "Advanced Robotics for Manufacturing"
     },
     {
+      "name": "AEG"
+    },
+    {
       "name": "Aerotech"
     },
     {
@@ -336,6 +339,9 @@
       "name": "AT&T"
     },
     {
+      "name": "ATC"
+    },
+    {
       "name": "ATCO"
     },
     {
@@ -376,6 +382,9 @@
     },
     {
       "name": "AWE"
+    },
+    {
+      "name": "Axcelis Technologies"
     },
     {
       "name": "Axiomatic AI"
@@ -421,6 +430,9 @@
     },
     {
       "name": "Baseten"
+    },
+    {
+      "name": "Bass Pro Shops"
     },
     {
       "name": "BDC Venture Capital"
@@ -567,6 +579,9 @@
       "name": "Brio Water Technology"
     },
     {
+      "name": "British Columbia Investment"
+    },
+    {
       "name": "Brookfield"
     },
     {
@@ -693,6 +708,9 @@
       ]
     },
     {
+      "name": "Charter Manufacturing"
+    },
+    {
       "name": "Chemours"
     },
     {
@@ -758,6 +776,9 @@
     },
     {
       "name": "City of Manhattan Kansas"
+    },
+    {
+      "name": "City of Virginia Beach"
     },
     {
       "name": "Clarios"
@@ -949,6 +970,9 @@
       "name": "Cybernetic Labs"
     },
     {
+      "name": "Cyvl"
+    },
+    {
       "name": "D.E. Shaw",
       "aliases": [
         "DE Shaw",
@@ -981,6 +1005,9 @@
     },
     {
       "name": "DE Shaw"
+    },
+    {
+      "name": "Decagon"
     },
     {
       "name": "Dedalus Labs"
@@ -1217,6 +1244,12 @@
       "name": "Ensemble Health Partners"
     },
     {
+      "name": "Ensign-Bickford Aerospace & Defense Company"
+    },
+    {
+      "name": "Ensign-Bickford Industries"
+    },
+    {
       "name": "Entegris"
     },
     {
@@ -1332,6 +1365,9 @@
     },
     {
       "name": "Faraday Future"
+    },
+    {
+      "name": "Farm Credit Canada"
     },
     {
       "name": "FAST Enterprises"
@@ -1541,6 +1577,9 @@
       "name": "GlossGenius"
     },
     {
+      "name": "GM financial"
+    },
+    {
       "name": "Goldman Sachs"
     },
     {
@@ -1566,6 +1605,9 @@
     },
     {
       "name": "GrayMatter Robotics"
+    },
+    {
+      "name": "Great American Insurance Company"
     },
     {
       "name": "Greenheck Group"
@@ -1890,7 +1932,13 @@
       "name": "Intuitive Surgical"
     },
     {
+      "name": "Invesco"
+    },
+    {
       "name": "ISN Software"
+    },
+    {
+      "name": "Itron"
     },
     {
       "name": "ITT"
@@ -1900,6 +1948,9 @@
     },
     {
       "name": "J.M. Smucker"
+    },
+    {
+      "name": "Jabil"
     },
     {
       "name": "Jade Global"
@@ -2173,6 +2224,9 @@
       "name": "Mapjects"
     },
     {
+      "name": "Marathon Petroleum"
+    },
+    {
       "name": "Markem-Imaje"
     },
     {
@@ -2261,6 +2315,9 @@
     },
     {
       "name": "Merck"
+    },
+    {
+      "name": "Mercor"
     },
     {
       "name": "Meridian Partners"
@@ -2391,6 +2448,9 @@
     },
     {
       "name": "MyEmployment"
+    },
+    {
+      "name": "Nanopath"
     },
     {
       "name": "Naïve"
@@ -2535,6 +2595,9 @@
     },
     {
       "name": "Nucor"
+    },
+    {
+      "name": "nVent"
     },
     {
       "name": "Nvidia"
@@ -2915,6 +2978,9 @@
       "name": "Regions Bank"
     },
     {
+      "name": "Relay"
+    },
+    {
       "name": "Remarcable"
     },
     {
@@ -3003,6 +3069,9 @@
     },
     {
       "name": "ROCKWOOL Group"
+    },
+    {
+      "name": "Rothesay"
     },
     {
       "name": "RoviSys"
@@ -3198,6 +3267,9 @@
     },
     {
       "name": "Smartly.io"
+    },
+    {
+      "name": "Smith+Nephew"
     },
     {
       "name": "Smiths Detection"
@@ -3824,6 +3896,9 @@
       "aliases": [
         "Grainger"
       ]
+    },
+    {
+      "name": "Wabash Valley Power Alliance"
     },
     {
       "name": "Wabtec"
