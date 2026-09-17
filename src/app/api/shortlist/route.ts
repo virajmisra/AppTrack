@@ -3,6 +3,7 @@ import { getApiViewer } from "@/lib/api-auth";
 import { loadVisiblePostings, postedTimestamp, MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
 import { getInterviewFit, loadResearchContext } from "@/lib/company-tier";
 import { normalizeCompanyName } from "@/lib/target-companies";
+import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
  * The candidate pool for "what should I apply to next?".
@@ -38,6 +39,58 @@ import { normalizeCompanyName } from "@/lib/target-companies";
 /** Enough of a description to judge required skills and stack against a resume, without turning a
  * 30-posting longlist into a multi-megabyte response. */
 const DESCRIPTION_CHAR_LIMIT = 6000;
+
+/** How many posting ids go into one `id=in.(…)` filter. A uuid costs ~38 characters in the URL, so
+ * 200 keeps the request line well under any proxy's limit while still covering the whole pool in a
+ * handful of round trips. */
+const DESCRIPTION_LOOKUP_CHUNK = 200;
+
+/** Descriptions for rows this endpoint has already narrowed to.
+ *
+ * `loadVisiblePostings` stopped selecting `description_text` — it was 97% of every read and the
+ * reason the deployment went over its Supabase egress allowance (migration 0016). This endpoint is
+ * the one caller that still wants the prose, so it asks for it here, after the company filter and
+ * the limit have run. The `top-picks` skill narrows with `?company=` before setting
+ * `?descriptions=1`, which is exactly the shape this rewards.
+ *
+ * `withText: false` fetches ids alone. `hasDescription` is reported on every row, including on an
+ * unnarrowed longlist, and it is a real signal — a github-feed posting that renders its
+ * description client-side can only ever be judged on its title, and the contract asks the caller to
+ * say so. Learning which rows those are costs a uuid each rather than several kilobytes. */
+async function loadDescriptions(
+  ids: string[],
+  withText: boolean
+): Promise<{ present: Set<string>; text: Map<string, string> }> {
+  const supabase = getSupabaseServerClient();
+  const present = new Set<string>();
+  const text = new Map<string, string>();
+
+  for (let i = 0; i < ids.length; i += DESCRIPTION_LOOKUP_CHUNK) {
+    const batch = ids.slice(i, i + DESCRIPTION_LOOKUP_CHUNK);
+    // Two literal chains rather than one built from `withText`: supabase-js parses the select
+    // string at the type level, so a ternary inside `.select()` hands it a union it cannot resolve
+    // into a row type, and `.in()` is only available after `.select()` has been called.
+    const { data, error } = withText
+      ? await supabase
+          .from("postings")
+          .select("id, description_text")
+          .in("id", batch)
+          .not("description_text", "is", null)
+      : await supabase.from("postings").select("id").in("id", batch).not("description_text", "is", null);
+
+    // A failed lookup degrades to "no description" rather than failing the shortlist: the pool
+    // itself is the answer the caller needs, and `hasDescription: false` already means "judge this
+    // on the title alone", which is the safe reading either way.
+    if (error || !data) continue;
+
+    for (const row of data as { id: string; description_text?: string | null }[]) {
+      present.add(row.id);
+      if (withText && row.description_text) text.set(row.id, row.description_text);
+    }
+  }
+
+  return { present, text };
+}
 
 const SELECTION_CONTRACT = {
   note:
@@ -139,8 +192,15 @@ export async function GET(request: Request) {
     }
     if (limit != null) selected = selected.slice(0, limit);
 
+    // Fetched after every narrowing above, so the prose is pulled for the rows the caller asked
+    // about rather than for the whole window. See `loadDescriptions`.
+    const descriptions = await loadDescriptions(
+      selected.map((posting) => posting.id),
+      withDescriptions
+    );
+
     const rows: ShortlistPosting[] = selected.map((posting) => {
-      const description = posting.description_text;
+      const description = descriptions.text.get(posting.id);
       const matchedFamilies = roleFamilyIdsByPosting.get(posting.id) ?? [];
       const row: ShortlistPosting = {
         id: posting.id,
@@ -166,7 +226,7 @@ export async function GET(request: Request) {
         // set, so the two disagreed. `loadHiddenPostingIds` still reads the old column in
         // single-user mode, which is where those hides live.
         hidden: hiddenPostingIds.has(posting.id),
-        hasDescription: Boolean(description),
+        hasDescription: descriptions.present.has(posting.id),
       };
       if (withDescriptions && description) {
         row.descriptionText = description.slice(0, DESCRIPTION_CHAR_LIMIT);

@@ -46,6 +46,11 @@ export interface Posting {
   graduate_only: boolean | null;
   new_grad_only: boolean | null;
   eligibility_checked_at: string | null;
+  /** Which `role-families.json` families this posting matched, cached by the sync at the moment it
+   * wrote `description_text` (migration 0016). Null = not yet computed, which readers answer with a
+   * title-only match; `[]` = the taxonomy ran and claimed nothing. Stale after any edit to
+   * `role-families.json` until `scripts/backfill-role-families.ts` runs. */
+  role_family_ids: string[] | null;
   /** Set when the user hides a posting they've decided not to apply to; null = visible. */
   hidden_at: string | null;
 }
@@ -55,9 +60,15 @@ export interface Posting {
  * `loadVisiblePostings` used to `select("*")`, which pulled two columns nothing downstream of it
  * touches: `raw`, the entire original ATS payload, and five ingestion-only fields. Measured against
  * the live database, one page load moved **66 MB** across ten pages that way, of which `raw` alone
- * was 13 MB — and the walk is on the critical path of every render. `description_text` stays,
- * because the role-family match genuinely falls back to it for a title that said nothing either
- * way, but everything else is gone. Narrowing the select is what makes that read 7 MB.
+ * was 13 MB — and the walk is on the critical path of every render. Narrowing the select is what
+ * took that read to 7 MB.
+ *
+ * `description_text` survived that pass, because the role-family match genuinely fell back to it
+ * for a title that said nothing either way. It has now gone too, and it was the expensive one:
+ * measured at the default 7-day window it was 8,668 kB per load against 249 kB for the other
+ * twelve columns combined — 97% of the read, and the reason the deployment blew through its
+ * Supabase egress allowance. Migration 0016 moves that match to sync time and caches the answer in
+ * `role_family_ids`, so the display path reads a handful of ids instead of the prose.
  *
  * Kept as a `Pick` rather than a hand-written interface so it cannot drift from `Posting`: adding a
  * column to the table and reading it on this path is then a compile error until it is listed here
@@ -73,7 +84,7 @@ export type VisiblePosting = Pick<
   | "posted_at"
   | "first_seen_at"
   | "pay_range_text"
-  | "description_text"
+  | "role_family_ids"
   | "requires_clearance"
   | "graduate_only"
   | "new_grad_only"

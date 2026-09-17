@@ -182,3 +182,42 @@ export function matchingRoleFamilyIds(
     .filter((family) => matchesRoleFamily(title, descriptionText, family))
     .map((family) => family.id);
 }
+
+/** A posting as the display path now sees it: the title, plus whatever the sync cached about which
+ * families it matched. `role_family_ids` is `null` on a row the enrichment pass has not reached. */
+export interface RoleFamilyMatchable {
+  title: string;
+  role_family_ids?: string[] | null;
+}
+
+/** Which of the viewer's families a posting matched, read from the cached answer rather than
+ * recomputed from the description.
+ *
+ * `matchingRoleFamilyIds` above needs the description text, and fetching it was costing 97% of
+ * every Postings read — 8,668 kB against 249 kB for the other twelve columns at the default
+ * window, which is what put the deployment over its Supabase egress allowance. Migration 0016
+ * moves the match to sync time and stores the result, so this side of the split is a set
+ * intersection over an array of at most a handful of ids.
+ *
+ * The stored array is matched against the *whole* taxonomy, not against one person's profile, which
+ * is what makes one cached answer serve every viewer: `role-families.json` is committed, shared
+ * config, so the families a posting matches are a fact about the posting. Narrowing to the viewer
+ * happens here, and the result keeps the viewer's own ordering — `matchingRoleFamilyIds` promises
+ * profile order, and the research popover reads the first id to decide which loop to show.
+ *
+ * A `null` array means the sync has not computed one yet, and the fallback is a **title-only**
+ * match rather than an empty result. Those two are not the same: a new posting whose title says
+ * "Mechanical Engineering Intern" is mechanical whether or not anything has read its description,
+ * and treating it as unmatched would drop it from the feed for the few hours before enrichment
+ * reaches it. An empty array is the opposite — the taxonomy ran and claimed nothing — and is
+ * honoured as the real answer it is. */
+export function resolveRoleFamilyIds(
+  posting: RoleFamilyMatchable,
+  families: readonly RoleFamily[]
+): string[] {
+  const cached = posting.role_family_ids;
+  if (cached == null) return matchingRoleFamilyIds(posting.title, null, families);
+
+  const matched = new Set(cached);
+  return families.filter((family) => matched.has(family.id)).map((family) => family.id);
+}

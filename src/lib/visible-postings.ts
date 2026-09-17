@@ -6,7 +6,7 @@ import { loadTargetCompanyNames } from "./target-companies";
 import { loadRoleFamilies } from "./load-role-families";
 import { isEligibleFor } from "./eligibility";
 import { DEFAULT_CANDIDATE_PROFILE, type CandidateProfile } from "./candidate-profile";
-import { matchingRoleFamilyIds, selectRoleFamilies } from "./role-families";
+import { resolveRoleFamilyIds, selectRoleFamilies } from "./role-families";
 import { postingFitsGoals } from "./posting-fit";
 import { isNonUsOnlyLocation } from "./work-location";
 import { applicationMatchesPosting, type ApplicationLink } from "./application-match";
@@ -22,9 +22,16 @@ export const MAX_POSTING_AGE_DAYS = 30;
  * `VisiblePosting` in src/types/database.ts — that type is what makes a drift a compile error.
  *
  * Deliberately NOT `*`. See the note on `VisiblePosting`: `select("*")` moved 66 MB per page load,
- * 13 MB of it the `raw` column, which nothing downstream of here reads. */
+ * 13 MB of it the `raw` column, which nothing downstream of here reads.
+ *
+ * And deliberately no `description_text`. It was the single most expensive thing this query asked
+ * for — 8,668 kB per load against 249 kB for everything else at the default window, 97% of the
+ * read — for one consumer, the role-family match's fallback for a title that said nothing either
+ * way. Migration 0016 caches that match in `role_family_ids` at sync time instead. A caller that
+ * genuinely needs the prose (`/api/shortlist?descriptions=1`) fetches it for the rows it has
+ * already narrowed to, which is a few dozen rather than a few thousand. */
 const VISIBLE_POSTING_COLUMNS =
-  "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, description_text, requires_clearance, graduate_only, new_grad_only";
+  "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, role_family_ids, requires_clearance, graduate_only, new_grad_only";
 
 /** Switches on `loadVisiblePostings` that are about *whose* feed this is rather than what it
  * contains. Every default is the current behaviour, so the Postings page and `/api/shortlist` are
@@ -195,12 +202,11 @@ export async function loadVisiblePostings(
 
   // Recomputed rather than captured during the filter above, because `postingFitsGoals` answers a
   // yes/no question and widening its return type would push the role-family detail through every
-  // caller that only wants the boolean.
+  // caller that only wants the boolean. It was worth being careful about when this scanned a
+  // 20,000-character description per family; against the cached `role_family_ids` array it is a
+  // set intersection over a handful of ids.
   const roleFamilyIdsByPosting = new Map<string, string[]>(
-    postings.map((posting) => [
-      posting.id,
-      matchingRoleFamilyIds(posting.title, posting.description_text, roleFamilies),
-    ])
+    postings.map((posting) => [posting.id, resolveRoleFamilyIds(posting, roleFamilies)])
   );
 
   return {

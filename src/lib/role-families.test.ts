@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import {
   matchesAnyRoleFamily,
   matchesRoleFamily,
+  matchingRoleFamilyIds,
   parseRoleFamilies,
+  resolveRoleFamilyIds,
   selectRoleFamilies,
   type RoleFamily,
 } from "./role-families.ts";
@@ -188,4 +190,58 @@ test("a family missing its optional lists still works", () => {
   assert.deepEqual(family.titleExclude, []);
   assert.equal(matchesRoleFamily("Welder Intern", null, family), true);
   assert.equal(matchesRoleFamily("Chef Intern", null, family), false);
+});
+
+// --- the cached match (migration 0016) -------------------------------------------------------
+//
+// `resolveRoleFamilyIds` is what the display path calls instead of re-reading every description,
+// so these pin the three states the cached column can be in and the difference between the two
+// that look alike.
+
+test("a cached match is narrowed to the viewer's own families, in their order", () => {
+  const viewer = selectRoleFamilies(families, ["business", "supply-chain"]);
+  const posting = { title: "Engineering Intern", role_family_ids: ["supply-chain", "business", "mechanical"] };
+
+  // Profile order, not the stored order: the research popover reads the first id to decide which
+  // discipline's loop to show, and `mechanical` is not this viewer's field at all.
+  assert.deepEqual(resolveRoleFamilyIds(posting, viewer), ["business", "supply-chain"]);
+});
+
+test("an empty cached match is the real answer and claims nothing", () => {
+  const viewer = selectRoleFamilies(families, ["software"]);
+  // The title alone would match software outright — the cache must still win, or a posting could
+  // never stop matching a family a narrowed taxonomy no longer gives it.
+  assert.deepEqual(resolveRoleFamilyIds({ title: "Software Engineer Intern", role_family_ids: [] }, viewer), []);
+});
+
+test("an uncached posting falls back to its title, not to nothing", () => {
+  const viewer = selectRoleFamilies(families, ["software", "mechanical"]);
+
+  // Null means the sync has not reached this row. Treating that as "matches nothing" would drop a
+  // brand-new posting out of the feed for the hours before enrichment catches up.
+  assert.deepEqual(
+    resolveRoleFamilyIds({ title: "Software Engineer Intern", role_family_ids: null }, viewer),
+    ["software"]
+  );
+  assert.deepEqual(resolveRoleFamilyIds({ title: "Software Engineer Intern" }, viewer), ["software"]);
+
+  // The fallback is title-only, so a bare title that needs the description stays unclaimed rather
+  // than being guessed at.
+  assert.deepEqual(resolveRoleFamilyIds({ title: "Engineering Intern", role_family_ids: null }, viewer), []);
+});
+
+test("the cached column and a live description agree on the same posting", () => {
+  // What the sync writes (whole taxonomy, description in hand) and what a reader resolves out of it
+  // must be the same answer the old read-time match produced — this is the equivalence the whole
+  // migration rests on.
+  const viewer = selectRoleFamilies(families, ["software", "mechanical"]);
+  const title = "Engineering Intern";
+  const description = "Work on thermodynamics and structural analysis of assemblies.";
+
+  const cached = matchingRoleFamilyIds(title, description, families);
+  assert.deepEqual(
+    resolveRoleFamilyIds({ title, role_family_ids: cached }, viewer),
+    matchingRoleFamilyIds(title, description, viewer)
+  );
+  assert.deepEqual(resolveRoleFamilyIds({ title, role_family_ids: cached }, viewer), ["mechanical"]);
 });

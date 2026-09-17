@@ -14,6 +14,8 @@ import {
 import { detectEligibilitySignals, isEligibleFor } from "@/lib/eligibility";
 import { extractPayRange } from "./pay";
 import { mapWithConcurrency } from "./concurrency";
+import { loadRoleFamilies } from "./load-role-families";
+import { matchingRoleFamilyIds } from "./role-families";
 
 /** How long synced postings are trusted before the dashboard triggers a fresh sync on load. Adjust freely. */
 export const STALE_SYNC_THRESHOLD_MS = 4 * 60 * 60 * 1000; // 4 hours
@@ -102,10 +104,12 @@ function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPosting[]
   return [...byKey.values()];
 }
 
-/** Deliberately omits `pay_range_text`: this upsert runs ON CONFLICT DO UPDATE on every sync, so
- * any column named here is overwritten every time. Pay is derived from the description during
- * enrichment, which the adapters can't see at fetch time, so listing it here would reset every
- * enriched value to the adapter's null on the next sync. `enrichEligibility` is its only writer.
+/** Deliberately omits `pay_range_text` and `role_family_ids`: this upsert runs ON CONFLICT DO
+ * UPDATE on every sync, so any column named here is overwritten every time. Both are derived from
+ * the description during enrichment, which the adapters can't see at fetch time, so listing either
+ * here would reset every enriched value on the next sync — pay to the adapter's null, and the
+ * role-family match to whatever the title alone says, discarding the description's answer every
+ * four hours. `enrichEligibility` is the only writer of both.
  *
  * `posted_at` *is* named here, because a new row has to get one, but what lands in the column is
  * not always what this payload carries: migration `0015` puts a trigger in front of the update
@@ -141,7 +145,7 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
 
   const { data: candidates, error: fetchError } = await supabase
     .from("postings")
-    .select("id, source, url, raw")
+    .select("id, source, title, url, raw")
     .eq("is_active", true)
     .is("eligibility_checked_at", null)
     .limit(ELIGIBILITY_BATCH_SIZE);
@@ -150,12 +154,16 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
     return { checked: 0, ineligible: 0, payFound: 0 };
   }
 
+  // Read once for the whole pass, not per row: `loadRoleFamilies` reads and parses a file from
+  // disk, and the pool below runs 400 rows through it.
+  const roleFamilies = await loadRoleFamilies();
+
   let ineligibleCount = 0;
   let payFoundCount = 0;
   const checkedAt = new Date().toISOString();
 
   await mapWithConcurrency(
-    candidates as { id: string; source: string; url: string; raw: unknown }[],
+    candidates as { id: string; source: string; title: string; url: string; raw: unknown }[],
     ELIGIBILITY_CONCURRENCY,
     async (row) => {
       try {
@@ -187,6 +195,17 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
         const payRangeText = extractPayRange(descriptionText);
         if (payRangeText) payFoundCount++;
 
+        // Which disciplines this posting belongs to, cached here for the same reason pay is: this
+        // is the one moment the description exists in memory, and the display path was paying
+        // 8,668 kB per page load to re-read it (migration 0016). Matched against the *whole*
+        // taxonomy rather than any one profile, because `role-families.json` is shared config — so
+        // one cached answer serves every viewer, who narrows it to their own families on read.
+        //
+        // Written unconditionally, including as `[]`. Unlike pay, an empty result is a real answer
+        // ("no family claims this posting") and has to overwrite, or a row could never stop
+        // matching a family the taxonomy no longer gives it.
+        const roleFamilyIds = matchingRoleFamilyIds(row.title, descriptionText, roleFamilies);
+
         await supabase
           .from("postings")
           .update({
@@ -195,6 +214,7 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
             requires_clearance: signals.requiresClearance,
             graduate_only: signals.graduateOnly,
             new_grad_only: signals.newGradOnly,
+            role_family_ids: roleFamilyIds,
             eligibility_checked_at: checkedAt,
             ...(payRangeText ? { pay_range_text: payRangeText } : {}),
           })
