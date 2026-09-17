@@ -48,7 +48,12 @@ function Record({ record, label }: { record: ResearchListing["role"]; label: str
     <>
       {label && <p className="text-[0.7rem] font-medium text-muted-foreground/90">{label}</p>}
       {record.evidence && <EvidenceChips evidence={record.evidence} />}
-      <p className="text-sm text-foreground/90">{record.summary}</p>
+      {/* Capped measure. These write-ups are several hundred words each, and at the page's full
+          `max-w-6xl` they ran about 150 characters per line — roughly double a readable measure,
+          which is what turned this page into a wall of text. */}
+      <p className="max-w-[78ch] text-sm leading-relaxed text-foreground/90 text-pretty">
+        {record.summary}
+      </p>
       {record.sources.length > 0 && (
         <p className="text-[0.7rem] text-muted-foreground/80">{record.sources.join(" · ")}</p>
       )}

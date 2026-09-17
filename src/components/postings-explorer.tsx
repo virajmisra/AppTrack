@@ -212,9 +212,13 @@ export function PostingsExplorer({
           >
             {sections.map((section) => (
               <section key={section.key}>
-                <h2 className="mt-6 mb-1 flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase first:mt-2">
+                {/* The date buckets are the feed's main structural rhythm, and as plain grey
+                    micro-caps on the page background they vanished into the rows they were meant
+                    to separate. A tinted band gives the eye something to land on when scanning
+                    several hundred rows for "what came in today". */}
+                <h2 className="mt-8 mb-0 flex items-center gap-2 rounded-md bg-muted/60 px-3 py-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-foreground/80 uppercase first:mt-0">
                   {section.label}
-                  <span className="tabular-nums font-normal text-muted-foreground/70">
+                  <span className="rounded-full bg-background/70 px-1.5 py-0.5 text-[0.65rem] font-medium tabular-nums text-muted-foreground">
                     {section.rows.length}
                   </span>
                 </h2>

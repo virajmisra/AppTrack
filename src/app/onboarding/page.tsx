@@ -29,7 +29,7 @@ export default async function OnboardingPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight">Set up your feed</h1>
+      <h1 className="text-3xl font-semibold">Set up your feed</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         Five questions. Each one changes which postings you see, so it is worth being accurate
         rather than generous.

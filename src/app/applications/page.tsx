@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApplicationsTable } from "@/components/applications-table";
 import { DetectedApplications } from "@/components/detected-applications";
+import { PageHeader } from "@/components/ui/page-header";
 import { ActionNeeded } from "@/components/action-needed";
 import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
 import { compareStageProgress } from "@/lib/application-stage";
@@ -127,13 +128,15 @@ export default async function ApplicationsPage() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Applications</h1>
-        <p className="text-sm text-muted-foreground">
-          Everything you&apos;ve applied to — from the postings feed, auto-detected from your
-          email, or added manually.
-        </p>
-      </div>
+      <PageHeader
+        title="Applications"
+        description={
+          <>
+            Everything you&apos;ve applied to — from the postings feed, auto-detected from your
+            email, or added manually.
+          </>
+        }
+      />
 
       {!("setupError" in result) && result.actionable.length > 0 && (
         <ActionNeeded rows={result.actionable} nowSeed={nowSeed} />

@@ -74,7 +74,7 @@ export default async function ResearchContributePage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-10">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Fill a research gap</h1>
+        <h1 className="text-3xl font-semibold">Fill a research gap</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           These companies post roles in your field, and nobody has written up what their interview
           loop consists of. Copy the prompt, paste it into Claude, then paste the JSON reply back.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LastSynced } from "@/components/last-synced";
+import { PageHeader } from "@/components/ui/page-header";
 import { PostingsExplorer } from "@/components/postings-explorer";
 import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
 import { loadVisiblePostings, postedTimestamp, MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
@@ -144,37 +145,36 @@ export default async function Home({
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Postings</h1>
-        {/* Syncing is a scheduled job, not something a reader triggers — see the note on
-            `/api/sync`. All that belongs here is when it last ran. */}
-        {!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
-      </div>
-
-      {/* Only worth a line when the default actually narrows the 30-day window — a default of 30
-          has nothing to toggle to. */}
-      {!("setupError" in result) && defaultWindowDays < MAX_POSTING_AGE_DAYS && (
-        <p className="text-sm text-muted-foreground">
-          {showingAll ? (
-            <>
-              Showing every posting from the last {MAX_POSTING_AGE_DAYS} days.{" "}
-              <Link href="/" className="underline underline-offset-4 hover:text-foreground">
-                Show the last {defaultWindowDays} days only
-              </Link>
-            </>
-          ) : (
-            <>
-              Showing postings from the last {defaultWindowDays} days.{" "}
-              <Link
-                href={`/?window=${SHOW_ALL_PARAM}`}
-                className="underline underline-offset-4 hover:text-foreground"
-              >
-                Show all (up to {MAX_POSTING_AGE_DAYS} days) — this takes longer
-              </Link>
-            </>
-          )}
-        </p>
-      )}
+      <PageHeader
+        title="Postings"
+        /* Syncing is a scheduled job, not something a reader triggers — see the note on
+           `/api/sync`. All that belongs here is when it last ran. */
+        meta={!("setupError" in result) && <LastSynced lastSyncedAt={result.lastSyncedAt} />}
+        description={
+          /* Only worth a line when the default actually narrows the 30-day window — a default of
+             30 has nothing to toggle to. */
+          !("setupError" in result) && defaultWindowDays < MAX_POSTING_AGE_DAYS ? (
+            showingAll ? (
+              <>
+                Showing every posting from the last {MAX_POSTING_AGE_DAYS} days.{" "}
+                <Link href="/" className="underline underline-offset-4 hover:text-foreground">
+                  Show the last {defaultWindowDays} days only
+                </Link>
+              </>
+            ) : (
+              <>
+                Showing postings from the last {defaultWindowDays} days.{" "}
+                <Link
+                  href={`/?window=${SHOW_ALL_PARAM}`}
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  Show all (up to {MAX_POSTING_AGE_DAYS} days) — this takes longer
+                </Link>
+              </>
+            )
+          ) : null
+        }
+      />
 
       {"setupError" in result ? (
         <div className="rounded-lg border border-dashed p-6 text-sm">

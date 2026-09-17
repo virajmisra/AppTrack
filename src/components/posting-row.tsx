@@ -22,7 +22,7 @@ import type { PostingRowData } from "@/types/database";
  * was removed, since that cell holds controls rather than a column of data, and each button carries
  * its own tooltip and aria-label. The empty seventh track is what keeps the two grids identical. */
 export const ROW_GRID =
-  "sm:grid sm:grid-cols-[7rem_9rem_minmax(0,1fr)_9rem_6rem_6.5rem_4rem] sm:items-center sm:gap-x-3";
+  "sm:grid sm:grid-cols-[7rem_11rem_minmax(0,1fr)_9rem_6.5rem_6.5rem_4rem] sm:items-center sm:gap-x-3";
 
 /** Desktop column-label strip. Sticks to the top of the viewport while the list scrolls — works
  * because the list is no longer wrapped in the `<Table>`'s `overflow-x-auto` container. */
@@ -31,7 +31,7 @@ export function PostingListHeader() {
     <div
       className={cn(
         ROW_GRID,
-        "sticky top-0 z-10 hidden border-b border-border bg-background/90 py-2 text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase backdrop-blur"
+        "sticky top-[var(--nav-h)] z-20 hidden border-b border-border bg-background/85 py-2.5 text-[0.7rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase backdrop-blur-md sm:grid"
       )}
     >
       <span>Opportunity</span>
@@ -82,7 +82,16 @@ export function PostingRow({
 
       {/* mobile: company badge + tier + time on one line */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:contents">
-        <Badge variant="secondary" className="max-w-[9rem] truncate sm:max-w-full">
+        {/* `Badge` centres its content and hides overflow, which clipped a long company name at
+            both ends — "Johns Hopkins Applied Physics Laboratory" lost its leading "J" and read
+            as "opkins Applied Physics La". Left-aligning it means truncation only ever eats the
+            tail, which is the end a reader can reconstruct. The title attribute carries the full
+            name for the cases where it still doesn't fit. */}
+        <Badge
+          variant="secondary"
+          title={posting.company}
+          className="max-w-[9rem] justify-start truncate sm:max-w-full"
+        >
           {posting.company}
         </Badge>
         <CompanyResearchPopover
@@ -112,7 +121,7 @@ export function PostingRow({
             target="_blank"
             rel="noopener noreferrer"
             title={posting.title}
-            className="truncate text-sm font-medium underline-offset-4 hover:underline"
+            className="truncate text-[0.9375rem] leading-snug font-medium text-foreground underline-offset-4 hover:underline"
           >
             {posting.title}
           </a>
@@ -122,12 +131,12 @@ export function PostingRow({
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground sm:contents">
         <span
-          className="truncate sm:text-sm"
+          className="truncate sm:text-[0.8125rem]"
           title={posting.location ?? undefined}
         >
           {posting.location ?? "—"}
         </span>
-        <span className="before:mr-2 before:content-['·'] sm:text-sm sm:before:content-none">
+        <span className="before:mr-2 before:content-['·'] sm:text-[0.8125rem] sm:before:content-none">
           {posting.payRangeText ?? "—"}
         </span>
       </div>
