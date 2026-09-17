@@ -197,7 +197,8 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
 
         // Which disciplines this posting belongs to, cached here for the same reason pay is: this
         // is the one moment the description exists in memory, and the display path was paying
-        // 8,668 kB per page load to re-read it (migration 0016). Matched against the *whole*
+        // 6.3 MB of a 6.5 MB gzipped page load to re-read it (migration 0016). Matched against
+        // the *whole*
         // taxonomy rather than any one profile, because `role-families.json` is shared config — so
         // one cached answer serves every viewer, who narrows it to their own families on read.
         //

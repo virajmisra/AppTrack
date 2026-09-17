@@ -65,9 +65,9 @@ export interface Posting {
  *
  * `description_text` survived that pass, because the role-family match genuinely fell back to it
  * for a title that said nothing either way. It has now gone too, and it was the expensive one:
- * measured at the default 7-day window it was 8,668 kB per load against 249 kB for the other
- * twelve columns combined — 97% of the read, and the reason the deployment blew through its
- * Supabase egress allowance. Migration 0016 moves that match to sync time and caches the answer in
+ * measured as the real HTTP response at the default 7-day window, a page load moved 6.5 MB
+ * gzipped and 6.3 MB of that was the descriptions — 97% of the read, and the reason the deployment
+ * blew through its Supabase egress allowance. Migration 0016 moves that match to sync time and caches the answer in
  * `role_family_ids`, so the display path reads a handful of ids instead of the prose.
  *
  * Kept as a `Pick` rather than a hand-written interface so it cannot drift from `Posting`: adding a

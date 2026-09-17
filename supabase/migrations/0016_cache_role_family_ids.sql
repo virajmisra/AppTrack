@@ -5,10 +5,13 @@
 -- on why an ASCII one silently truncates the script in the Supabase SQL Editor.
 --
 -- THE COST. loadVisiblePostings() selects thirteen columns, and one of them is the whole job
--- description. Measured on the live corpus at the default 7-day window: description_text is
--- 8,668 kB per page load against 249 kB for the other twelve columns combined — 97% of every
--- read. At the full 30-day window it is 42 MB against about 1 MB. Every Postings render and every
--- /api/shortlist call paid it, which is what put the project over its Supabase egress allowance.
+-- description. Measured as the real HTTP response and not as stored column sizes: one page of
+-- 1,000 rows is 7,826 kB of JSON, 3,105 kB of it after gzip, and the same page without
+-- description_text is 518 kB and 101 kB. At the default 7-day window that is 6.5 MB gzipped per
+-- page load against 213 kB — 97% of every read, for a fallback only an ambiguous title reaches.
+-- The edge logs show roughly 60 to 100 real page loads a day across three users, which puts that
+-- at 12-20 GB a month against a 5 GB allowance. Every Postings render and every /api/shortlist
+-- call paid it, which is what put the project over that allowance.
 --
 -- WHY THE COLUMN WAS THERE. Exactly one consumer: the role-family match in role-families.ts is
 -- title-first with a description fallback, so a bare "Engineering Intern" needs the prose to be

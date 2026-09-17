@@ -194,8 +194,8 @@ export interface RoleFamilyMatchable {
  * recomputed from the description.
  *
  * `matchingRoleFamilyIds` above needs the description text, and fetching it was costing 97% of
- * every Postings read — 8,668 kB against 249 kB for the other twelve columns at the default
- * window, which is what put the deployment over its Supabase egress allowance. Migration 0016
+ * every Postings read — 6.3 MB of a 6.5 MB gzipped response at the default window — which is what
+ * put the deployment over its Supabase egress allowance. Migration 0016
  * moves the match to sync time and stores the result, so this side of the split is a set
  * intersection over an array of at most a handful of ids.
  *

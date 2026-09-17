@@ -2,8 +2,8 @@
  * write the answer to `role_family_ids`.
  *
  * Migration 0016 moved the role-family match from read time to sync time, because re-reading
- * `description_text` on every page load was 97% of this project's Supabase egress — 8,668 kB per
- * Postings render against 249 kB for every other column combined. `enrichEligibility` computes the
+ * `description_text` on every page load was 97% of this project's Supabase egress — 6.3 MB of a
+ * 6.5 MB gzipped Postings render at the default window. `enrichEligibility` computes the
  * match at the moment it writes the description, so new postings need nothing from this script.
  *
  * It exists for two cases, and the second is the standing one:

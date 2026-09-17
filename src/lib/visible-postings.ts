@@ -25,9 +25,9 @@ export const MAX_POSTING_AGE_DAYS = 30;
  * 13 MB of it the `raw` column, which nothing downstream of here reads.
  *
  * And deliberately no `description_text`. It was the single most expensive thing this query asked
- * for — 8,668 kB per load against 249 kB for everything else at the default window, 97% of the
- * read — for one consumer, the role-family match's fallback for a title that said nothing either
- * way. Migration 0016 caches that match in `role_family_ids` at sync time instead. A caller that
+ * for — measured as the real HTTP response at the default 7-day window, 6.3 MB of a 6.5 MB
+ * gzipped page load, 97% of the read — for one consumer, the role-family match's fallback for a
+ * title that said nothing either way. Migration 0016 caches that match in `role_family_ids` at sync time instead. A caller that
  * genuinely needs the prose (`/api/shortlist?descriptions=1`) fetches it for the rows it has
  * already narrowed to, which is a few dozen rather than a few thousand. */
 const VISIBLE_POSTING_COLUMNS =
