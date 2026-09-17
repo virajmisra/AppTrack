@@ -58,4 +58,6 @@ allowlist, the sync cron, and what is still shared between users.
 
 ## Architecture
 
-[`AGENTS.md`](AGENTS.md) documents how the pipeline fits together and why it is built this way.
+[`AGENTS.md`](AGENTS.md) is the router: the commands, the pipeline in a paragraph, and the
+invariants worth knowing before changing anything. The reasoning behind each layer lives in
+[`docs/`](docs/).

@@ -69,7 +69,7 @@ window, fewer at the default; a few hundred KB without descriptions. The respons
 `selectionContract`; read it, it is the authoritative version of the judging criteria below.
 
 `/api/shortlist` deliberately does **not** trigger a sync — the Postings page no longer syncs on
-load either (see AGENTS.md). If the feed looks stale, sync first:
+load either (see `docs/performance.md`). If the feed looks stale, sync first:
 
 ```bash
 SYNC=()
