@@ -10,6 +10,9 @@
       "name": "3M"
     },
     {
+      "name": "4AG Robotics"
+    },
+    {
       "name": "A Thinking Ape"
     },
     {
@@ -474,6 +477,9 @@
       "name": "Bird Construction"
     },
     {
+      "name": "Bitmovin"
+    },
+    {
       "name": "BJC HealthCare"
     },
     {
@@ -508,6 +514,9 @@
     },
     {
       "name": "Blockhouse"
+    },
+    {
+      "name": "Blue Cross and Blue Shield of Kansas"
     },
     {
       "name": "Blue Cross Blue Shield of Michigan"
@@ -694,6 +703,9 @@
     },
     {
       "name": "Cerebras"
+    },
+    {
+      "name": "Cerity Partners"
     },
     {
       "name": "CesiumAstro"
@@ -1391,6 +1403,9 @@
       ]
     },
     {
+      "name": "Fidelity National Information Services"
+    },
+    {
       "name": "Fifth Third Bank"
     },
     {
@@ -1512,6 +1527,9 @@
     },
     {
       "name": "Genentech"
+    },
+    {
+      "name": "Generac"
     },
     {
       "name": "General Astronautics"
@@ -2450,10 +2468,10 @@
       "name": "MyEmployment"
     },
     {
-      "name": "Nanopath"
+      "name": "Naïve"
     },
     {
-      "name": "Naïve"
+      "name": "Nanopath"
     },
     {
       "name": "Nasdaq"
@@ -2594,6 +2612,9 @@
       "name": "Novogradac"
     },
     {
+      "name": "Nuclear Promise X"
+    },
+    {
       "name": "Nucor"
     },
     {
@@ -2607,6 +2628,9 @@
     },
     {
       "name": "Obsidian Solutions Group"
+    },
+    {
+      "name": "OCC"
     },
     {
       "name": "Occidental Petroleum",
@@ -2760,6 +2784,9 @@
     },
     {
       "name": "Perry Homes"
+    },
+    {
+      "name": "Persona"
     },
     {
       "name": "Persona AI"
@@ -2993,10 +3020,16 @@
       "name": "Repsol"
     },
     {
+      "name": "Republic Airways"
+    },
+    {
       "name": "RESPEC"
     },
     {
       "name": "ResponsiveAds"
+    },
+    {
+      "name": "REV Robotics"
     },
     {
       "name": "Revel"
@@ -3619,6 +3652,9 @@
       "name": "Tokyo Electron"
     },
     {
+      "name": "TOPPAN Packaging Americas"
+    },
+    {
       "name": "Tower Research"
     },
     {
@@ -3644,6 +3680,9 @@
     },
     {
       "name": "Travelers"
+    },
+    {
+      "name": "TRC Companies"
     },
     {
       "name": "TreeHouse Foods"
@@ -3892,6 +3931,9 @@
       "name": "VWH Capital Management"
     },
     {
+      "name": "W.R. Berkley"
+    },
+    {
       "name": "W.W. Grainger",
       "aliases": [
         "Grainger"
@@ -3920,6 +3962,9 @@
       "aliases": [
         "Walmart Global Tech"
       ]
+    },
+    {
+      "name": "Watts Water"
     },
     {
       "name": "Wayfair"
@@ -4061,6 +4106,9 @@
     },
     {
       "name": "Zurich Insurance"
+    },
+    {
+      "name": "Zurn Elkay Water Solutions"
     },
     {
       "name": "Zuru"
