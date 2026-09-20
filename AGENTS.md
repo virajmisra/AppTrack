@@ -32,13 +32,13 @@ Project skills are in `.claude/skills/`: `hourly-check`, `add-source`, `stage-ap
 ## The pipeline in one paragraph
 
 Three deliberately decoupled layers. **Ingestion** widens: `sources.json` feeds the Greenhouse,
-Lever, Workday and GitHub-feed adapters, term-only title filters narrow to plausible internships in
-any field, and `sync.ts` upserts and deactivates anything not re-seen. **Enrichment** runs at sync
-time and caches its answers in the row, because a description is in memory exactly once: the
-eligibility signals, the pay range, and which role families the posting matches. **Display**
-narrows, per viewer, in `loadVisiblePostings()` — target companies, role families, US work
-authorization, already-applied, and the recency window. Applications tracking, the research record
-and the top picks hang off that spine rather than sitting inside it.
+Lever, Workday, Avature and GitHub-feed adapters, term-only title filters narrow to plausible
+internships in any field, and `sync.ts` upserts and deactivates anything not re-seen.
+**Enrichment** runs at sync time and caches its answers in the row, because a description is in
+memory exactly once: the eligibility signals, the pay range, and which role families the posting
+matches. **Display** narrows, per viewer, in `loadVisiblePostings()` — target companies, role
+families, US work authorization, already-applied, and the recency window. Applications tracking,
+the research record and the top picks hang off that spine rather than sitting inside it.
 
 Details: `docs/ingestion.md`, `docs/enrichment.md`, `docs/display.md`.
 
@@ -102,7 +102,7 @@ Break one of these and nothing fails loudly. Each is the short form of something
 | File | Covers |
 | --- | --- |
 | `docs/commands.md` | Every script, what it is for, and when it has to be run |
-| `docs/ingestion.md` | `sources.json`, the four adapters, and the Workday deep dive |
+| `docs/ingestion.md` | `sources.json`, the five adapters, and the Workday and Avature deep dives |
 | `docs/enrichment.md` | The eligibility gate, pay extraction, and the three stored signals |
 | `docs/display.md` | `loadVisiblePostings`, role families, work location, Postings tab rendering |
 | `docs/applications.md` | The tracker, what you owe, stages, and email reconciliation |

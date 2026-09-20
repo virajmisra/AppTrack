@@ -8141,6 +8141,32 @@
       ]
     }
   ],
+  "avature": [
+    {
+      "name": "L'Oréal",
+      "host": "careers.loreal.com",
+      "portalPath": "en_US/jobs",
+      "filters": {
+        "3_110_3": "18076"
+      },
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    }
+  ],
   "githubFeeds": [
     {
       "name": "Simplify",

@@ -3,6 +3,7 @@ import { loadSources } from "@/lib/sources";
 import { fetchGreenhouseJobs } from "@/lib/greenhouse";
 import { fetchLeverPostings } from "@/lib/lever";
 import { fetchWorkdayPostings, fetchWorkdayDescription } from "@/lib/workday";
+import { fetchAvaturePostings, fetchAvatureDescription } from "@/lib/avature";
 import { fetchGithubFeedPostings } from "@/lib/github-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { NormalizedPosting } from "@/lib/postings";
@@ -178,7 +179,14 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
                 // onto `raw` at fetch time are what make the JSON detail endpoint reachable.
                 row.source === "workday"
                 ? await fetchWorkdayDescription(row.raw)
-                : await fetchDescriptionText(row.url);
+                : // Avature server-renders its description into the page `row.url` already points
+                  // at, so unlike Workday this is the same document the generic path would fetch.
+                  // It still needs its own reader: the generic one strips the whole page, and an
+                  // Avature portal's navigation menu names every discipline its employer hires for,
+                  // which would match nearly every role family for every posting on the board.
+                  row.source === "avature"
+                  ? await fetchAvatureDescription(row.raw)
+                  : await fetchDescriptionText(row.url);
 
         // Signals are what gets stored; `is_eligible` is derived from them for the default
         // profile and kept only so the 0005 partial index and the backfill script keep working.
@@ -286,7 +294,7 @@ function isNextControlFlowError(error: unknown): boolean {
  * same (source, company, external_id) row twice — Workday lists one requisition once per location,
  * so Nationwide's board fails outright without it. */
 async function syncBoard(
-  source: "greenhouse" | "lever" | "workday",
+  source: "greenhouse" | "lever" | "workday" | "avature",
   company: string,
   syncStartedAt: string,
   fetchJobs: () => Promise<NormalizedPosting[]>
@@ -354,10 +362,15 @@ export async function runSync(): Promise<SyncSummary> {
   // and is not as the config grows to serve fields beyond software: the route has a hard
   // 300-second `maxDuration`, and the sequential loop was the whole budget. The pool keeps the
   // configured order in `results` — see `mapWithConcurrency`.
-  const boards: { source: "greenhouse" | "lever" | "workday"; name: string; fetch: () => Promise<NormalizedPosting[]> }[] = [
+  const boards: {
+    source: "greenhouse" | "lever" | "workday" | "avature";
+    name: string;
+    fetch: () => Promise<NormalizedPosting[]>;
+  }[] = [
     ...sources.greenhouse.map((s) => ({ source: "greenhouse" as const, name: s.name, fetch: () => fetchGreenhouseJobs(s) })),
     ...sources.lever.map((s) => ({ source: "lever" as const, name: s.name, fetch: () => fetchLeverPostings(s) })),
     ...sources.workday.map((s) => ({ source: "workday" as const, name: s.name, fetch: () => fetchWorkdayPostings(s) })),
+    ...sources.avature.map((s) => ({ source: "avature" as const, name: s.name, fetch: () => fetchAvaturePostings(s) })),
   ];
 
   results.push(

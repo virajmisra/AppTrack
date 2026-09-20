@@ -44,6 +44,35 @@ export interface WorkdaySource {
   excludeAny: string[];
 }
 
+/** An Avature portal, addressed by the careers hostname and portal path its URLs are built from:
+ * `https://{host}/{portalPath}/SearchJobs`. There is no central Avature registry the way there is
+ * for Greenhouse and Lever — each employer serves its own portal from its own domain — so, as with
+ * Workday, `.claude/skills/add-source` reads these off the real careers page and verifies the
+ * endpoint answers before an entry is added here. */
+export interface AvatureSource {
+  name: string;
+  /** Careers hostname, e.g. "careers.loreal.com". No scheme, no trailing slash. */
+  host: string;
+  /** Path segment the portal is mounted at, e.g. "en_US/jobs". No leading or trailing slash. */
+  portalPath: string;
+  /** The portal's server-side full-text query, defaulting to "intern". Fuzzy in exactly the way
+   * Workday's `searchText` is — it narrows how many pages get walked, and `requireAllGroups` still
+   * does the real screening. */
+  searchText?: string;
+  /** Extra query parameters sent verbatim with every listing request, normally the portal's own
+   * country facet so only US postings are ingested.
+   *
+   * Unlike Workday's country facet this cannot be discovered from the response, which is a bare
+   * array with no facet block — the parameter and its value are opaque portal-internal ids
+   * (`{"3_110_3": "18076"}` is one portal's "country is the United States"). Read them off the
+   * portal's own filtered URL after ticking the filter in its UI. Omit to ingest worldwide, and see
+   * the note in `workday.ts` for why a global employer's board is usually worth narrowing here
+   * rather than at the display layer. */
+  filters?: Record<string, string>;
+  requireAllGroups: string[][];
+  excludeAny: string[];
+}
+
 interface CategorizedGithubFeedSource {
   name: string;
   url: string;
@@ -73,6 +102,7 @@ interface SourcesConfig {
   greenhouse: GreenhouseSource[];
   lever: LeverSource[];
   workday: WorkdaySource[];
+  avature: AvatureSource[];
   githubFeeds: GithubFeedSource[];
 }
 
@@ -85,6 +115,7 @@ export async function loadSources(): Promise<SourcesConfig> {
     greenhouse: parsed.greenhouse ?? [],
     lever: parsed.lever ?? [],
     workday: parsed.workday ?? [],
+    avature: parsed.avature ?? [],
     githubFeeds: parsed.githubFeeds ?? [],
   };
 }

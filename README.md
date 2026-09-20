@@ -5,8 +5,8 @@ job boards, narrows them to the ones each person could actually get, and tracks 
 
 ## What it does
 
-- Pulls postings from Greenhouse, Lever, Workday and public GitHub internship feeds — 46 company
-  boards and 2 feeds, around 3,300 active postings at any time.
+- Pulls postings from Greenhouse, Lever, Workday, Avature and public GitHub internship feeds — 46
+  company boards and 2 feeds, around 3,300 active postings at any time.
 - Narrows them to each person's field. Software, mechanical and manufacturing engineering, supply
   chain and operations, and business/finance/consulting are the fields it ships with; they live in
   `role-families.json` and are meant to be edited.

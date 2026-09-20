@@ -5,13 +5,16 @@ description: Add a new job-posting source to AppTrack — verify an ATS board to
 
 # Adding a posting source
 
-`sources.json` has four hand-editable arrays: `greenhouse`, `lever`, `workday`, and `githubFeeds`.
-Adding a company is usually a config-only change. Adding a *provider* means a new fetch module.
+`sources.json` has five hand-editable arrays: `greenhouse`, `lever`, `workday`, `avature`, and
+`githubFeeds`. Adding a company is usually a config-only change. Adding a *provider* means a new
+fetch module.
 
 **Which provider to reach for.** Greenhouse and Lever skew heavily to tech startups. If the target
 is a manufacturer, retailer, bank, insurer, logistics firm or consumer-goods company, try Workday
-first — that is where those employers post, and it is the only adapter that reaches the mechanical
-engineering, supply chain and business candidates the tracker now serves.
+first — that is where most of those employers post, and it reaches the mechanical engineering,
+supply chain and business candidates the tracker now serves. If the company is not on Workday, try
+**Avature** next, which is where a lot of beauty, apparel, luxury and retail employers are; L'Oréal
+is on it and is reachable no other way.
 
 **Verify before you add.** `sync.ts` throws on a non-OK response from any Greenhouse or Lever
 board, and a throw aborts the entire sync — one dead token takes down every source behind it. Most
@@ -136,13 +139,15 @@ re-hunt them:
 | IBM Kenexa BrassRing | Archer Daniels Midland, Publix, Performance Food Group |
 | Phenom | DHL Supply Chain, O'Reilly Automotive, U.S. Venture |
 | Eightfold | Keurig Dr Pepper, Bimbo Bakeries USA |
-| Avature | Ralph Lauren, Ross Stores |
 | Other | Best Buy (ServiceNow), Ahold Delhaize USA (AppVault), Utz Brands (ADP), Knight-Swift (Jobvite), Landstar (Dayforce), Dot Foods (jboard.io), FedEx (Paradox AI) |
+
+Avature **is** reachable now — see *Adding an Avature portal* below. Ralph Lauren and Ross Stores
+are both on it, though neither had served the listing endpoint when last checked.
 
 **SuccessFactors is the highest-leverage adapter this repo does not have** — it alone would reach
 four of the six largest freight and rail employers plus most of the agriculture and packaged-food
 names, which is precisely the supply-chain gap. It has no stable public JSON endpoint of the shape
-the three existing adapters use, so it needs real work rather than a config entry. SmartRecruiters
+the other adapters use, so it needs real work rather than a config entry. SmartRecruiters
 is the easiest of the rest: `https://api.smartrecruiters.com/v1/companies/{id}/postings` is public
 and JSON.
 
@@ -206,6 +211,80 @@ place. If a foreign one appears, the board is probably not advertising a country
 whose list deliberately excludes names the US also uses (Paris, Rome, Moscow and St Petersburg are
 all US cities too).
 
+
+## Adding an Avature portal
+
+An Avature portal is addressed by the two coordinates in its careers URL,
+`https://{host}/{portalPath}/SearchJobs` — for example `careers.loreal.com` and `en_US/jobs`.
+Avature is where a lot of large consumer, beauty, apparel and retail employers are, and none of
+them are reachable any other way.
+
+**1. Confirm the employer is on Avature.** Fetch the careers site and look for the platform's own
+name in the markup. Nothing else identifies it reliably:
+
+```bash
+curl -s "https://<careers-host>/" -H "User-Agent: Mozilla/5.0" | grep -oiE 'avature' | head -1
+```
+
+The URL shape is the other tell: Avature portals serve `/{locale}/{portal}/SearchJobs` and
+`/{locale}/{portal}/JobDetail/{slug}/{id}` paths.
+
+**2. Find the portal path**, which is the segment between the host and `SearchJobs`. Read it off a
+real posting or search URL rather than guessing — a wrong path returns **200 with a landing page**,
+not a 404, so guessing produces false positives.
+
+**3. Probe the listing endpoint.** It must return a JSON array. Many portals have it turned off,
+and those answer 200 with HTML, so check the body rather than the status code:
+
+```bash
+curl -s "https://<host>/<portalPath>/SearchJobsAJAXJSON?search=intern" \
+  -H "User-Agent: Mozilla/5.0" -H "Accept: application/json" \
+  | python3 -c "import json,sys; b=sys.stdin.read().strip(); d=json.loads(b); print(len(d),'rows'); [print(' ',r['id'],r['label'][:60],'|',r.get('location'),'|',r.get('postedDate')) for r in d[:5]]"
+```
+
+A working portal prints a row count and sample postings. If `json.loads` raises, the portal does
+not serve this endpoint — Ross Stores is the known example — and there is nothing to add.
+
+**4. Find the US country facet**, if the employer is global. Open the portal's search page, tick its
+country filter for the United States, and read the resulting query parameter straight out of the
+URL — it looks like `3_110_3=18076`. These are opaque per-portal ids and cannot be discovered from
+the JSON response, which carries no facet block, so this is the one thing that has to be copied by
+hand. Add it as the entry's `filters` map. Confirm it narrows:
+
+```bash
+# should return noticeably fewer, US-only rows than the unfiltered query
+curl -s "https://<host>/<portalPath>/SearchJobsAJAXJSON?search=intern&<facet>=<value>" \
+  -H "User-Agent: Mozilla/5.0" | python3 -c "import json,sys; d=json.loads(sys.stdin.read().strip()); print(len(d)); [print(' ',r.get('location')) for r in d[:8]]"
+```
+
+**5. Add the entry** to the `avature` array, with the same term-only `requireAllGroups` as every
+other provider:
+
+```json
+{ "name": "<Display Name>", "host": "<careers-host>", "portalPath": "en_US/jobs",
+  "filters": { "3_110_3": "18076" },
+  "requireAllGroups": [["intern", "internship", "co-op", "coop"]],
+  "excludeAny": ["senior", "staff", "principal", "lead", "phd", "mba"] }
+```
+
+**Expect Cloudflare.** These portals sit behind Cloudflare Bot Management, which answers a
+challenged request with `403` and a `cf-mitigated: challenge` header. That is a JavaScript
+proof-of-work and it is not something to work around — the adapter retries once and then fails the
+board, which `syncBoard` records and skips without deactivating anything. If a probe returns 403,
+wait and try again rather than reaching for a heavier client. A board that is challenged on most
+syncs is not worth adding.
+
+Two consequences already handled in `avature.ts`, worth knowing if you are debugging it: the board
+walk carries a cookie jar and the per-posting description fetch deliberately does not, because the
+two endpoints score in opposite directions (measured 1/48 challenged with a jar versus 11/48 cold on
+the listing endpoint, and 25/48 with a jar versus 5/48 cold on detail pages).
+
+**6. Sync and confirm**, exactly as for the other providers, then check the locations:
+
+```bash
+./scripts/db.sh 'postings?select=company,title,location&source=eq.avature&is_active=eq.true' > /tmp/rows.json
+node --experimental-strip-types scripts/audit-locations.ts /tmp/rows.json
+```
 
 ## Adding a GitHub feed
 
