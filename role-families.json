@@ -48,13 +48,27 @@
         "ios engineer",
         "android engineer",
         "qa engineer",
-        "test engineer, software"
+        "test engineer, software",
+        "software",
+        "developer",
+        "programmer",
+        "full-stack",
+        "firmware",
+        "embedded software",
+        "embedded engineer",
+        "data analysis",
+        "security analyst",
+        "quantitative developer",
+        "quantitative research",
+        "quantitative researcher",
+        "quantitative strategist",
+        "quantitative trader",
+        "quantitative trading"
       ],
       "titleExclude": [
         "product manager",
         "product management",
         "associate product manager",
-        "apm",
         "technical program manager",
         "program manager",
         "business analyst",
@@ -297,7 +311,13 @@
         "associate product manager",
         "program manager",
         "communications",
-        "public relations"
+        "public relations",
+        "commercial",
+        "ecommerce",
+        "e-commerce",
+        "digital marketing",
+        "digital media",
+        "hr"
       ],
       "titleExclude": [
         "software engineer",
@@ -320,7 +340,13 @@
         "market analysis",
         "go-to-market",
         "profit and loss",
-        "stakeholder management"
+        "stakeholder management",
+        "e-commerce",
+        "digital marketing",
+        "performance marketing",
+        "brand marketing",
+        "consumer insights",
+        "merchandising"
       ],
       "descriptionExclude": [
         "codebase",
