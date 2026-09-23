@@ -37,6 +37,12 @@
       "name": "Acceldata"
     },
     {
+      "name": "Achievers"
+    },
+    {
+      "name": "Acima"
+    },
+    {
       "name": "Acumatica"
     },
     {
@@ -180,7 +186,13 @@
       ]
     },
     {
+      "name": "American Family Insurance Group"
+    },
+    {
       "name": "American Fidelity"
+    },
+    {
+      "name": "American Heart Association"
     },
     {
       "name": "American Institutes for Research"
@@ -339,6 +351,9 @@
       "name": "Astrion"
     },
     {
+      "name": "ASUS USA"
+    },
+    {
       "name": "AT&T"
     },
     {
@@ -348,7 +363,10 @@
       "name": "ATCO"
     },
     {
-      "name": "AtkinsRéalis"
+      "name": "Athene"
+    },
+    {
+      "name": "AtkinsR\u00e9alis"
     },
     {
       "name": "Atlassian"
@@ -391,6 +409,9 @@
     },
     {
       "name": "Axcelis Technologies"
+    },
+    {
+      "name": "Axiom Space"
     },
     {
       "name": "Axiomatic AI"
@@ -454,6 +475,9 @@
     },
     {
       "name": "Bee Sweet Citrus"
+    },
+    {
+      "name": "Belden"
     },
     {
       "name": "Belvedere Trading"
@@ -567,6 +591,9 @@
       "name": "Boston Scientific"
     },
     {
+      "name": "Bot Auto"
+    },
+    {
       "name": "BP"
     },
     {
@@ -652,6 +679,9 @@
     },
     {
       "name": "Capacity"
+    },
+    {
+      "name": "Capital Group"
     },
     {
       "name": "Capital One",
@@ -826,10 +856,19 @@
       "name": "Clyde Companies"
     },
     {
+      "name": "CME Group"
+    },
+    {
       "name": "CNO Financial Group"
     },
     {
+      "name": "CoBank"
+    },
+    {
       "name": "Codeage"
+    },
+    {
+      "name": "Cogna"
     },
     {
       "name": "Cohere"
@@ -998,6 +1037,9 @@
       "name": "D2L"
     },
     {
+      "name": "Daimler Truck"
+    },
+    {
       "name": "Daktronics"
     },
     {
@@ -1014,6 +1056,9 @@
     },
     {
       "name": "Datadog"
+    },
+    {
+      "name": "DatologyAI"
     },
     {
       "name": "Dayshape"
@@ -1181,6 +1226,9 @@
       "name": "eBay"
     },
     {
+      "name": "Echelon Insights"
+    },
+    {
       "name": "Ecolab"
     },
     {
@@ -1301,6 +1349,9 @@
       "name": "Ercot"
     },
     {
+      "name": "Erie Insurance Group"
+    },
+    {
       "name": "Ernst & Young",
       "aliases": [
         "EY"
@@ -1362,6 +1413,9 @@
       "aliases": [
         "Expedia"
       ]
+    },
+    {
+      "name": "F5"
     },
     {
       "name": "fab2"
@@ -1427,6 +1481,9 @@
       "name": "First Bank & Trust"
     },
     {
+      "name": "First Citizens BancShares"
+    },
+    {
       "name": "First National Bank"
     },
     {
@@ -1446,6 +1503,9 @@
     },
     {
       "name": "Flagship Pioneering"
+    },
+    {
+      "name": "Flex"
     },
     {
       "name": "Flexport"
@@ -1487,10 +1547,13 @@
       "name": "Fundwell"
     },
     {
-      "name": "Fussball Club Cincinnati LLC (“FC Cincinnati”)"
+      "name": "Fussball Club Cincinnati LLC (\u201cFC Cincinnati\u201d)"
     },
     {
       "name": "G-Research"
+    },
+    {
+      "name": "G2"
     },
     {
       "name": "Gallup"
@@ -1527,6 +1590,9 @@
     },
     {
       "name": "Geisinger"
+    },
+    {
+      "name": "Gemini"
     },
     {
       "name": "Genentech"
@@ -1643,10 +1709,19 @@
       "name": "Groq"
     },
     {
+      "name": "Grow Financial Federal Credit Union"
+    },
+    {
+      "name": "Grow Therapy"
+    },
+    {
       "name": "GSK"
     },
     {
       "name": "Guardian Life"
+    },
+    {
+      "name": "GuideStone"
     },
     {
       "name": "GuideWell Mutual"
@@ -2101,6 +2176,15 @@
       "name": "Kroger"
     },
     {
+      "name": "L'Or\u00e9al",
+      "aliases": [
+        "L'Oreal",
+        "LOreal",
+        "L'Or\u00e9al USA",
+        "L'Oreal USA"
+      ]
+    },
+    {
       "name": "L3Harris Technologies",
       "aliases": [
         "L3Harris"
@@ -2134,7 +2218,7 @@
       "name": "LAXIR"
     },
     {
-      "name": "Léger"
+      "name": "Lazard"
     },
     {
       "name": "LEGO"
@@ -2188,15 +2272,6 @@
       "name": "Lockheed Martin"
     },
     {
-      "name": "L'Oréal",
-      "aliases": [
-        "L'Oreal",
-        "LOreal",
-        "L'Oréal USA",
-        "L'Oreal USA"
-      ]
-    },
-    {
       "name": "Louisiana Blue"
     },
     {
@@ -2228,6 +2303,9 @@
     },
     {
       "name": "Lyft"
+    },
+    {
+      "name": "L\u00e9ger"
     },
     {
       "name": "M.C. Dean"
@@ -2372,6 +2450,9 @@
       "name": "MetLife"
     },
     {
+      "name": "MetOx International"
+    },
+    {
       "name": "Metropolitan Transportation Authority"
     },
     {
@@ -2486,9 +2567,6 @@
       "name": "MyEmployment"
     },
     {
-      "name": "Naïve"
-    },
-    {
       "name": "Nanopath"
     },
     {
@@ -2522,6 +2600,9 @@
       ]
     },
     {
+      "name": "Na\u00efve"
+    },
+    {
       "name": "NBCUniversal"
     },
     {
@@ -2529,6 +2610,9 @@
     },
     {
       "name": "Nebo"
+    },
+    {
+      "name": "Nebraska Medicine"
     },
     {
       "name": "Neighbor"
@@ -2540,6 +2624,9 @@
       "name": "NeoCognition"
     },
     {
+      "name": "NERv Technology Inc. D.B.A. FluidAI Medical"
+    },
+    {
       "name": "Netflix"
     },
     {
@@ -2547,6 +2634,9 @@
     },
     {
       "name": "Netsmart"
+    },
+    {
+      "name": "Neuberger Berman"
     },
     {
       "name": "Neuralink"
@@ -2987,6 +3077,9 @@
       "name": "Rainmaker"
     },
     {
+      "name": "Ralliant"
+    },
+    {
       "name": "Ramiel Capital"
     },
     {
@@ -3035,6 +3128,9 @@
       "name": "Rendezvous Robotics"
     },
     {
+      "name": "Renesas Electronics"
+    },
+    {
       "name": "Replit"
     },
     {
@@ -3048,6 +3144,9 @@
     },
     {
       "name": "ResponsiveAds"
+    },
+    {
+      "name": "Resultant"
     },
     {
       "name": "REV Robotics"
@@ -3078,6 +3177,9 @@
     },
     {
       "name": "Rippling"
+    },
+    {
+      "name": "Risepoint"
     },
     {
       "name": "Rivet Industries"
@@ -3125,6 +3227,9 @@
       "name": "ROCKWOOL Group"
     },
     {
+      "name": "Rodan Energy Solutions"
+    },
+    {
       "name": "Rothesay"
     },
     {
@@ -3147,6 +3252,9 @@
       "aliases": [
         "Raytheon"
       ]
+    },
+    {
+      "name": "Rubrik"
     },
     {
       "name": "Ryan Companies"
@@ -3401,6 +3509,9 @@
       "name": "Squarespace"
     },
     {
+      "name": "SRI International"
+    },
+    {
       "name": "Stand Together"
     },
     {
@@ -3473,6 +3584,9 @@
     },
     {
       "name": "Swift"
+    },
+    {
+      "name": "Symbotic"
     },
     {
       "name": "Symphony"
@@ -3574,6 +3688,9 @@
       ]
     },
     {
+      "name": "The Brattle Group"
+    },
+    {
       "name": "The Browser Company"
     },
     {
@@ -3629,6 +3746,9 @@
     },
     {
       "name": "Thomson Reuters"
+    },
+    {
+      "name": "Thrivent"
     },
     {
       "name": "thyssenkrupp"
@@ -3689,6 +3809,9 @@
     },
     {
       "name": "Trane Technologies"
+    },
+    {
+      "name": "Transamerica"
     },
     {
       "name": "Transcard Payments"
@@ -3766,6 +3889,9 @@
       ]
     },
     {
+      "name": "Udig"
+    },
+    {
       "name": "UHY"
     },
     {
@@ -3835,6 +3961,9 @@
       "name": "University System of New Hampshire"
     },
     {
+      "name": "Upbound Group"
+    },
+    {
       "name": "Upbring"
     },
     {
@@ -3851,6 +3980,9 @@
     },
     {
       "name": "Valstad"
+    },
+    {
+      "name": "Vanderlande Industries"
     },
     {
       "name": "Vanguard"
@@ -4018,6 +4150,9 @@
       "name": "Wells Fargo"
     },
     {
+      "name": "West Bend Insurance"
+    },
+    {
       "name": "Western & Southern Financial Group"
     },
     {
@@ -4034,6 +4169,9 @@
     },
     {
       "name": "WhiteWater Midstream"
+    },
+    {
+      "name": "William Blair"
     },
     {
       "name": "Williams Racing"
@@ -4067,6 +4205,9 @@
     },
     {
       "name": "WSP"
+    },
+    {
+      "name": "WTW"
     },
     {
       "name": "Xaira Therapeutics"
@@ -4108,6 +4249,9 @@
       "name": "Zettabyte"
     },
     {
+      "name": "Zimmer Biomet Holdings"
+    },
+    {
       "name": "Zions Bank"
     },
     {
@@ -4136,114 +4280,6 @@
     },
     {
       "name": "Zuru"
-    },
-    {
-      "name": "ASUS USA"
-    },
-    {
-      "name": "Achievers"
-    },
-    {
-      "name": "American Family Insurance Group"
-    },
-    {
-      "name": "Athene"
-    },
-    {
-      "name": "Axiom Space"
-    },
-    {
-      "name": "Belden"
-    },
-    {
-      "name": "Bot Auto"
-    },
-    {
-      "name": "CME Group"
-    },
-    {
-      "name": "CoBank"
-    },
-    {
-      "name": "Cogna"
-    },
-    {
-      "name": "DatologyAI"
-    },
-    {
-      "name": "Echelon Insights"
-    },
-    {
-      "name": "Flex"
-    },
-    {
-      "name": "Gemini"
-    },
-    {
-      "name": "Grow Financial Federal Credit Union"
-    },
-    {
-      "name": "Lazard"
-    },
-    {
-      "name": "MetOx International"
-    },
-    {
-      "name": "NERv Technology Inc. D.B.A. FluidAI Medical"
-    },
-    {
-      "name": "Risepoint"
-    },
-    {
-      "name": "Rubrik"
-    },
-    {
-      "name": "The Brattle Group"
-    },
-    {
-      "name": "Thrivent"
-    },
-    {
-      "name": "Transamerica"
-    },
-    {
-      "name": "WTW"
-    },
-    {
-      "name": "Acima"
-    },
-    {
-      "name": "American Heart Association"
-    },
-    {
-      "name": "Erie Insurance Group"
-    },
-    {
-      "name": "First Citizens BancShares"
-    },
-    {
-      "name": "Nebraska Medicine"
-    },
-    {
-      "name": "Renesas Electronics"
-    },
-    {
-      "name": "Resultant"
-    },
-    {
-      "name": "Rodan Energy Solutions"
-    },
-    {
-      "name": "SRI International"
-    },
-    {
-      "name": "Symbotic"
-    },
-    {
-      "name": "Upbound Group"
-    },
-    {
-      "name": "Zimmer Biomet Holdings"
     }
   ]
 }
