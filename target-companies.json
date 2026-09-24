@@ -726,6 +726,9 @@
       "name": "Celonis"
     },
     {
+      "name": "Cenovus Energy"
+    },
+    {
       "name": "Centene"
     },
     {
@@ -1511,6 +1514,9 @@
       "name": "Flexport"
     },
     {
+      "name": "Flow Traders"
+    },
+    {
       "name": "FNBO"
     },
     {
@@ -1527,6 +1533,9 @@
     },
     {
       "name": "Framatome"
+    },
+    {
+      "name": "Franklin Electric"
     },
     {
       "name": "Freddie Mac"
@@ -1797,6 +1806,9 @@
     },
     {
       "name": "Hitachi"
+    },
+    {
+      "name": "Hitachi Energy"
     },
     {
       "name": "Hiverge"
@@ -2221,6 +2233,9 @@
       "name": "Lazard"
     },
     {
+      "name": "L\u00e9ger"
+    },
+    {
       "name": "LEGO"
     },
     {
@@ -2303,9 +2318,6 @@
     },
     {
       "name": "Lyft"
-    },
-    {
-      "name": "L\u00e9ger"
     },
     {
       "name": "M.C. Dean"
@@ -2516,6 +2528,9 @@
       "name": "Momentive"
     },
     {
+      "name": "Mondelez International"
+    },
+    {
       "name": "MongoDB"
     },
     {
@@ -2567,6 +2582,9 @@
       "name": "MyEmployment"
     },
     {
+      "name": "Na\u00efve"
+    },
+    {
       "name": "Nanopath"
     },
     {
@@ -2598,9 +2616,6 @@
       "aliases": [
         "Navy Federal Credit Union"
       ]
-    },
-    {
-      "name": "Na\u00efve"
     },
     {
       "name": "NBCUniversal"
@@ -2969,6 +2984,9 @@
       "name": "Postman"
     },
     {
+      "name": "Prairie View A&M University"
+    },
+    {
       "name": "Praytell"
     },
     {
@@ -3066,6 +3084,9 @@
     },
     {
       "name": "QuEra Computing"
+    },
+    {
+      "name": "Qumulo"
     },
     {
       "name": "Radix Trading"
@@ -3338,6 +3359,9 @@
       "name": "SDSU Research Foundation"
     },
     {
+      "name": "SeatGeek"
+    },
+    {
       "name": "SECURE"
     },
     {
@@ -3459,6 +3483,9 @@
     },
     {
       "name": "Somerce"
+    },
+    {
+      "name": "Sonos"
     },
     {
       "name": "Sony"
@@ -3674,6 +3701,9 @@
     },
     {
       "name": "Texas A&M International University"
+    },
+    {
+      "name": "Texas A&M University System"
     },
     {
       "name": "Texas Instruments"
@@ -4241,6 +4271,9 @@
     },
     {
       "name": "Zaber Technologies"
+    },
+    {
+      "name": "Zekelman Industries"
     },
     {
       "name": "Zello"
