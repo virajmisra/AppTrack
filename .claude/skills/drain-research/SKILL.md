@@ -16,8 +16,9 @@ Both were decided deliberately on 2026-09-15. Do not relitigate them without say
 
 **This routine never writes a tier.** Ready now / Target / Reach is a judgement about one person's
 preparation against one loop, and a scheduled job is not a person. The consequence is accepted: the
-routine alone can never light up anybody's Opportunity column. Ratings come from each user's own
-resume assessment, later and separately.
+routine alone can never light up anybody's Opportunity column. Ratings come from the per-user tier
+judgement in `ROLLOUT.md` task 10, which reads the research this routine publishes. That is why step
+6 reports which pairs became ratable: research a user cannot see as a tier has not finished its job.
 
 **The `general` layer is drained before anything role-specific.** One company-level record serves
 every discipline at once and is the cheaper half to research. Measured on 2026-09-15: 318 distinct
@@ -83,15 +84,35 @@ curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business
 Name the fields even here. Without `families` the route falls back to the **caller's own** profile,
 which for the owner's token is `software` — the one backlog this routine does not exist to fill.
 
-## 2. Then the role-specific gaps, widest field first
+## 2. Then the role-specific gaps, weighted by who is waiting on them
+
+The role layer is what a tier is judged against. A company that has only a `general` record is
+still a gap here, because the company level describes the applicant tracking system and the
+timeline, not what the discipline's rounds test. The route already counts it that way.
+
+Work the families real users hold, not fields in the abstract. Read them from the profiles, leaving
+out `software`, which `hourly-check` drains from the owner's own feed:
 
 ```bash
-curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=supply-chain,business,mechanical&limit=25" | jq -r \
-  '.gaps[] | "\(.company)\t\(.roleFamily)\t\(.postingCount)"'
+scripts/db.sh 'profiles?onboarded_at=not.is.null&select=id,role_families&order=id' \
+  | jq -r '[.[].role_families[]] | map(select(. != "software")) | group_by(.) | map("\(.[0])\t\(length)") | .[]'
 ```
 
-The list arrives sorted by how many postings sit behind each pair, so working top-down answers the
-most postings per unit of research. Do not reorder it by company name or familiarity.
+That prints each family and how many users hold it. Ask for exactly those families, then weight
+each pair by `postingCount × users holding the family`. A pair behind three postings that two
+mechanical users both see outranks one behind four postings that a single user sees. A family no
+user holds is not asked for at all.
+
+```bash
+# USERS is the family→user-count map from the command above, as JSON, for example:
+USERS='{"mechanical":2,"business":2,"supply-chain":1}'
+curl -s "${AUTH[@]}" "$APPTRACK/api/research/gaps?families=$(jq -r 'keys | join(",")' <<<"$USERS")&limit=200" \
+  | jq -r --argjson u "$USERS" \
+    '.gaps | map(. + {weight: (.postingCount * $u[.roleFamily])}) | sort_by(-.weight, .company, .roleFamily)
+     | .[:25][] | "\(.company)\t\(.roleFamily)\t\(.postingCount)\t\(.weight)"'
+```
+
+Do not reorder the result by company name or familiarity.
 
 ## 3. Research each one for real
 
@@ -137,7 +158,8 @@ next reader cannot tell a guess from a finding. A run that researched 20 compani
 should report 13 and stop. Never pad to hit the cap.
 
 Close by reporting: how many gaps were listed, how many were researched, how many were published,
-how many were left because nothing credible was found, and roughly how many remain.
+how many were left because nothing credible was found, and roughly how many remain. Then list the
+role-layer pairs you published, as described in step 6.
 
 ## 5. Check the backlog is actually shrinking
 
@@ -151,6 +173,23 @@ records and saw the role-layer total fall as well is reporting something you did
 
 Both numbers should fall run over run. If one does not, something is being researched and rejected
 silently — check the `PUT` responses rather than assuming the write landed.
+
+## 6. Hand the new pairs to the tier step
+
+Every role-layer record you published makes one (company, role family) pair ratable for each user
+who holds that family. End the run with that list, one line per pair, naming the users it now
+affects:
+
+```
+KLA	mechanical	2 users
+Acuity	business	2 users
+```
+
+General-layer records do not belong on this list. A tier judged against the company level alone
+would rate readiness against the applicant tracking system rather than the loop.
+
+This routine still writes no tier. The list is the input to the per-user tier judgement, so new
+research turns into a visible rating instead of waiting for someone to notice it.
 
 ## Scheduling
 
