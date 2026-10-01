@@ -7,6 +7,9 @@
       "name": "1X"
     },
     {
+      "name": "21Shares"
+    },
+    {
       "name": "3M"
     },
     {
@@ -23,6 +26,9 @@
     },
     {
       "name": "ABB"
+    },
+    {
+      "name": "Abbott"
     },
     {
       "name": "AbbVie"
@@ -351,6 +357,9 @@
       "name": "AspenTech"
     },
     {
+      "name": "Assurant"
+    },
+    {
       "name": "Astera"
     },
     {
@@ -603,6 +612,9 @@
       "name": "Bosch Home Comfort"
     },
     {
+      "name": "Bose"
+    },
+    {
       "name": "Boston Consulting Group",
       "aliases": [
         "BCG"
@@ -712,6 +724,9 @@
       "aliases": [
         "Capital One Financial"
       ]
+    },
+    {
+      "name": "Capstone Investment Advisors"
     },
     {
       "name": "Capula"
@@ -1033,6 +1048,9 @@
       "name": "CTGT"
     },
     {
+      "name": "Cummins"
+    },
+    {
       "name": "Cushman & Wakefield"
     },
     {
@@ -1083,6 +1101,9 @@
     },
     {
       "name": "Danaher"
+    },
+    {
+      "name": "Dandy"
     },
     {
       "name": "Databricks"
@@ -1305,6 +1326,9 @@
     },
     {
       "name": "Eluvio"
+    },
+    {
+      "name": "Ema"
     },
     {
       "name": "EMC Insurance"
@@ -2302,6 +2326,9 @@
       "name": "Lazard"
     },
     {
+      "name": "Life Fitness"
+    },
+    {
       "name": "L\u00e9ger"
     },
     {
@@ -2654,6 +2681,9 @@
       "name": "Multiply Labs"
     },
     {
+      "name": "Muon Space"
+    },
+    {
       "name": "Muru"
     },
     {
@@ -2960,6 +2990,9 @@
       "name": "Parsons"
     },
     {
+      "name": "Patch My PC"
+    },
+    {
       "name": "PathAI"
     },
     {
@@ -3174,6 +3207,9 @@
     },
     {
       "name": "Quantinuum"
+    },
+    {
+      "name": "Quantum Signal AI"
     },
     {
       "name": "QuEra Computing"
