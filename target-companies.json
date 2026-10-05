@@ -192,6 +192,9 @@
       "name": "American Airlines"
     },
     {
+      "name": "American Bankers Association"
+    },
+    {
       "name": "American Century Investments"
     },
     {
@@ -310,6 +313,9 @@
     },
     {
       "name": "Aramco Americas"
+    },
+    {
+      "name": "Arc"
     },
     {
       "name": "Arch Capital Group"
@@ -508,6 +514,9 @@
     },
     {
       "name": "Belvedere Trading"
+    },
+    {
+      "name": "Benjamin Moore"
     },
     {
       "name": "Berkshire Grey"
@@ -994,6 +1003,9 @@
       "name": "Core & Main"
     },
     {
+      "name": "Corgan"
+    },
+    {
       "name": "Corning"
     },
     {
@@ -1034,6 +1046,9 @@
     },
     {
       "name": "Cresta"
+    },
+    {
+      "name": "CRG Defense"
     },
     {
       "name": "Crowe"
@@ -1107,6 +1122,9 @@
     },
     {
       "name": "Databricks"
+    },
+    {
+      "name": "Datacor"
     },
     {
       "name": "Datadog"
@@ -1199,6 +1217,9 @@
       "name": "Diversified Automation"
     },
     {
+      "name": "Diversified Energy"
+    },
+    {
       "name": "Dmg Media"
     },
     {
@@ -1233,6 +1254,9 @@
     },
     {
       "name": "Draper"
+    },
+    {
+      "name": "DreamWorks Animation"
     },
     {
       "name": "DriveTime"
@@ -1314,6 +1338,9 @@
       "aliases": [
         "EA"
       ]
+    },
+    {
+      "name": "Elevance Health"
     },
     {
       "name": "Elire"
@@ -1613,6 +1640,9 @@
       "name": "Freeform"
     },
     {
+      "name": "Fresenius Medical Care"
+    },
+    {
       "name": "Frontier Health"
     },
     {
@@ -1644,6 +1674,9 @@
     },
     {
       "name": "Gartner"
+    },
+    {
+      "name": "Gas South"
     },
     {
       "name": "GCI"
@@ -1742,6 +1775,9 @@
       "name": "GitLab"
     },
     {
+      "name": "Glean"
+    },
+    {
       "name": "GlobalFoundries"
     },
     {
@@ -1767,6 +1803,9 @@
     },
     {
       "name": "GovSignals"
+    },
+    {
+      "name": "Graco"
     },
     {
       "name": "Grafana Labs"
@@ -1839,6 +1878,9 @@
     },
     {
       "name": "HARMAN"
+    },
+    {
+      "name": "Harvey"
     },
     {
       "name": "HashiCorp"
@@ -1929,6 +1971,9 @@
     },
     {
       "name": "Hormel Foods"
+    },
+    {
+      "name": "Houlihan Lokey"
     },
     {
       "name": "Howard University"
@@ -2597,6 +2642,9 @@
       "name": "Millennium"
     },
     {
+      "name": "Mindex"
+    },
+    {
       "name": "Mindsmith"
     },
     {
@@ -2625,6 +2673,9 @@
     },
     {
       "name": "Moderna"
+    },
+    {
+      "name": "Mohawk"
     },
     {
       "name": "Moment Energy"
@@ -2735,6 +2786,9 @@
       "name": "NCR Voyix"
     },
     {
+      "name": "Nebius"
+    },
+    {
       "name": "Nebo"
     },
     {
@@ -2769,6 +2823,9 @@
     },
     {
       "name": "Neuralink"
+    },
+    {
+      "name": "New York Mets"
     },
     {
       "name": "Newrez"
@@ -2814,6 +2871,9 @@
     },
     {
       "name": "Nordstrom"
+    },
+    {
+      "name": "Normal Computing"
     },
     {
       "name": "North American Construction Group"
@@ -2978,7 +3038,13 @@
       "name": "Palo Alto Networks"
     },
     {
+      "name": "Palomar Holdings"
+    },
+    {
       "name": "Panasonic Holdings"
+    },
+    {
+      "name": "Pangram Labs"
     },
     {
       "name": "Paragon"
@@ -3131,6 +3197,9 @@
       "name": "Primetals Technologies"
     },
     {
+      "name": "Primient"
+    },
+    {
       "name": "Principal Financial Group"
     },
     {
@@ -3272,6 +3341,9 @@
       "name": "RegDesk"
     },
     {
+      "name": "Regeneron Pharmaceuticals"
+    },
+    {
       "name": "Regions Bank"
     },
     {
@@ -3312,6 +3384,9 @@
     },
     {
       "name": "Revel"
+    },
+    {
+      "name": "Revise Robotics"
     },
     {
       "name": "Revvity"
@@ -3387,6 +3462,9 @@
     },
     {
       "name": "Rodan Energy Solutions"
+    },
+    {
+      "name": "Rolls-Royce"
     },
     {
       "name": "Rothesay"
@@ -3473,6 +3551,9 @@
       "name": "Saronic"
     },
     {
+      "name": "SAS"
+    },
+    {
       "name": "Savannah River National Laboratory"
     },
     {
@@ -3495,6 +3576,9 @@
     },
     {
       "name": "SCOR"
+    },
+    {
+      "name": "Scout Clean Energy"
     },
     {
       "name": "SDSU Research Foundation"
@@ -3561,6 +3645,9 @@
     },
     {
       "name": "SightCall"
+    },
+    {
+      "name": "Sikich"
     },
     {
       "name": "SimIS"
@@ -3701,6 +3788,9 @@
       "name": "State Farm"
     },
     {
+      "name": "State of North Carolina"
+    },
+    {
       "name": "Steel Dynamics"
     },
     {
@@ -3779,6 +3869,9 @@
     },
     {
       "name": "Syska Hennessy Group"
+    },
+    {
+      "name": "Systems Planning and Analysis"
     },
     {
       "name": "T-Mobile"
@@ -4177,6 +4270,9 @@
       "name": "Vaxcyte"
     },
     {
+      "name": "VaynerMedia"
+    },
+    {
       "name": "Veeam Software"
     },
     {
@@ -4391,6 +4487,9 @@
     },
     {
       "name": "WTW"
+    },
+    {
+      "name": "xAI"
     },
     {
       "name": "Xaira Therapeutics"
