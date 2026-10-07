@@ -117,7 +117,7 @@ export function PostingsExplorer({
         <div className="relative w-full sm:w-64">
           <Input
             type="search"
-            placeholder="Search company or title…"
+            placeholder="Search company, title or location…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search postings"

@@ -70,8 +70,9 @@ export function buildPostingView(
 ): PostingView {
   const { tiers, newOnly, topPicksOnly, query, showHidden } = state;
 
+  // Location is matched as the row renders it, so "remote" or "new york" finds what's on screen.
   const matchesQuery = (p: PostingRowData) =>
-    !query || `${p.company} ${p.title}`.toLowerCase().includes(query);
+    !query || `${p.company} ${p.title} ${p.location ?? ""}`.toLowerCase().includes(query);
   // An empty selection is "no tier constraint", not "no tiers".
   const matchesTier = (p: PostingRowData) => tiers.size === 0 || tiers.has(p.interviewFit);
   const matchesNew = (p: PostingRowData) => !newOnly || newIds.has(p.id);

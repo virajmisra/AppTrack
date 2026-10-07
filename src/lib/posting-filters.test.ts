@@ -15,14 +15,15 @@ function row(
   interviewFit: InterviewFit,
   daysAgo: number,
   hidden = false,
-  topPick: PostingRowData["topPick"] = null
+  topPick: PostingRowData["topPick"] = null,
+  location: string | null = "Remote in USA"
 ): PostingRowData {
   return {
     id,
     company,
     title,
     url: `https://example.com/${id}`,
-    location: "Remote in USA",
+    location,
     payRangeText: null,
     postedTs: NOW - daysAgo * DAY,
     approximate: false,
@@ -45,7 +46,7 @@ const POSTINGS: PostingRowData[] = [
     rank: 2,
     why: "Full-stack React work the Express internship already evidences.",
   }),
-  row("6", "Tokyo Electron", "Automation Developer/Analyst Intern", "unrated", 9),
+  row("6", "Tokyo Electron", "Automation Developer/Analyst Intern", "unrated", 9, false, null, "Austin, TX"),
   row("7", "Cox", "Data Scientist Intern", "ready_now", 20, true),
 ];
 
@@ -127,6 +128,11 @@ test("search matches company and title, case-insensitively", () => {
   assert.equal(view({ query: "tokyo electron" }).shownCount, 1);
   assert.equal(view({ query: "data scientist" }).shownCount, 0, "hidden rows stay out");
   assert.equal(view({ query: "forecasting" }).shownCount, 1);
+});
+
+test("search matches location too", () => {
+  assert.equal(view({ query: "austin" }).shownCount, 1);
+  assert.equal(view({ query: "remote in usa" }).shownCount, 5, "every other visible row is remote");
 });
 
 test("hidden postings are excluded from rows and counts until the toggle is on", () => {
