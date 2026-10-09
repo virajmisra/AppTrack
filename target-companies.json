@@ -16,6 +16,9 @@
       "name": "4AG Robotics"
     },
     {
+      "name": "7-Eleven"
+    },
+    {
       "name": "A Thinking Ape"
     },
     {
@@ -136,6 +139,9 @@
       "name": "Allegheny County"
     },
     {
+      "name": "Allegro MicroSystems"
+    },
+    {
       "name": "Allen Control Systems"
     },
     {
@@ -205,6 +211,9 @@
     },
     {
       "name": "American Century Investments"
+    },
+    {
+      "name": "American Electric Power"
     },
     {
       "name": "American Enterprise Institute"
@@ -480,6 +489,9 @@
       "name": "AXQ Capital"
     },
     {
+      "name": "Badger Meter"
+    },
+    {
       "name": "BAE Systems"
     },
     {
@@ -511,6 +523,9 @@
     },
     {
       "name": "Barrios"
+    },
+    {
+      "name": "Barry-Wehmiller"
     },
     {
       "name": "Base Power"
@@ -694,6 +709,12 @@
     },
     {
       "name": "Brio Water Technology"
+    },
+    {
+      "name": "Bristol Myers Squibb",
+      "aliases": [
+        "Bristol-Myers Squibb"
+      ]
     },
     {
       "name": "British Columbia Investment"
@@ -911,6 +932,12 @@
     },
     {
       "name": "Citizens Financial Group"
+    },
+    {
+      "name": "City and County of Denver",
+      "aliases": [
+        "Denver"
+      ]
     },
     {
       "name": "City of Baltimore"
@@ -1772,6 +1799,9 @@
       "name": "Gemini"
     },
     {
+      "name": "GenBio AI"
+    },
+    {
       "name": "Genentech"
     },
     {
@@ -1908,6 +1938,9 @@
     },
     {
       "name": "Guardian Life"
+    },
+    {
+      "name": "GuidePoint Security"
     },
     {
       "name": "GuideStone"
@@ -2313,6 +2346,9 @@
       ]
     },
     {
+      "name": "Johnson Controls"
+    },
+    {
       "name": "Johnson Electric"
     },
     {
@@ -2479,6 +2515,9 @@
       "name": "Legrand"
     },
     {
+      "name": "Lendable"
+    },
+    {
       "name": "LexisNexis Risk Solutions"
     },
     {
@@ -2576,6 +2615,9 @@
     },
     {
       "name": "M.C. Dean"
+    },
+    {
+      "name": "Mach9"
     },
     {
       "name": "Mackenzie Investments"
@@ -2798,6 +2840,9 @@
       "name": "Moderna"
     },
     {
+      "name": "Modernizing Medicine"
+    },
+    {
       "name": "Mohawk"
     },
     {
@@ -2847,6 +2892,12 @@
     },
     {
       "name": "MSA Safety"
+    },
+    {
+      "name": "MUFG",
+      "aliases": [
+        "Mitsubishi UFG"
+      ]
     },
     {
       "name": "Mujin"
@@ -3186,6 +3237,9 @@
     },
     {
       "name": "Pangram Labs"
+    },
+    {
+      "name": "Papa John's"
     },
     {
       "name": "Paragon"
@@ -3758,6 +3812,9 @@
       "name": "Semtech"
     },
     {
+      "name": "Sensata"
+    },
+    {
       "name": "Sentinel Technologies"
     },
     {
@@ -3945,6 +4002,12 @@
     },
     {
       "name": "Stand Together"
+    },
+    {
+      "name": "Standard Aero",
+      "aliases": [
+        "StandardAero"
+      ]
     },
     {
       "name": "Stanley Black & Decker"
@@ -4498,6 +4561,9 @@
       "name": "Vermeer"
     },
     {
+      "name": "Vertex Pharmaceuticals"
+    },
+    {
       "name": "Vertiv"
     },
     {
@@ -4508,6 +4574,9 @@
     },
     {
       "name": "Viam"
+    },
+    {
+      "name": "Viget"
     },
     {
       "name": "Viking Global"
@@ -4673,6 +4742,9 @@
     },
     {
       "name": "Workshop"
+    },
+    {
+      "name": "WSFS Bank"
     },
     {
       "name": "WSP"
