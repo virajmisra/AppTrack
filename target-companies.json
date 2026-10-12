@@ -888,6 +888,9 @@
       "name": "Chicago Trading Company"
     },
     {
+      "name": "CHS"
+    },
+    {
       "name": "Church & Dwight"
     },
     {
@@ -1410,6 +1413,9 @@
     },
     {
       "name": "Ekimetrics"
+    },
+    {
+      "name": "Elanco"
     },
     {
       "name": "Elastic"
@@ -1976,6 +1982,9 @@
       "name": "Happyrobot"
     },
     {
+      "name": "Harbinger Motors"
+    },
+    {
       "name": "HARMAN"
     },
     {
@@ -2467,6 +2476,9 @@
       "name": "Kroger"
     },
     {
+      "name": "Kyndryl"
+    },
+    {
       "name": "L'Or\u00e9al",
       "aliases": [
         "L'Oreal",
@@ -2578,6 +2590,9 @@
       "name": "Lockheed Martin"
     },
     {
+      "name": "Loram"
+    },
+    {
       "name": "Louisiana Blue"
     },
     {
@@ -2627,6 +2642,9 @@
     },
     {
       "name": "Magna"
+    },
+    {
+      "name": "Magnet Forensics"
     },
     {
       "name": "Magnite"
@@ -2760,6 +2778,9 @@
     },
     {
       "name": "METECS"
+    },
+    {
+      "name": "Meter"
     },
     {
       "name": "MetLife"
@@ -3569,6 +3590,9 @@
       "name": "Republic Airways"
     },
     {
+      "name": "Resource Innovations"
+    },
+    {
       "name": "RESPEC"
     },
     {
@@ -3726,6 +3750,9 @@
     },
     {
       "name": "Sage"
+    },
+    {
+      "name": "SageSure"
     },
     {
       "name": "SAIC"
@@ -4028,6 +4055,9 @@
       "name": "State of North Carolina"
     },
     {
+      "name": "State of Wisconsin Investment Board"
+    },
+    {
       "name": "Steel Dynamics"
     },
     {
@@ -4157,6 +4187,9 @@
     },
     {
       "name": "Tencent"
+    },
+    {
+      "name": "Tenet3"
     },
     {
       "name": "Tenstorrent"
@@ -4652,6 +4685,9 @@
     },
     {
       "name": "Watts Water"
+    },
+    {
+      "name": "Wawa"
     },
     {
       "name": "Wayfair"
