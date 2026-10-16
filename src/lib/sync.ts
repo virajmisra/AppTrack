@@ -191,7 +191,7 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
         // Signals are what gets stored; `is_eligible` is derived from them for the default
         // profile and kept only so the 0005 partial index and the backfill script keep working.
         // The display layer reads the signals against each profile instead — see migration 0008.
-        const signals = detectEligibilitySignals(descriptionText);
+        const signals = detectEligibilitySignals(descriptionText, row.title);
         const { eligible, reason } = isEligibleFor(signals);
         if (!eligible) ineligibleCount++;
 
