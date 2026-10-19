@@ -46,6 +46,9 @@
       "name": "Abundant"
     },
     {
+      "name": "Acadian Asset Management"
+    },
+    {
       "name": "Acceldata"
     },
     {
@@ -56,6 +59,9 @@
     },
     {
       "name": "Acima"
+    },
+    {
+      "name": "Acron Aviation"
     },
     {
       "name": "Acuity"
@@ -74,6 +80,9 @@
     },
     {
       "name": "Advanced Robotics for Manufacturing"
+    },
+    {
+      "name": "AECOM"
     },
     {
       "name": "AEG"
@@ -98,6 +107,12 @@
     },
     {
       "name": "AfterQuery"
+    },
+    {
+      "name": "AGCO"
+    },
+    {
+      "name": "AgZen"
     },
     {
       "name": "AIG"
@@ -148,6 +163,9 @@
       "name": "Allegheny County"
     },
     {
+      "name": "Allegion"
+    },
+    {
       "name": "Allegro MicroSystems"
     },
     {
@@ -155,6 +173,9 @@
     },
     {
       "name": "Alliance Laundry Systems"
+    },
+    {
+      "name": "Alliaxis"
     },
     {
       "name": "Allied Solutions"
@@ -179,6 +200,9 @@
     },
     {
       "name": "Altar'd State"
+    },
+    {
+      "name": "Altera"
     },
     {
       "name": "Altice USA"
@@ -261,6 +285,9 @@
       "name": "AMI"
     },
     {
+      "name": "Amperesand"
+    },
+    {
       "name": "Ampersand"
     },
     {
@@ -285,10 +312,16 @@
       "name": "Anduril"
     },
     {
+      "name": "Angel City"
+    },
+    {
       "name": "AngloGold Ashanti"
     },
     {
       "name": "Anheuser-Busch"
+    },
+    {
+      "name": "Ann & Robert H. Lurie Children\u2019s Hospital of Chicago"
     },
     {
       "name": "Antares Nuclear"
@@ -298,6 +331,9 @@
     },
     {
       "name": "Anthropic"
+    },
+    {
+      "name": "Aon"
     },
     {
       "name": "Apera AI"
@@ -417,6 +453,9 @@
       "name": "Associated Bank"
     },
     {
+      "name": "Assort Health"
+    },
+    {
       "name": "Assurant"
     },
     {
@@ -430,6 +469,9 @@
     },
     {
       "name": "AstraZeneca"
+    },
+    {
+      "name": "Astreya"
     },
     {
       "name": "Astrion"
@@ -504,6 +546,9 @@
       "name": "Axon"
     },
     {
+      "name": "Axos Bank"
+    },
+    {
       "name": "AXQ Capital"
     },
     {
@@ -558,6 +603,9 @@
       "name": "Bass Pro Shops"
     },
     {
+      "name": "BC Pensions"
+    },
+    {
       "name": "BDC Venture Capital"
     },
     {
@@ -571,6 +619,9 @@
     },
     {
       "name": "Bee Sweet Citrus"
+    },
+    {
+      "name": "Behaviour Interactive"
     },
     {
       "name": "Belden"
@@ -690,6 +741,9 @@
       "name": "BorgWarner"
     },
     {
+      "name": "Bosch"
+    },
+    {
       "name": "Bosch Home Comfort"
     },
     {
@@ -709,6 +763,9 @@
     },
     {
       "name": "BP"
+    },
+    {
+      "name": "Brain Co."
     },
     {
       "name": "Brandeis University"
@@ -754,6 +811,9 @@
     },
     {
       "name": "Business Insider"
+    },
+    {
+      "name": "Businessolver"
     },
     {
       "name": "By Light Professional IT Services"
@@ -852,6 +912,9 @@
       "name": "Caterpillar"
     },
     {
+      "name": "Cboe Global Markets"
+    },
+    {
       "name": "CCC Intelligent Solutions"
     },
     {
@@ -876,16 +939,28 @@
       "name": "Centific"
     },
     {
+      "name": "CenturyLink"
+    },
+    {
       "name": "Cerebras"
     },
     {
       "name": "Cerity Partners"
     },
     {
+      "name": "Certara"
+    },
+    {
       "name": "CesiumAstro"
     },
     {
+      "name": "Chainlink Labs"
+    },
+    {
       "name": "Chamberlain Group"
+    },
+    {
+      "name": "ChargePoint"
     },
     {
       "name": "Charles Schwab",
@@ -954,6 +1029,9 @@
       "name": "Citadel Securities"
     },
     {
+      "name": "Citco"
+    },
+    {
       "name": "Citi",
       "aliases": [
         "Citigroup",
@@ -983,6 +1061,9 @@
     },
     {
       "name": "Cl\u0113nera"
+    },
+    {
+      "name": "Clera"
     },
     {
       "name": "Clerkie"
@@ -1016,6 +1097,9 @@
     },
     {
       "name": "CME Group"
+    },
+    {
+      "name": "CMS Energy"
     },
     {
       "name": "CNO Financial Group"
@@ -1052,6 +1136,9 @@
     },
     {
       "name": "Commercial Metals"
+    },
+    {
+      "name": "Commonwealth Fusion Systems"
     },
     {
       "name": "Commure"
@@ -1139,6 +1226,9 @@
     },
     {
       "name": "Courier Health"
+    },
+    {
+      "name": "CoverMyMeds"
     },
     {
       "name": "Covestro"
@@ -1244,6 +1334,9 @@
       "name": "Datadog"
     },
     {
+      "name": "DataRobot"
+    },
+    {
       "name": "DatologyAI"
     },
     {
@@ -1317,6 +1410,9 @@
     },
     {
       "name": "Dick's Sporting Goods"
+    },
+    {
+      "name": "DiDi Global"
     },
     {
       "name": "DimeHealth AI"
@@ -1595,7 +1691,13 @@
       "name": "Eurofins"
     },
     {
+      "name": "Eurostar International"
+    },
+    {
       "name": "EV Realty"
+    },
+    {
+      "name": "Evercore"
     },
     {
       "name": "Eversource Energy"
@@ -1640,6 +1742,9 @@
       "name": "Facility Solutions Group"
     },
     {
+      "name": "Faculte"
+    },
+    {
       "name": "Faire"
     },
     {
@@ -1682,6 +1787,9 @@
       "name": "Fidelity National Information Services"
     },
     {
+      "name": "Field AI"
+    },
+    {
       "name": "Fifth Third Bank"
     },
     {
@@ -1689,6 +1797,9 @@
     },
     {
       "name": "Figure"
+    },
+    {
+      "name": "Figure AI"
     },
     {
       "name": "Filtration Group"
@@ -1776,6 +1887,9 @@
     },
     {
       "name": "Frontier Health"
+    },
+    {
+      "name": "FSH Technologies"
     },
     {
       "name": "FTI Consulting"
@@ -1910,6 +2024,9 @@
       "name": "Geotab"
     },
     {
+      "name": "Gilead Sciences"
+    },
+    {
       "name": "GitLab"
     },
     {
@@ -1929,6 +2046,9 @@
     },
     {
       "name": "GoMaterials"
+    },
+    {
+      "name": "Goodlord"
     },
     {
       "name": "Google",
@@ -1968,6 +2088,9 @@
     },
     {
       "name": "Gritt Robotics Inc"
+    },
+    {
+      "name": "Groma"
     },
     {
       "name": "Groq"
@@ -2042,6 +2165,9 @@
       "name": "HCSC"
     },
     {
+      "name": "Healthpeak Properties"
+    },
+    {
       "name": "Hearst"
     },
     {
@@ -2075,6 +2201,9 @@
       "name": "HEXAWARE"
     },
     {
+      "name": "HeyGen"
+    },
+    {
       "name": "HF Sinclair"
     },
     {
@@ -2085,6 +2214,9 @@
     },
     {
       "name": "Highmark Health"
+    },
+    {
+      "name": "Hilb Group"
     },
     {
       "name": "Hilton Worldwide"
@@ -2309,6 +2441,9 @@
       "name": "IntelliGenesis"
     },
     {
+      "name": "Interac"
+    },
+    {
       "name": "Interco"
     },
     {
@@ -2338,6 +2473,9 @@
     },
     {
       "name": "Intuitive Surgical"
+    },
+    {
+      "name": "Inversion Space"
     },
     {
       "name": "Invesco"
@@ -2431,6 +2569,9 @@
       "name": "Junior AI"
     },
     {
+      "name": "Juniper Networks"
+    },
+    {
       "name": "k-ID"
     },
     {
@@ -2450,6 +2591,9 @@
     },
     {
       "name": "Kensho"
+    },
+    {
+      "name": "Kensington"
     },
     {
       "name": "Kepler Communications"
@@ -2474,6 +2618,9 @@
     },
     {
       "name": "Kinder Morgan"
+    },
+    {
+      "name": "KION Group"
     },
     {
       "name": "KKR"
@@ -2536,7 +2683,13 @@
       "name": "LabCorp"
     },
     {
+      "name": "Lake Michigan Credit Union"
+    },
+    {
       "name": "Lamb Weston"
+    },
+    {
+      "name": "Laminar"
     },
     {
       "name": "Land O'Lakes"
@@ -2567,6 +2720,9 @@
     },
     {
       "name": "Lendable"
+    },
+    {
+      "name": "Leonardo"
     },
     {
       "name": "LexisNexis Risk Solutions"
@@ -2617,7 +2773,13 @@
       "name": "Lila Sciences"
     },
     {
+      "name": "Linea Energy"
+    },
+    {
       "name": "LinkedIn"
+    },
+    {
+      "name": "Live Nation Entertainment"
     },
     {
       "name": "Live Oak Bank"
@@ -2663,6 +2825,9 @@
     },
     {
       "name": "Lutron Electronics"
+    },
+    {
+      "name": "LUZCO TECHNOLOGIES LLC"
     },
     {
       "name": "Lyft"
@@ -2990,6 +3155,9 @@
       "name": "Nash"
     },
     {
+      "name": "National Bank of Canada"
+    },
+    {
       "name": "National Information Solutions Cooperative"
     },
     {
@@ -3170,6 +3338,9 @@
       "name": "Nucor"
     },
     {
+      "name": "Nutanix"
+    },
+    {
       "name": "nVent"
     },
     {
@@ -3269,6 +3440,9 @@
       "name": "Ovintiv"
     },
     {
+      "name": "PA Consulting"
+    },
+    {
       "name": "Paccar"
     },
     {
@@ -3320,6 +3494,9 @@
       "name": "PathAI"
     },
     {
+      "name": "Pattern"
+    },
+    {
       "name": "PayPal"
     },
     {
@@ -3327,6 +3504,9 @@
     },
     {
       "name": "Peak Energy"
+    },
+    {
+      "name": "Pebl"
     },
     {
       "name": "Pella"
@@ -3389,6 +3569,12 @@
       "name": "Phonic"
     },
     {
+      "name": "Physical Intelligence"
+    },
+    {
+      "name": "Physical Reasoning"
+    },
+    {
       "name": "Pilot Company"
     },
     {
@@ -3408,6 +3594,9 @@
     },
     {
       "name": "Plastipak"
+    },
+    {
+      "name": "Plexus"
     },
     {
       "name": "PNC Financial Services",
@@ -3635,6 +3824,9 @@
       "name": "Republic Airways"
     },
     {
+      "name": "Research Innovations"
+    },
+    {
       "name": "Resource Innovations"
     },
     {
@@ -3675,6 +3867,9 @@
     },
     {
       "name": "Rho"
+    },
+    {
+      "name": "Rhombus"
     },
     {
       "name": "Ridgeline"
@@ -3731,6 +3926,9 @@
       "name": "Rockefeller Capital Management"
     },
     {
+      "name": "Rocket Companies"
+    },
+    {
       "name": "Rocket Lab USA"
     },
     {
@@ -3758,6 +3956,9 @@
       ]
     },
     {
+      "name": "Royal Caribbean Group"
+    },
+    {
       "name": "RRS Group"
     },
     {
@@ -3774,6 +3975,9 @@
     },
     {
       "name": "Rugged Robotics"
+    },
+    {
+      "name": "Ryan"
     },
     {
       "name": "Ryan Companies"
@@ -3947,6 +4151,9 @@
       "name": "Sigma Computing"
     },
     {
+      "name": "Signify"
+    },
+    {
       "name": "Signifyd"
     },
     {
@@ -4013,6 +4220,9 @@
       "name": "Solidigm"
     },
     {
+      "name": "Solink"
+    },
+    {
       "name": "SoloPulse"
     },
     {
@@ -4023,6 +4233,9 @@
     },
     {
       "name": "Sony"
+    },
+    {
+      "name": "Sony Pictures Entertainment"
     },
     {
       "name": "Sorting Robotics"
@@ -4073,6 +4286,9 @@
       "name": "Squarespace"
     },
     {
+      "name": "SRC, Inc"
+    },
+    {
       "name": "SRI International"
     },
     {
@@ -4095,6 +4311,9 @@
     },
     {
       "name": "StarSling"
+    },
+    {
+      "name": "State Affairs"
     },
     {
       "name": "State Employees' Credit Union"
@@ -4186,6 +4405,9 @@
       "name": "Syngenta Group"
     },
     {
+      "name": "Synopsys"
+    },
+    {
       "name": "Sysco"
     },
     {
@@ -4253,6 +4475,9 @@
     },
     {
       "name": "Terranox AI"
+    },
+    {
+      "name": "Tesco"
     },
     {
       "name": "Tesla"
@@ -4444,6 +4669,9 @@
       "name": "Trimble"
     },
     {
+      "name": "Truist"
+    },
+    {
       "name": "TRUMPF"
     },
     {
@@ -4621,6 +4849,9 @@
       "name": "Vendelux"
     },
     {
+      "name": "Veolia"
+    },
+    {
       "name": "Vercel"
     },
     {
@@ -4646,6 +4877,9 @@
     },
     {
       "name": "Vermeer"
+    },
+    {
+      "name": "Verne Robotics"
     },
     {
       "name": "VersaDesk"
@@ -4720,6 +4954,9 @@
       ]
     },
     {
+      "name": "Waabi"
+    },
+    {
       "name": "Wabash Valley Power Alliance"
     },
     {
@@ -4742,6 +4979,9 @@
       "aliases": [
         "Walmart Global Tech"
       ]
+    },
+    {
+      "name": "Wash U"
     },
     {
       "name": "Watts Water"
@@ -4805,6 +5045,9 @@
     },
     {
       "name": "WhiteWater Midstream"
+    },
+    {
+      "name": "Wikimedia Foundation"
     },
     {
       "name": "William Blair"
