@@ -16,6 +16,12 @@ on:
   # So a sync can be triggered by hand from the Actions tab without a terminal.
   workflow_dispatch:
 
+# `runSync` takes no lock, and GitHub delays scheduled runs by hours, so a late scheduled run and a
+# manual dispatch can otherwise overlap. Queue rather than cancel: a cancelled run is a wasted walk.
+concurrency:
+  group: sync-postings
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -28,9 +34,16 @@ jobs:
             -o response.json -w "%{http_code}")
           echo "HTTP $code"
           # A sync walks every board, so a single failing source is reported in the body rather
-          # than failing the run. Only a non-2xx is a real failure worth a red check.
-          head -c 2000 response.json || true
-          echo
+          # than failing the run. Only a non-2xx is a real failure worth a red check. The body runs
+          # to tens of kilobytes, so print the summary and the failed boards rather than its head,
+          # which cut off long before `failures`.
+          if jq -e . response.json > /dev/null 2>&1; then
+            jq -r '"synced_at \(.synced_at): \(.results | length) boards, \([.results[].fetched] | add) postings fetched, \(.failures | length) failed; eligibility \(.eligibility)"' response.json
+            jq -r '.failures[] | "::warning title=\(.source)::\(.error)"' response.json
+          else
+            head -c 2000 response.json || true
+            echo
+          fi
           [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
         env:
           APPTRACK_URL: ${{ secrets.APPTRACK_URL }}
