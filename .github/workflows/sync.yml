@@ -1,9 +1,13 @@
-# Keeps the postings corpus fresh every four hours.
+# Triggers one postings sync by hand, from the Actions tab.
 #
-# Vercel's Hobby plan allows a cron only once per day, and `vercel.json` is set to that as a
-# floor. Four hours is the cadence the app actually wants: it matches
-# STALE_SYNC_THRESHOLD_MS in src/lib/sync.ts, which is what the Postings tab warns on. Running
-# both is harmless — a sync is an idempotent upsert keyed on (source, company, external_id).
+# This used to carry the four-hourly schedule as well. Since migration 0017 the schedule lives in
+# the database as a pg_cron job named `apptrack-sync`, because GitHub delayed or dropped scheduled
+# runs on the free tier and the runner's wait on the curl billed against the private repo's Actions
+# minutes — see docs/performance.md. Only `workflow_dispatch` is left, so a run can still be started
+# without a terminal or the SQL Editor.
+#
+# Avoid starting one near minute 17 of every fourth hour (UTC), when the scheduled run fires:
+# runSync takes no lock, so the two would walk every board concurrently.
 #
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
 #   APPTRACK_URL    the deployment origin, e.g. https://apptrack.vercel.app
@@ -11,9 +15,6 @@
 name: Sync postings
 
 on:
-  schedule:
-    - cron: "17 */4 * * *"
-  # So a sync can be triggered by hand from the Actions tab without a terminal.
   workflow_dispatch:
 
 jobs:

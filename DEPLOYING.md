@@ -110,10 +110,32 @@ board in `sources.json`.
 
 ## 5. Deploy
 
-Vercel needs no configuration beyond the environment variables — `vercel.json` already declares the
-sync cron. Note the Hobby plan allows a cron only **once per day**, so `vercel.json` is set to a daily run and `.github/workflows/sync.yml` carries the real four-hourly cadence (free, and matching the staleness threshold the Postings tab warns on). It needs two repository secrets, `APPTRACK_URL` and `SYNC_SECRET`. Vercel
-Cron sends a `GET` with `Authorization: Bearer $CRON_SECRET`, so set `CRON_SECRET` to the same value
-as `SYNC_SECRET`.
+Vercel needs no configuration beyond the environment variables. It does not schedule the sync:
+migration `0017` does, as a `pg_cron` job in Supabase that calls `/api/sync` every four hours
+through `pg_net`. The job reads the deployment origin and `SYNC_SECRET` from Supabase Vault, so
+create both secrets once, with the real values, after running the migration:
+
+```sql
+select vault.create_secret('https://your-domain', 'apptrack_url');
+select vault.create_secret('<the SYNC_SECRET set in Vercel>', 'apptrack_sync_secret');
+```
+
+If you rotate `SYNC_SECRET` in Vercel, update the Vault copy too, with `vault.update_secret`.
+Otherwise every scheduled run answers 401. To check that the job is running:
+
+```sql
+-- Did the job fire? (This only confirms the request was queued.)
+select status, start_time, return_message from cron.job_run_details
+ order by start_time desc limit 5;
+
+-- What did /api/sync answer? pg_net keeps responses for about six hours.
+select id, status_code, timed_out, error_msg, created, left(content, 300)
+  from net._http_response order by created desc limit 5;
+```
+
+`.github/workflows/sync.yml` remains for starting a run by hand from the Actions tab. It needs two
+repository secrets, `APPTRACK_URL` and `SYNC_SECRET`. Running `select private.trigger_sync();` in
+the SQL Editor does the same thing without using any Actions minutes.
 
 The page no longer syncs inline on load. It used to, which was fine for one person and is wrong for
 several: a sync takes about 150 seconds, so whoever loaded a stale page first paid for it with a
