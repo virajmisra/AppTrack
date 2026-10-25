@@ -173,7 +173,9 @@ export async function POST(request: Request) {
       summary.insertedConfirmed > 0 ||
       summary.insertedPending > 0 ||
       summary.actionsSet > 0 ||
-      summary.actionsCleared > 0
+      summary.actionsCleared > 0 ||
+      summary.stagesAdvanced > 0 ||
+      summary.rejectionsRecorded > 0
     ) {
       revalidatePath("/");
       revalidatePath("/applications");

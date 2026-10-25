@@ -188,7 +188,10 @@ The endpoint resolves the company against `target-companies.json`, links a posti
 on the Applications page for a one-click confirm. It dedupes on the Gmail message id, so
 re-running over the same window is safe. An email matching a row that already exists no longer
 inserts anything, but it does update that row's outstanding action — which surfaces in the
-**"Action needed" strip** at the top of the Applications page, overdue items first.
+**"Action needed" strip** at the top of the Applications page, overdue items first — and its
+stage. A rejection you mark `"confidence": "high"` also moves the row to `rejected` (reported as
+`marked_rejected`); a low-confidence one leaves `status` for the user, so keep `high` for mail
+that plainly names the role.
 
 This is how completed applications leave the Postings tab without anyone clicking anything, and
 how the things still waiting on the user stay visible instead of decaying inside a stale `oa`.

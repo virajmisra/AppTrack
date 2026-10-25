@@ -16,6 +16,7 @@ import {
 } from "@/lib/application-emails";
 import { deriveActionUpdate, type ApplicationActionFields } from "@/lib/application-actions";
 import { deriveStageUpdate, stageName, type ApplicationStageFields } from "@/lib/application-stage";
+import { deriveStatusUpdate } from "@/lib/application-status";
 import type { ApplicationStatus, Posting } from "@/types/database";
 
 const RECONCILE_WATERMARK_KEY = "last_application_reconcile_at";
@@ -84,12 +85,13 @@ type ExistingApplication = {
   job_url: string | null;
   posting_id: string | null;
   source_ref: string | null;
+  status: ApplicationStatus;
 } & ApplicationActionFields & ApplicationStageFields;
 
 /** `as const` matters: supabase-js infers the row type from the *literal* select string, so a
  * plain `string` collapses the result to an error type. */
 const EXISTING_COLUMNS =
-  "id, company, role_title, job_url, posting_id, source_ref, action_needed, action_due_at, action_raised_at, action_source_ref, stage_rank, stage_label, stage_total, stage_reached_at, stage_source_ref" as const;
+  "id, company, role_title, job_url, posting_id, source_ref, status, action_needed, action_due_at, action_raised_at, action_source_ref, stage_rank, stage_label, stage_total, stage_reached_at, stage_source_ref" as const;
 
 type CandidatePosting = Pick<Posting, "id" | "company" | "title" | "url">;
 
@@ -106,6 +108,7 @@ export interface ReconcileRowResult {
     | "action_set"
     | "action_cleared"
     | "stage_advanced"
+    | "marked_rejected"
     | "error";
   postingLinked: boolean;
   detail?: string;
@@ -120,6 +123,8 @@ export interface ReconcileSummary {
   skippedAlreadyTracked: number;
   /** Emails that moved a tracked row further along its interview process. */
   stagesAdvanced: number;
+  /** Emails that moved a tracked row to `rejected`. */
+  rejectionsRecorded: number;
   /** Emails that raised a new "you still owe this" action on a row that already existed. */
   actionsSet: number;
   /** Emails that discharged one (a completion receipt, or a rejection closing the application). */
@@ -244,6 +249,39 @@ async function applyStageUpdate(
 }
 
 /**
+ * Close a tracked row that a high-confidence rejection email is about, mutating `tracked` in place
+ * so a second copy of the same turn-down in this batch is a no-op.
+ *
+ * Runs after `applyStageUpdate`, and writes only `status` and `last_status_change_at`: the stage
+ * the application died at is a high-water mark that a rejection must not reset.
+ */
+async function applyStatusUpdate(
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  parsed: ParsedApplicationEmail,
+  tracked: ExistingApplication,
+  userId: string | null
+): Promise<"marked_rejected" | null> {
+  const status = deriveStatusUpdate(parsed, tracked.status);
+  if (!status) return null;
+
+  const changedAt = `${parsed.appliedOn}T12:00:00Z`;
+  const { error } = await supabase
+    .from("applications")
+    .update({ status, last_status_change_at: changedAt })
+    .eq("id", tracked.id);
+  // As with the other writes on this path: a failure must not fail the run, and the next hourly
+  // check re-reads the same email.
+  if (error) return null;
+
+  await supabase
+    .from("application_status_events")
+    .insert({ application_id: tracked.id, status, changed_at: changedAt, user_id: userId });
+
+  tracked.status = status;
+  return "marked_rejected";
+}
+
+/**
  * Turn a batch of inbound emails into `applications` rows.
  *
  * - Parses each email (`parseConfirmationEmail`); non-application mail is ignored.
@@ -255,8 +293,9 @@ async function applyStageUpdate(
  *   never inserts a second row, so re-running over the same inbox window is safe.
  * - An email about an application we already track still updates that row's outstanding action
  *   (`action_needed` and friends) — raising one when the email asks for something, clearing it
- *   when a completion receipt or a rejection arrives. That is the only thing a follow-up email
- *   is allowed to change; status, company and role stay as first recorded.
+ *   when a completion receipt or a rejection arrives — and moves it along the stage ladder. A
+ *   high-confidence rejection also sets `status` to `rejected`; no other status change is taken
+ *   from a follow-up, and company and role stay as first recorded.
  *
  * `sinceHint` (optional) seeds the watermark when no emails come back, so an empty run still
  * advances the "last checked" marker.
@@ -339,12 +378,14 @@ export async function reconcileConfirmationEmails(
       // arrived after the initial confirmation. Now it is the point where the row's outstanding
       // action is raised or discharged and where the row moves further along its interview
       // process; the row itself is still never duplicated.
-      // Both run: one email routinely does both at once (<COMPANY_9>'s <ASSESSMENT_NAME> request advanced the
-      // stage *and* raised the action). The action is the more urgent thing to surface, so it
-      // wins the single `outcome` slot when both fired.
+      // All three run: one email routinely does several at once (<COMPANY_9>'s <ASSESSMENT_NAME> request
+      // advanced the stage *and* raised the action; a rejection records the stage it died at,
+      // clears the action and closes the row). A rejection is the most consequential of those,
+      // then the action, so they win the single `outcome` slot in that order.
       const stageOutcome = await applyStageUpdate(supabase, parsed, tracked);
       const actionOutcome = await applyActionUpdate(supabase, parsed, tracked);
-      const outcome = actionOutcome ?? stageOutcome;
+      const statusOutcome = await applyStatusUpdate(supabase, parsed, tracked, userId);
+      const outcome = statusOutcome ?? actionOutcome ?? stageOutcome;
       rows.push({
         emailId: parsed.emailId,
         company: parsed.company,
@@ -458,6 +499,7 @@ export async function reconcileConfirmationEmails(
     skippedDuplicateEmail: rows.filter((r) => r.outcome === "skipped_duplicate_email").length,
     skippedAlreadyTracked: rows.filter((r) => r.outcome === "skipped_already_tracked").length,
     stagesAdvanced: rows.filter((r) => r.outcome === "stage_advanced").length,
+    rejectionsRecorded: rows.filter((r) => r.outcome === "marked_rejected").length,
     actionsSet: rows.filter((r) => r.outcome === "action_set").length,
     actionsCleared: rows.filter((r) => r.outcome === "action_cleared").length,
     errors: rows.filter((r) => r.outcome === "error").length,
