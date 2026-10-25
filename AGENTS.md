@@ -88,9 +88,11 @@ Break one of these and nothing fails loudly. Each is the short form of something
     seed is baked at build time.
 14. **Syncing is a scheduled job only.** There is no manual sync control in the app and there should
     not be one: `runSync` takes no lock, and three readers with a button are three concurrent walks
-    of the same 383 boards. Trigger a run from the Actions tab, which is what `workflow_dispatch` is
-    for. The cadence is four hours and the only safe adjustment is slower — `docs/performance.md`
-    has the measurements that ruled out hourly.
+    of the same 383 boards. The schedule is the `apptrack-sync` `pg_cron` job from migration `0017`;
+    trigger an extra run from the Actions tab (`workflow_dispatch`) or with
+    `select private.trigger_sync();`, and keep to one scheduler, or two runs collide. The cadence
+    is four hours and the only safe adjustment is slower — `docs/performance.md` has the
+    measurements that ruled out hourly.
 15. **No literal NUL bytes in source.** Write the escape instead, or git and grep treat the whole
     module as binary. `src/lib/research-gaps.ts` is the one place this comes up.
 16. **macOS has a case-insensitive filesystem.** `apptrack` and `AppTrack` resolve to the same

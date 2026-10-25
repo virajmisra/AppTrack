@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { runSync } from "@/lib/sync";
 import { isAuthorizedSync } from "@/lib/api-auth";
 
-/** Machine-triggered only: a cron, or a Claude session running the hourly check. It carries a
- * shared secret rather than a session cookie, which is why the middleware exempts it.
+/** Machine-triggered only: the `apptrack-sync` pg_cron job from migration 0017, or a Claude session
+ * running the hourly check. It carries a shared secret rather than a session cookie, which is why
+ * the middleware exempts it.
  *
  * Nothing in the app calls this. The `Sync now` button that used to was removed in September 2026 —
  * it sent no `x-sync-secret`, so it answered 401 to everyone once the secret was set in production,
  * and it rendered for every signed-in user against a `runSync` that takes no lock. To trigger a run
- * by hand, use `workflow_dispatch` on `.github/workflows/sync.yml`.
+ * by hand, use `workflow_dispatch` on `.github/workflows/sync.yml` or `select private.trigger_sync()`.
  *
  * Worth protecting even before accounts exist. It writes the shared `postings` corpus and makes
  * hundreds of outbound requests, so on a public URL an open endpoint is a free denial-of-wallet
@@ -59,7 +60,9 @@ export async function POST(request: Request) {
 /** GET does the same thing, which is a deliberate exception to "GET does not mutate".
  *
  * Vercel Cron invokes a job with a GET carrying `Authorization: Bearer $CRON_SECRET`, and there is
- * no way to make it send a POST. The mutation is therefore reachable by GET, but only by a caller
+ * no way to make it send a POST. `vercel.json` no longer declares a cron (the schedule moved to
+ * pg_cron, which POSTs), but GET is kept so a Vercel cron can be restored without a code change.
+ * The mutation is therefore reachable by GET, but only by a caller
  * holding SYNC_SECRET — so it is not drive-by triggerable, which is the property that rule exists
  * to protect. With SYNC_SECRET unset this route is open either way and the distinction is moot. */
 export async function GET(request: Request) {
