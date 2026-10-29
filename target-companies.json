@@ -228,7 +228,8 @@
         "Amazon.com",
         "AWS",
         "Amazon Web Services",
-        "Amazon.com Services LLC"
+        "Amazon.com Services LLC",
+        "Amazon Development Center U.S., Inc. - B02"
       ]
     },
     {
@@ -343,7 +344,7 @@
       "name": "Anheuser-Busch"
     },
     {
-      "name": "Ann & Robert H. Lurie Children\u2019s Hospital of Chicago"
+      "name": "Ann & Robert H. Lurie Children’s Hospital of Chicago"
     },
     {
       "name": "Antares Nuclear"
@@ -517,7 +518,7 @@
       "name": "Athene"
     },
     {
-      "name": "AtkinsR\u00e9alis"
+      "name": "AtkinsRéalis"
     },
     {
       "name": "Atlassian"
@@ -685,7 +686,7 @@
       "name": "Biogen"
     },
     {
-      "name": "bioM\u00e9rieux"
+      "name": "bioMérieux"
     },
     {
       "name": "Bird Construction"
@@ -1112,7 +1113,7 @@
       "name": "Clarios"
     },
     {
-      "name": "Cl\u0113nera"
+      "name": "Clēnera"
     },
     {
       "name": "Clera"
@@ -1998,7 +1999,7 @@
       "name": "Fundwell"
     },
     {
-      "name": "Fussball Club Cincinnati LLC (\u201cFC Cincinnati\u201d)"
+      "name": "Fussball Club Cincinnati LLC (“FC Cincinnati”)"
     },
     {
       "name": "G-Research"
@@ -2810,11 +2811,11 @@
       "name": "Kyndryl"
     },
     {
-      "name": "L'Or\u00e9al",
+      "name": "L'Oréal",
       "aliases": [
         "L'Oreal",
         "LOreal",
-        "L'Or\u00e9al USA",
+        "L'Oréal USA",
         "L'Oreal USA"
       ]
     },
@@ -2879,7 +2880,7 @@
       "name": "Life Fitness"
     },
     {
-      "name": "L\u00e9ger"
+      "name": "Léger"
     },
     {
       "name": "LEGO"
@@ -3309,7 +3310,7 @@
       "name": "MyEmployment"
     },
     {
-      "name": "Na\u00efve"
+      "name": "Naïve"
     },
     {
       "name": "Nanopath"
@@ -5582,7 +5583,10 @@
       "name": "PTC"
     },
     {
-      "name": "Qube Research and Technologies"
+      "name": "Qube Research and Technologies",
+      "aliases": [
+        "Qube Research & Technologies"
+      ]
     },
     {
       "name": "Scientech Research Capital"
@@ -5613,6 +5617,357 @@
     },
     {
       "name": "Vigil Labs"
+    },
+    {
+      "name": "42dot"
+    },
+    {
+      "name": "ACLU Kentucky"
+    },
+    {
+      "name": "Ace Hardware"
+    },
+    {
+      "name": "Aflac"
+    },
+    {
+      "name": "AltaLink"
+    },
+    {
+      "name": "Altman Solon"
+    },
+    {
+      "name": "Astronics"
+    },
+    {
+      "name": "Aurora Innovation"
+    },
+    {
+      "name": "Betterment"
+    },
+    {
+      "name": "Bombardier"
+    },
+    {
+      "name": "Boston Dynamics"
+    },
+    {
+      "name": "Boston Properties"
+    },
+    {
+      "name": "Bridge Neurotech"
+    },
+    {
+      "name": "Broadridge"
+    },
+    {
+      "name": "Build AI"
+    },
+    {
+      "name": "Burns Engineering"
+    },
+    {
+      "name": "CAMS"
+    },
+    {
+      "name": "CFS Energy"
+    },
+    {
+      "name": "CSAA Insurance Group"
+    },
+    {
+      "name": "Cadence"
+    },
+    {
+      "name": "Capital de Recherche Tower"
+    },
+    {
+      "name": "Castelion"
+    },
+    {
+      "name": "Centerstone"
+    },
+    {
+      "name": "Certa"
+    },
+    {
+      "name": "Clean Harbors"
+    },
+    {
+      "name": "Cohesity"
+    },
+    {
+      "name": "Coveo"
+    },
+    {
+      "name": "CrowdStrike"
+    },
+    {
+      "name": "Crystal Dynamics"
+    },
+    {
+      "name": "Datasite"
+    },
+    {
+      "name": "David Yurman"
+    },
+    {
+      "name": "DivcoWest"
+    },
+    {
+      "name": "Ericsson"
+    },
+    {
+      "name": "FUTO"
+    },
+    {
+      "name": "Federal Home Loan Bank of Indianapolis"
+    },
+    {
+      "name": "Filevine"
+    },
+    {
+      "name": "FormFactor"
+    },
+    {
+      "name": "Galaxy"
+    },
+    {
+      "name": "Gauss Management Research & Engineering"
+    },
+    {
+      "name": "General Magic"
+    },
+    {
+      "name": "Glencore"
+    },
+    {
+      "name": "Great American Insurance Group"
+    },
+    {
+      "name": "HPS Investment Partners"
+    },
+    {
+      "name": "Hive Financial Systems"
+    },
+    {
+      "name": "Hiya"
+    },
+    {
+      "name": "Indie"
+    },
+    {
+      "name": "Infleqtion"
+    },
+    {
+      "name": "Integrate"
+    },
+    {
+      "name": "Ixian Robotics"
+    },
+    {
+      "name": "Javelin Global Commodities"
+    },
+    {
+      "name": "Johns Hopkins APL"
+    },
+    {
+      "name": "Keyrock"
+    },
+    {
+      "name": "Kudu Dynamics"
+    },
+    {
+      "name": "Latent Defense"
+    },
+    {
+      "name": "Legal & General"
+    },
+    {
+      "name": "Light"
+    },
+    {
+      "name": "Lumerate"
+    },
+    {
+      "name": "Manitowoc"
+    },
+    {
+      "name": "Member Solutions"
+    },
+    {
+      "name": "NUVACORE"
+    },
+    {
+      "name": "National Indemnity Company"
+    },
+    {
+      "name": "National Interstate Insurance"
+    },
+    {
+      "name": "Netcraft"
+    },
+    {
+      "name": "New York ISO"
+    },
+    {
+      "name": "Nomad GCS"
+    },
+    {
+      "name": "OLIX"
+    },
+    {
+      "name": "One Robot"
+    },
+    {
+      "name": "OneEthos"
+    },
+    {
+      "name": "OneMain Financial"
+    },
+    {
+      "name": "OpenMind"
+    },
+    {
+      "name": "Parallel Systems"
+    },
+    {
+      "name": "Perspective Therapeutics"
+    },
+    {
+      "name": "Powertown"
+    },
+    {
+      "name": "Pramaana Labs"
+    },
+    {
+      "name": "PrizePicks"
+    },
+    {
+      "name": "ProCogia"
+    },
+    {
+      "name": "Protagonist"
+    },
+    {
+      "name": "Quadric"
+    },
+    {
+      "name": "QuantCo"
+    },
+    {
+      "name": "Quantiq"
+    },
+    {
+      "name": "Relling"
+    },
+    {
+      "name": "Ricoh"
+    },
+    {
+      "name": "Riverlane"
+    },
+    {
+      "name": "RosaicLabs"
+    },
+    {
+      "name": "SWBC"
+    },
+    {
+      "name": "Sallie Mae"
+    },
+    {
+      "name": "Saviynt"
+    },
+    {
+      "name": "Seagate Technology"
+    },
+    {
+      "name": "SiTime"
+    },
+    {
+      "name": "Skyband Systems"
+    },
+    {
+      "name": "SoundExchange"
+    },
+    {
+      "name": "Spaceium"
+    },
+    {
+      "name": "Sparx Learning"
+    },
+    {
+      "name": "Subtotal"
+    },
+    {
+      "name": "Sycamore"
+    },
+    {
+      "name": "Tapestry"
+    },
+    {
+      "name": "The Robotics Company"
+    },
+    {
+      "name": "TobogganLabs"
+    },
+    {
+      "name": "VSP Vision"
+    },
+    {
+      "name": "Viavi Solutions"
+    },
+    {
+      "name": "Videotron"
+    },
+    {
+      "name": "Wave Life Sciences USA"
+    },
+    {
+      "name": "WebFX"
+    },
+    {
+      "name": "WorldEngine AI"
+    },
+    {
+      "name": "Xterra AI"
+    },
+    {
+      "name": "Zus Health"
+    },
+    {
+      "name": "dmodel"
+    },
+    {
+      "name": "lowRISC CIC"
+    },
+    {
+      "name": "stealth-startup-community"
+    },
+    {
+      "name": "Chatham Financial",
+      "aliases": [
+        "chathamfinancial"
+      ]
+    },
+    {
+      "name": "Connor, Clark & Lunn Financial Group",
+      "aliases": [
+        "CCLIM - Quantitative Equity"
+      ]
+    },
+    {
+      "name": "JM Family Enterprises",
+      "aliases": [
+        "JM Family"
+      ]
+    },
+    {
+      "name": "Pernod Ricard",
+      "aliases": [
+        "Pernod Ricard, créateurs de convivialité"
+      ]
     }
   ]
 }
