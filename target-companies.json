@@ -347,7 +347,10 @@
       "name": "Ann & Robert H. Lurie Children’s Hospital of Chicago"
     },
     {
-      "name": "Antares Nuclear"
+      "name": "Antares Nuclear",
+      "aliases": [
+        "Antares"
+      ]
     },
     {
       "name": "Anthelion Capital"
@@ -2080,7 +2083,10 @@
       "name": "General Dynamics UK"
     },
     {
-      "name": "General Intuition &amp; Medal"
+      "name": "General Intuition & Medal",
+      "aliases": [
+        "General Intuition &amp; Medal"
+      ]
     },
     {
       "name": "General Matter"
@@ -5184,7 +5190,10 @@
       "name": "Vertiv"
     },
     {
-      "name": "Vestmark"
+      "name": "Vestmark",
+      "aliases": [
+        "Vestmark Internship Program"
+      ]
     },
     {
       "name": "Veterans United Home Loans"
@@ -5968,6 +5977,252 @@
       "aliases": [
         "Pernod Ricard, créateurs de convivialité"
       ]
+    },
+    {
+      "name": "AXA"
+    },
+    {
+      "name": "Andreessen Horowitz"
+    },
+    {
+      "name": "Arista Networks"
+    },
+    {
+      "name": "AtriCure"
+    },
+    {
+      "name": "Beli"
+    },
+    {
+      "name": "Benchmark Space Systems"
+    },
+    {
+      "name": "BitGo"
+    },
+    {
+      "name": "Braze"
+    },
+    {
+      "name": "C&S Wholesale Grocers"
+    },
+    {
+      "name": "Cambridge Consultants"
+    },
+    {
+      "name": "CareSource"
+    },
+    {
+      "name": "Cartesian Systems"
+    },
+    {
+      "name": "Chubb"
+    },
+    {
+      "name": "Clay"
+    },
+    {
+      "name": "Cohen & Steers"
+    },
+    {
+      "name": "Context"
+    },
+    {
+      "name": "Cowboy Space"
+    },
+    {
+      "name": "Current Lighting Employee Co"
+    },
+    {
+      "name": "Divergent Technologies"
+    },
+    {
+      "name": "Economy Polymers & Chemicals"
+    },
+    {
+      "name": "Elucid"
+    },
+    {
+      "name": "Everest"
+    },
+    {
+      "name": "F&G"
+    },
+    {
+      "name": "Faith Technologies"
+    },
+    {
+      "name": "Farmers Mutual Hail"
+    },
+    {
+      "name": "FedEx"
+    },
+    {
+      "name": "Firework"
+    },
+    {
+      "name": "FreshCut Paper"
+    },
+    {
+      "name": "GTI Energy"
+    },
+    {
+      "name": "GardaWorld"
+    },
+    {
+      "name": "Gearset"
+    },
+    {
+      "name": "Genius AI"
+    },
+    {
+      "name": "Golden Analytics"
+    },
+    {
+      "name": "Harmonic"
+    },
+    {
+      "name": "Hendler Family Brewing Co."
+    },
+    {
+      "name": "Hyphenate"
+    },
+    {
+      "name": "Hyster-Yale Materials Handling"
+    },
+    {
+      "name": "IXL Learning"
+    },
+    {
+      "name": "John D. and Catherine T. MacArthur Foundation"
+    },
+    {
+      "name": "Keenfinity"
+    },
+    {
+      "name": "Loft Orbital"
+    },
+    {
+      "name": "Lunar Energy"
+    },
+    {
+      "name": "MANN+HUMMEL"
+    },
+    {
+      "name": "Mativ"
+    },
+    {
+      "name": "Metova Federal"
+    },
+    {
+      "name": "Molina Healthcare"
+    },
+    {
+      "name": "Morningstar"
+    },
+    {
+      "name": "Morph Labs"
+    },
+    {
+      "name": "NextToken"
+    },
+    {
+      "name": "Nintendo"
+    },
+    {
+      "name": "OTTO Engineering"
+    },
+    {
+      "name": "Obsidian Entertainment"
+    },
+    {
+      "name": "Overland AI"
+    },
+    {
+      "name": "Pretium"
+    },
+    {
+      "name": "Pyrotek"
+    },
+    {
+      "name": "Range"
+    },
+    {
+      "name": "SCM"
+    },
+    {
+      "name": "SESCO"
+    },
+    {
+      "name": "SK hynix"
+    },
+    {
+      "name": "Samsung Semiconductor"
+    },
+    {
+      "name": "Schneider Electric"
+    },
+    {
+      "name": "Sephora"
+    },
+    {
+      "name": "ShopBack"
+    },
+    {
+      "name": "Solarity"
+    },
+    {
+      "name": "Sophinea"
+    },
+    {
+      "name": "Strada Education Foundation"
+    },
+    {
+      "name": "Students Plus Startups"
+    },
+    {
+      "name": "Synthesis"
+    },
+    {
+      "name": "Syntiant"
+    },
+    {
+      "name": "TRG"
+    },
+    {
+      "name": "The Design Rules Company"
+    },
+    {
+      "name": "Toshiba International Corporation"
+    },
+    {
+      "name": "USAFacts"
+    },
+    {
+      "name": "University of Miami"
+    },
+    {
+      "name": "Vantor"
+    },
+    {
+      "name": "Verition Group"
+    },
+    {
+      "name": "Virginia Tech Applied Research Corporation"
+    },
+    {
+      "name": "Waggoner Financial"
+    },
+    {
+      "name": "Waterworth"
+    },
+    {
+      "name": "Western Magnetics"
+    },
+    {
+      "name": "Wurl"
+    },
+    {
+      "name": "ZipRecruiter"
     }
   ]
 }
