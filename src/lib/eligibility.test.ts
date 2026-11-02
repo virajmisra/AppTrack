@@ -201,6 +201,21 @@ test("grad degree: undergraduates welcomed elsewhere in the posting keep it", ()
       "per hour for undergraduate students and $35.00 per hour for graduate level students.",
     // Solar Turbines
     "Must be attending a 4-year accredited university/college or obtaining an advanced degree.",
+    // Skydio — a pay table with an undergraduate rate
+    "The hourly rate for this position is $47/hr for Undergrad, $53/hr for Masters, and $70/hr for PhD students.",
+    // ByteDance
+    "Qualifications - Undergraduate, or Postgraduate who is currently pursuing a degree/master in Computer Science.",
+    // Micron — a class year in parentheses inside the list
+    "Minimum Qualifications Current Bachelor’s (Senior) or Master’s student in Electrical Engineering.",
+    // Johnson & Johnson
+    "Currently enrolled and pursuing a either bachelor’s or master’s degree or in some cases a PhD.",
+    // iRhythm
+    "Pursuing a degree or advanced degree in Computer Science or a related field.",
+    // Modernizing Medicine
+    "You are currently enrolled in a Computer Science program (or a related field) or pursuing your " +
+      "Masters or PhD in Computer Science.",
+    // Electronic Arts — the graduate degree is ruled out, not required
+    "Bachelor’s degree with a planned placement year ahead (not a Masters or Graduate student).",
   ]) {
     assert.equal(checkEligibility(text).eligible, true, text);
   }
@@ -213,6 +228,9 @@ test("grad degree: a preferred or hedged degree is not a requirement", () => {
       "studies). Preferred Qualifications - currently pursuing a Master's degree.",
     "Ways To Stand Out From The Crowd: Masters or PhD preferred, with some compiler experience.", // NVIDIA
     "Bonus: Enrolled in a Master’s Degree or advanced technical degree.", // Perpay
+    // Koch
+    "What Will Put You Ahead Enrolled in a Mechanical Engineering or related degree program Enrolled " +
+      "in a Master's or Doctoral program in an applicable field",
   ]) {
     assert.equal(checkEligibility(text).eligible, true, text);
   }
@@ -239,6 +257,13 @@ test("grad degree: phrasings that only look like a graduate requirement", () => 
     checkEligibility(
       "WHO WE ARE LOOKING FOR: Must be currently pursuing a PhD. Whether you’re an undergrad or a PhD " +
         "student, your contributions matter."
+    ).eligible,
+    false
+  );
+  // An "or" between two graduate options is still a graduate requirement — Thomson Reuters.
+  assert.equal(
+    checkEligibility(
+      "Enrolled in or holding an MSc degree in Machine Learning, or currently pursuing a PhD in a relevant field."
     ).eligible,
     false
   );

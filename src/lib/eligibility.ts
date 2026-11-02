@@ -67,7 +67,7 @@ const REQUIREMENT_LEAD =
 /** Words between a lead-in and the first degree name: "Currently enrolled **as a full-time student
  * in a** bachelor's degree program", "working towards **the completion of an** undergraduate degree". */
 const LEAD_FILLER =
-  /^[\s:,(\-–]*(?:(?:an?|as|the|your|currently|enrolled|in|student|students|towards?|of|or|&|and|pursuing|obtaining|completing|completion|final\s+year|full-time|accredited|related|degree)\b[\s:,(\-–]*)*/i;
+  /^[\s:,(\-–]*(?:(?:an?|as|the|your|either|currently|enrolled|in|student|students|towards?|of|or|&|and|pursuing|obtaining|completing|completion|final\s+year|full-time|accredited|related|degree)\b[\s:,(\-–]*)*/i;
 
 /** "Masters or PhD preferred" is a wish, not a bar. */
 const HEDGED_AFTER =
@@ -77,8 +77,8 @@ const HEDGED_AFTER =
  * the clause decides — Intel's GPU internship asks for "2nd or 3rd year of studies" under Minimum
  * and "currently pursuing a Master's" under Preferred. */
 const SECTION_HEADING =
-  /\b(preferred|desired|bonus|nice[\s-]to[\s-]haves?|ways\s+to\s+stand\s+out|minimum|basic|required|requirements|must[\s-]haves?|what\s+we\s+need)\b(?:\s+(?:qualifications?|skills?|requirements?|experience|education))?\s*[:\-–]?/gi;
-const PREFERRED_HEADING = /^(preferred|desired|bonus|nice|ways)/i;
+  /\b(preferred|desired|bonus|nice[\s-]to[\s-]haves?|ways\s+to\s+stand\s+out|what\s+will\s+put\s+you\s+ahead|minimum|basic|required|requirements|must[\s-]haves?|what\s+we\s+need)\b(?:\s+(?:qualifications?|skills?|requirements?|experience|education))?\s*[:\-–]?/gi;
+const PREFERRED_HEADING = /^(preferred|desired|bonus|nice|ways|what\s+will)/i;
 
 /** What has to come straight after a bare "graduate" or "advanced" for it to name a degree.
  * Anchored, because "unless such individuals are enrolled in or graduate from a program" (Barclays)
@@ -104,7 +104,7 @@ const TITLE_UNDERGRAD = /\b(?:bs|b\.s\.|bsc|b\.sc|bachelor['’]?s?|undergrad(?:
  * everybody. */
 const ANY_DEGREE = `(?:${GRAD_DEGREE}|${UNDERGRAD_DEGREE})`;
 /** ", " and ", or " and " and " all join one list — "undergraduate, graduate, and doctoral students". */
-const STUDENT_LIST_GLUE = `(?:(?:\\s*(?:[,/&]|\\bor\\b|\\band\\b)\\s*)+(?:an?\\s+)?|\\s+)`;
+const STUDENT_LIST_GLUE = `(?:\\s*\\([^()]{1,20}\\))?(?:(?:\\s*(?:[,/&]|\\bor\\b|\\band\\b)\\s*)+(?:an?\\s+)?|\\s+)`;
 const STUDENT_CLAUSE = new RegExp(
   `${ANY_DEGREE}(?:${STUDENT_LIST_GLUE}${ANY_DEGREE})*\\s+(?:level\\s+)?(?:students?|candidates?)(\\s+only)?\\b`,
   "gi"
@@ -117,7 +117,7 @@ const STUDENT_CLAUSE = new RegExp(
  * ("Bachelor's degree required; pursuing a Master's"), and the same goes for "Undergraduate GPA" on
  * an application form. Treating any mention as a veto is what hid most graduate-only postings. */
 const UNDERGRADS_WELCOME =
-  /\bundergrad(?:uate)?s?\b\s+(?:or|and|students?|candidates?|level|entering|are\s+welcome|college|intern|program|degree\s+program)\b|\b(?:or|and|advanced|rising\s+senior)\s+undergrad(?:uate)?s?\b|\b(?:rising|entering)\s+(?:sophomores?|juniors?|seniors?)\b|\b(?:freshman|sophomore|junior|senior)\s+(?:or\s+\w+\s+)?(?:year|standing)\b|\b(?:second|third|2nd|3rd)\s+or\s+(?:third|fourth|3rd|4th)\s+year\b(?!\s+of\s+(?:an?\s+|the\s+|their\s+|your\s+)?(?:master|ph\.?\s?d|graduate|doctoral))|\bbachelor['’´]?s?(?:\s+degree)?\s+program\b|\b(?:pursuing|towards?)\s+(?:a\s+|an\s+|the\s+|your\s+)?bachelor|\b(?:4|four)[-\s]year\s+(?:accredited\s+)?(?:college|university|degree|program)|\bcollege\s+(?:or|and)\s+(?:mba|graduate|master)/i;
+  /\bundergrad(?:uate)?s?\b,?\s+(?:or|and|students?|candidates?|level|entering|are\s+welcome|college|intern|program|degree\s+program)\b|\b(?:or|and|advanced|rising\s+senior)\s+undergrad(?:uate)?s?\b|\b(?:rising|entering)\s+(?:sophomores?|juniors?|seniors?)\b|\b(?:freshman|sophomore|junior|senior)\s+(?:or\s+\w+\s+)?(?:year|standing)\b|\b(?:second|third|2nd|3rd)\s+or\s+(?:third|fourth|3rd|4th)\s+year\b(?!\s+of\s+(?:an?\s+|the\s+|their\s+|your\s+)?(?:master|ph\.?\s?d|graduate|doctoral))|\bbachelor['’´]?s?(?:\s+degree)?\s+program\b|\b(?:pursuing|towards?)\s+(?:a\s+|an\s+|the\s+|your\s+)?(?:either\s+)?bachelor|\bfor\s+undergrad(?:uate)?s?\b|\ba\s+degree\s+or\s+(?:an?\s+)?(?:advanced|graduate)\s+degree|\b(?:4|four)[-\s]year\s+(?:accredited\s+)?(?:college|university|degree|program)|\bcollege\s+(?:or|and)\s+(?:mba|graduate|master)/i;
 
 /** AMD closes every internship with "Whether you're an undergrad or a PhD student, your
  * contributions matter" — including the ones that require a PhD two paragraphs earlier. It is a
@@ -177,6 +177,27 @@ function isHedged(text: string, start: number, end: number, at: number): boolean
   return !/\b(?:advanced|graduate)\s+(?:degree|program|stud(?:y|ies))/i.test(text.slice(start, end));
 }
 
+/** "(not a Masters or Graduate student)" rules the graduate degree out — Electronic Arts. */
+const NEGATED_BEFORE = /\bnot\s+(?:an?\s+)?$/i;
+
+/** "You are currently enrolled in a Computer Science program (or a related field) or pursuing your
+ * Masters or PhD" (Modernizing Medicine): a graduate clause offered as the other half of an "or",
+ * after an enrollment that names no level, is one option rather than the requirement. */
+function isAlternative(text: string, at: number): boolean {
+  if (!/\bor\s+$/i.test(text.slice(Math.max(0, at - 6), at))) return false;
+  const before = restOfSentenceBefore(text, at);
+  // "Enrolled in or holding an MSc degree …, or currently pursuing a PhD" offers two graduate options.
+  return /\b(?:enrolled|enrollment|program|degree|student)\b/i.test(before) && !GRAD_DEGREE_ANYWHERE.test(before);
+}
+const GRAD_DEGREE_ANYWHERE = new RegExp(GRAD_DEGREE, "i");
+
+function restOfSentenceBefore(text: string, at: number): string {
+  const before = text.slice(Math.max(0, at - 150), at);
+  let stop = -1;
+  for (const m of before.matchAll(/[.;!?]\s+[A-Z]/g)) stop = m.index;
+  return stop === -1 ? before : before.slice(stop + 1);
+}
+
 function degreeClauses(text: string): DegreeClause[] {
   const clauses: DegreeClause[] = [];
   const lead = new RegExp(REQUIREMENT_LEAD.source, REQUIREMENT_LEAD.flags);
@@ -187,11 +208,12 @@ function degreeClauses(text: string): DegreeClause[] {
     const { tokens, end } = readDegreeList(text, start);
     const kind = classifyDegreeList(tokens, text.slice(end, end + 30));
     if (!kind) continue;
-    if (kind === "graduate" && isHedged(text, start, end, m.index)) continue;
+    if (kind === "graduate" && (isHedged(text, start, end, m.index) || isAlternative(text, m.index))) continue;
     clauses.push({ kind, end });
   }
 
   for (const s of text.matchAll(new RegExp(STUDENT_CLAUSE.source, STUDENT_CLAUSE.flags))) {
+    if (NEGATED_BEFORE.test(text.slice(Math.max(0, s.index - 12), s.index))) continue;
     const tokens = [...s[0].matchAll(new RegExp(DEGREE_TOKEN.source, "gi"))].map((t) => t[0]);
     const end = s.index + s[0].length;
     if (tokens.some((t) => IS_UNDERGRAD_TOKEN.test(t))) {
