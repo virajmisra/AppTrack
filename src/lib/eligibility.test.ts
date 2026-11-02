@@ -76,7 +76,7 @@ test("grad degree: 'undergraduate and masters students' keeps undergraduates in 
   assert.equal(r.eligible, true);
 });
 
-test("grad degree: a bachelor's mention anywhere keeps the posting", () => {
+test("grad degree: a second requirement that accepts a bachelor's keeps the posting", () => {
   const r = checkEligibility(
     "Currently pursuing a Master's degree. Enrolled in an accredited university pursuing a " +
       "bachelor's degree or higher in Computer Science."
@@ -138,6 +138,128 @@ test("grad degree: 'graduate degree' alongside a bachelor's keeps undergraduates
       "related technical field, graduating between December 2027 and June 2028."
   );
   assert.equal(r.eligible, true);
+});
+
+// The fixed-phrase rule needed the degree word directly before "degree" or "program", so the
+// commonest wording of all cleared it. Each of these is verbatim from a posting that sat in the feed
+// in October 2026.
+test("grad degree: a list of graduate degrees is read as one requirement", () => {
+  for (const text of [
+    "Basic Qualifications: Pursuing a Master’s or PhD degree in EE", // Astera Labs
+    "What we need to see: Pursuing MS or PhD in Computational Science, Computer Science.", // NVIDIA
+    "Required Qualifications: Pursuit of a PhD in one of the following areas: Computer Science.", // GM
+    "Minimum Qualifications Students working towards a Master's or PhD Level Degree in Computer Science.", // KLA
+    "Required: Must be currently enrolled in a Master's or PhD degree program in Robotics.", // Nissan
+    "Required Qualifications: Pursuit of an Advanced degree (M.S. or Ph.D.) in Materials Science.", // GM
+    "Currently has, or is in the process of obtaining, an MS or PhD degree in Electrical Engineering.", // Meta
+    "Minimum Qualifications Currently enrolled graduate student or PHD in Computer Science.", // KLA
+    "Be a Ph.D. candidate from a top program in quantitative fields such as Finance.", // PIMCO
+    "We're looking for PhD and masters students with outstanding research experience.", // Jane Street
+  ]) {
+    const r = checkEligibility(text);
+    assert.equal(r.eligible, false, text);
+    assert.equal(r.reason, "graduate degree required", text);
+  }
+});
+
+test("grad degree: a list that names an undergraduate level keeps the posting", () => {
+  for (const text of [
+    "What we need to see: Pursuing a B.S., M.S., or PhD degree in computer science.", // NVIDIA
+    "Basic Qualifications: Phd, M.S. or BS student the life sciences, Molecular Biology.", // Sanofi
+    "Candidates must be currently enrolled in a BS/BA/MA/PhD degree program in the biological sciences.", // Merck
+    "Eligibility: Current Bachelor's, Master's, or PhD students", // PDT Partners
+    "This internship is designed to give undergraduate, graduate, and doctoral students experience.", // Federal Reserve
+    "Requirements Currently pursuing a final year of Bachelor's, Master's, or Ph.D. degree in Computer Science.", // Together AI
+  ]) {
+    assert.equal(checkEligibility(text).eligible, true, text);
+  }
+});
+
+test("grad degree: a held bachelor's does not veto a graduate requirement", () => {
+  // The old veto dropped the flag on any mention of "bachelor" or "undergraduate" anywhere, and in
+  // graduate postings that mention is nearly always the degree already held or a form field.
+  for (const text of [
+    "Bachelor’s degree or equivalent undergraduate coursework completed. Must be enrolled in a " +
+      "graduate program at an accredited university.", // Centene
+    "Requirements Currently pursuing a MBA; Bachelor's degree in Computer Science, Engineering.", // C3.ai
+    "Must be currently pursuing a PhD in Computer Science. Undergraduate GPA * Select...", // Duolingo
+  ]) {
+    const r = checkEligibility(text);
+    assert.equal(r.eligible, false, text);
+  }
+});
+
+test("grad degree: undergraduates welcomed elsewhere in the posting keep it", () => {
+  for (const text of [
+    // Pangram Labs
+    "Currently pursuing an M.S. or Ph.D. in Computer Science. Exceptional undergraduates entering " +
+      "their senior year are welcome to apply.",
+    // ABB — one requirement, though the list reader stops at the comma
+    "Currently enrolled in a master's program, or in the third or fourth year of a bachelor's program.",
+    // Disney
+    "In pursuit of advanced professional degree (i.e. Master’s). The pay rate for this role is $32.00 " +
+      "per hour for undergraduate students and $35.00 per hour for graduate level students.",
+    // Solar Turbines
+    "Must be attending a 4-year accredited university/college or obtaining an advanced degree.",
+  ]) {
+    assert.equal(checkEligibility(text).eligible, true, text);
+  }
+});
+
+test("grad degree: a preferred or hedged degree is not a requirement", () => {
+  for (const text of [
+    // Intel — the minimum is second or third year; the Master's only appears under Preferred
+    "Minimum Qualifications - Currently pursuing a degree in Computer Science (2nd or 3rd year of " +
+      "studies). Preferred Qualifications - currently pursuing a Master's degree.",
+    "Ways To Stand Out From The Crowd: Masters or PhD preferred, with some compiler experience.", // NVIDIA
+    "Bonus: Enrolled in a Master’s Degree or advanced technical degree.", // Perpay
+  ]) {
+    assert.equal(checkEligibility(text).eligible, true, text);
+  }
+  // "(Master's or PhD preferred)" hedges which graduate degree, not whether one is needed — Ancestry.
+  assert.equal(
+    checkEligibility("Currently pursuing an advanced degree (Master's or PhD preferred) in Data Science.").eligible,
+    false
+  );
+});
+
+test("grad degree: phrasings that only look like a graduate requirement", () => {
+  for (const text of [
+    // AMD's closing slogan, on postings open to undergraduates
+    "Whether you’re an undergrad or a PhD student, your contributions matter.",
+    // Greenhouse's disability self-identification form
+    "Nervous system condition, for example, migraine headaches, Parkinson’s disease, multiple sclerosis (MS)",
+    // Barclays' sponsorship boilerplate
+    "Unless such individuals are enrolled in or graduate from a program at a US university.",
+  ]) {
+    assert.equal(checkEligibility(text).eligible, true, text);
+  }
+  // …but the slogan cannot rescue a posting that requires the PhD outright.
+  assert.equal(
+    checkEligibility(
+      "WHO WE ARE LOOKING FOR: Must be currently pursuing a PhD. Whether you’re an undergrad or a PhD " +
+        "student, your contributions matter."
+    ).eligible,
+    false
+  );
+  // Nor does a class year in front of the graduate degree — Figma.
+  assert.equal(checkEligibility("Are a 4th or 5th year senior Ph.D student in AI.").eligible, false);
+});
+
+test("grad degree: the title is evidence in both directions", () => {
+  const text = "Help us build the next generation of recommendation models.";
+  assert.equal(detectEligibilitySignals(text, "Research Scientist Intern (PhD)").graduateOnly, true);
+  assert.equal(detectEligibilitySignals(text, "Machine Learning Engineer Intern - Masters").graduateOnly, true);
+  // Marvell posts the same description three times, suffixed BS, MS and PhD.
+  assert.equal(
+    detectEligibilitySignals(
+      "Additional compensation may be available for intern PhD candidates.",
+      "Physical Design Engineer Intern, BS - Summer 2027"
+    ).graduateOnly,
+    false
+  );
+  // A title never makes an unreadable posting ineligible.
+  assert.equal(detectEligibilitySignals(null, "Research Scientist Intern (PhD)").graduateOnly, false);
 });
 
 test("new-grad postings are still excluded", () => {

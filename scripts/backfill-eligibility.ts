@@ -69,7 +69,7 @@ for (let offset = 0; ; offset += PAGE) {
   scanned += rows.length;
 
   for (const row of rows) {
-    const signals = detectEligibilitySignals(row.description_text);
+    const signals = detectEligibilitySignals(row.description_text, row.title);
     const verdict = isEligibleFor(signals);
 
     // Migration 0008 added the three signal columns and could only backfill the rows whose old
