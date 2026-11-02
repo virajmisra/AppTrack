@@ -17,6 +17,7 @@ import {
 import { deriveActionUpdate, type ApplicationActionFields } from "@/lib/application-actions";
 import { deriveStageUpdate, stageName, type ApplicationStageFields } from "@/lib/application-stage";
 import { deriveStatusUpdate } from "@/lib/application-status";
+import { laterTimestamp } from "@/lib/watermark";
 import type { ApplicationStatus, Posting } from "@/types/database";
 
 const RECONCILE_WATERMARK_KEY = "last_application_reconcile_at";
@@ -488,7 +489,11 @@ export async function reconcileConfirmationEmails(
     });
   }
 
-  const watermark = maxEmailDate ?? new Date().toISOString();
+  // Forward-only: a catch-up batch of older mail must not walk the bookmark backwards.
+  const watermark = laterTimestamp(
+    await getReconcileWatermark(userId),
+    maxEmailDate ?? new Date().toISOString()
+  );
   await setReconcileWatermark(watermark, userId);
 
   return {
