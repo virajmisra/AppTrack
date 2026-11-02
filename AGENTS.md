@@ -108,6 +108,7 @@ Break one of these and nothing fails loudly. Each is the short form of something
 | `docs/enrichment.md` | The eligibility gate, pay extraction, and the three stored signals |
 | `docs/display.md` | `loadVisiblePostings`, role families, work location, Postings tab rendering |
 | `docs/applications.md` | The tracker, what you owe, stages, and email reconciliation |
+| `docs/today.md` | The owner-only `/today` page and the `PUT /api/digest` contract the morning run writes to |
 | `docs/research.md` | Shared research, per-user tiers, top picks, shortlist, and the paste-in handoffs |
 | `docs/accounts.md` | Single-user versus multi-user, RLS, invites, API tokens |
 | `docs/performance.md` | Scheduling, concurrency, paging, column narrowing, indexes, the recency window |

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseUserClient, getSupabaseServiceClient } from "@/lib/supabase/server";
-import { isInvited } from "@/lib/auth";
+import { isInvited, isOwner } from "@/lib/auth";
 
 /** Completes a Google sign-in and enforces the invite allowlist.
  *
@@ -14,7 +14,7 @@ import { isInvited } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  const next = searchParams.get("next");
   const oauthError = searchParams.get("error_description") ?? searchParams.get("error");
 
   if (oauthError) {
@@ -49,6 +49,13 @@ export async function GET(request: NextRequest) {
 
   // `next` comes from the query string, so it is attacker-controllable. Only same-origin relative
   // paths are honoured — an absolute URL here would turn sign-in into an open redirect.
-  const destination = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  //
+  // With no `next`, the owner lands on /today (docs/today.md) and everyone else on the Postings
+  // feed, as before. A bare `/` counts as no `next`: the middleware stamps `next=<pathname>` on
+  // every redirect to /login, so opening the root URL signed out always arrives here with `next=/`
+  // and the owner would otherwise never land on /today. Any deeper path is honoured as asked.
+  const fallback = isOwner(email) ? "/today" : "/";
+  const wanted = next && next !== "/" && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  const destination = wanted ?? fallback;
   return NextResponse.redirect(`${origin}${destination}`);
 }

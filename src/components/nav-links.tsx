@@ -11,12 +11,18 @@ const LINKS = [
   { href: "/account", label: "Account" },
 ];
 
-export function NavLinks() {
+/** Owner-only, and first: the morning digest is where the owner's day starts (docs/today.md). */
+const TODAY_LINK = { href: "/today", label: "Today" };
+
+/** `isOwner` comes from the server `Nav`, which is the only place that can resolve the viewer;
+ * this island just decides which pill is active. */
+export function NavLinks({ isOwner = false }: { isOwner?: boolean }) {
   const pathname = usePathname();
+  const links = isOwner ? [TODAY_LINK, ...LINKS] : LINKS;
 
   return (
     <>
-      {LINKS.map((link) => {
+      {links.map((link) => {
         const active =
           link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
         return (

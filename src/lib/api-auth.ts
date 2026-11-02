@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { getSupabaseServiceClient } from "./supabase/server";
-import { getViewer, isAuthConfigured, type Viewer } from "./auth";
+import { getViewer, isAuthConfigured, isOwner, type Viewer } from "./auth";
 import { profileFromRow, DEFAULT_CANDIDATE_PROFILE } from "./candidate-profile";
 
 /** Authenticating a caller that is not a browser.
@@ -66,6 +66,18 @@ async function viewerFromToken(token: string): Promise<Viewer | null> {
     .eq("id", data.user_id)
     .maybeSingle();
 
+  // The token's owner, so a token viewer is as much the owner as the same person's cookie is.
+  //
+  // Resolved here rather than by each owner-only route looking the user up for itself: this is
+  // the seam (invariant 9), and a route-level lookup would be one more place to forget. It used to
+  // hard-code `isOwner: false`, harmless while nothing read the flag, but it would have made
+  // `/api/digest` reject the owner's own bearer token. One admin lookup per token request; a
+  // failure leaves the email null, which fails closed — not the owner.
+  const email = await supabase.auth.admin
+    .getUserById(data.user_id)
+    .then(({ data: found }) => found.user?.email?.toLowerCase() ?? null)
+    .catch(() => null);
+
   void supabase
     .from("api_tokens")
     .update({ last_used_at: new Date().toISOString() })
@@ -74,10 +86,10 @@ async function viewerFromToken(token: string): Promise<Viewer | null> {
 
   return {
     userId: data.user_id,
-    email: null,
+    email,
     profile: profileRow ? profileFromRow(profileRow) : { ...DEFAULT_CANDIDATE_PROFILE, roleFamilyIds: [] },
     onboarded: Boolean(profileRow?.onboarded_at),
-    isOwner: false,
+    isOwner: email ? isOwner(email) : false,
   };
 }
 

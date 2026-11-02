@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { getSupabaseServiceClient, getSupabaseUserClient } from "./supabase/server";
 import { DEFAULT_CANDIDATE_PROFILE, profileFromRow, type CandidateProfile } from "./candidate-profile";
 
@@ -89,7 +90,10 @@ export interface Viewer {
   isOwner: boolean;
 }
 
-export async function getViewer(): Promise<Viewer> {
+/** Memoized per request with React `cache`, because the layout's nav now asks too and each ask is
+ * a `getUser()` round trip to Supabase. Outside a React render (route handlers, server actions)
+ * `cache` does not memoize, so those still resolve fresh on every call. */
+export const getViewer = cache(async function getViewer(): Promise<Viewer> {
   const user = await getSessionUser();
 
   if (!user) {
@@ -111,6 +115,25 @@ export async function getViewer(): Promise<Viewer> {
     onboarded: user.onboarded,
     isOwner: isOwner(user.email),
   };
+});
+
+/**
+ * Whether this viewer is the owner: the one person the owner-only surfaces (/today and
+ * /api/digest) exist for. Use this rather than reading `viewer.isOwner` directly.
+ *
+ * `isOwner` alone is not enough, because `getViewer()` falls back to the single-user viewer
+ * (`isOwner: true`, `userId: null`) whenever nobody is signed in. That is right on a laptop with
+ * no auth configured, and wrong on a public page like /login of a deployment that has auth: the
+ * signed-out visitor there would read as the owner. So once auth is configured, ownership also
+ * requires a real signed-in user.
+ *
+ * Bearer-token viewers carry the correct flag too: `viewerFromToken` in `api-auth.ts` resolves the
+ * token's user and compares their email against OWNER_EMAIL, so this one predicate covers the
+ * cookie and the token path alike without any route doing its own lookup.
+ */
+export function isOwnerViewer(viewer: Viewer | null): viewer is Viewer {
+  if (!viewer || !viewer.isOwner) return false;
+  return isAuthConfigured() ? viewer.userId !== null : true;
 }
 
 /** Whether this address is on the hand-maintained allowlist.

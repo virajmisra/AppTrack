@@ -8,11 +8,8 @@ import {
   describeActionUrgency,
   describeOwedFigure,
   sortByActionUrgency,
-  type ActionUrgency,
-  type OwedTone,
 } from "@/lib/application-actions";
-import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { OwedFigureCell, owedRowClass, urgencyText } from "@/components/owed-figure";
 import type { Application } from "@/types/database";
 
 export type ActionRow = Pick<
@@ -27,41 +24,6 @@ export type ActionRow = Pick<
   | "action_raised_at"
   | "action_source_ref"
 >;
-
-/** Colour of the ledger figure. Orange only ever means "you owe this and it is late or ageing";
- * the loudest tone also draws a rule down the row's left edge. */
-const FIGURE_TONE: Record<OwedTone, string> = {
-  late: "text-owed",
-  ageing: "text-owed/60",
-  soon: "text-owed/75",
-  quiet: "text-muted-foreground",
-};
-
-/** The same urgency in words, for screen readers and the hover title — the figure alone ("27d")
- * doesn't say what it counts. */
-function urgencyText(
-  urgency: ActionUrgency,
-  daysUntilDue: number | null,
-  daysSinceRaised: number | null,
-  dueAt: string | null
-): string {
-  if (urgency === "overdue" && daysUntilDue !== null) {
-    const days = Math.abs(daysUntilDue);
-    return days === 1 ? "1 day overdue" : `${days} days overdue`;
-  }
-  if (urgency === "due_soon" && daysUntilDue !== null) {
-    return daysUntilDue === 0
-      ? "Due today"
-      : daysUntilDue === 1
-        ? "Due tomorrow"
-        : `Due in ${daysUntilDue} days`;
-  }
-  if (dueAt) return `Due ${formatDate(dueAt)}`;
-  if (daysSinceRaised !== null && daysSinceRaised > 0) {
-    return daysSinceRaised === 1 ? "Asked yesterday" : `Asked ${daysSinceRaised} days ago`;
-  }
-  return "Asked today";
-}
 
 /** One task, possibly owed on several applications (the same assessment invitation arrives once
  * per application at some companies). Shown once with a count; "Done" clears every copy.
@@ -83,22 +45,8 @@ function ActionItem({ rows, nowSeed }: { rows: ActionRow[]; nowSeed: string }) {
   );
 
   return (
-    <li
-      className={cn(
-        // The 2px left edge sits on the card's own edge; the padding gives the 2px back.
-        "-mx-4 grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start gap-x-4 border-l-2 border-l-transparent py-3 pr-4 pl-[calc(1rem-2px)]",
-        owed.tone === "late" && "border-l-owed"
-      )}
-    >
-      <div className={cn("flex flex-col leading-none", FIGURE_TONE[owed.tone])} title={description}>
-        <span aria-hidden className="text-[1.375rem] font-semibold tabular-nums">
-          {owed.figure}
-        </span>
-        <span aria-hidden className="mt-1 text-xs">
-          {owed.caption}
-        </span>
-        <span className="sr-only">{description}</span>
-      </div>
+    <li className={owedRowClass(owed.tone)}>
+      <OwedFigureCell owed={owed} description={description} />
       <div className="min-w-0">
         <p className="text-body leading-snug font-medium">
           {row.action_needed}
