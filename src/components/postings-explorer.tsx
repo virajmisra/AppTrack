@@ -8,6 +8,7 @@ import { TopPickDot } from "@/components/top-pick-badge";
 import { PostingListHeader, PostingRow } from "@/components/posting-row";
 import { useNewPostingIds } from "@/components/use-new-postings";
 import { buildPostingView, TIER_ORDER } from "@/lib/posting-filters";
+import { cn } from "@/lib/utils";
 import type { InterviewFit, PostingRowData } from "@/types/database";
 
 /** Sole member of its own chip group, kept apart from the tiers because it filters on a
@@ -79,6 +80,27 @@ export function PostingsExplorer({
       }),
     [postings, newIds, now, tiers, newOnly, topPicksOnly, query, showHidden]
   );
+
+  // The top picks are the rows a session read against the resume — but bucketed by date they sat
+  // under every row posted today (99 of them on a busy day), findable only via the chip. Pinned
+  // to their own band above the date buckets instead. Display-only post-processing of
+  // `buildPostingView`'s output, so its tested contract is unchanged; when the chip is on there is
+  // nothing else on screen and the pin would only repeat the list.
+  const { pinned, buckets } = useMemo(() => {
+    if (topPicksOnly) return { pinned: [] as PostingRowData[], buckets: sections };
+    const picks: PostingRowData[] = [];
+    const rest = sections
+      .map((section) => {
+        const rows = section.rows.filter((row) => {
+          if (row.topPick == null) return true;
+          picks.push(row);
+          return false;
+        });
+        return { ...section, rows };
+      })
+      .filter((section) => section.rows.length > 0);
+    return { pinned: picks, buckets: rest };
+  }, [sections, topPicksOnly]);
 
   function toggleTier(tier: InterviewFit) {
     setTiers((current) => {
@@ -210,17 +232,37 @@ export function PostingsExplorer({
             key={`${[...tiers].sort().join(",")}-${newOnly}-${topPicksOnly}-${showHidden}-${query}`}
             className="animate-in fade-in duration-200"
           >
-            {sections.map((section) => (
+            {pinned.length > 0 && (
+              <section>
+                <h2 className="mb-1 flex items-center gap-2 pt-2 text-detail font-semibold text-purple-200">
+                  <TopPickDot />
+                  Picked for you
+                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                    {pinned.length}
+                  </span>
+                  <span aria-hidden className="h-px flex-1 bg-purple-400/25" />
+                </h2>
+                {pinned.map((posting) => (
+                  <PostingRow key={posting.id} posting={posting} isNew={newIds.has(posting.id)} />
+                ))}
+              </section>
+            )}
+            {buckets.map((section, i) => (
               <section key={section.key}>
-                {/* The date buckets are the feed's main structural rhythm, and as plain grey
-                    micro-caps on the page background they vanished into the rows they were meant
-                    to separate. A tinted band gives the eye something to land on when scanning
-                    several hundred rows for "what came in today". */}
-                <h2 className="mt-8 mb-0 flex items-center gap-2 rounded-md bg-muted/60 px-3 py-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-foreground/80 uppercase first:mt-0">
+                {/* The date buckets are the feed's main structural rhythm. A label, its count and a
+                    hairline rule running to the edge: a typographic divider rather than a grey
+                    box, so it separates the rows without competing with them. */}
+                <h2
+                  className={cn(
+                    "mt-8 mb-1 flex items-center gap-2 text-detail font-semibold text-foreground",
+                    i === 0 && pinned.length === 0 && "mt-2"
+                  )}
+                >
                   {section.label}
-                  <span className="rounded-full bg-background/70 px-1.5 py-0.5 text-[0.65rem] font-medium tabular-nums text-muted-foreground">
+                  <span className="text-xs font-normal tabular-nums text-muted-foreground">
                     {section.rows.length}
                   </span>
+                  <span aria-hidden className="h-px flex-1 bg-border" />
                 </h2>
                 {section.rows.map((posting) => (
                   <PostingRow

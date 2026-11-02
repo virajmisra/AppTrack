@@ -49,7 +49,7 @@ export function TopPickPopover({
         <Popover.Positioner side="bottom" align="start" sideOffset={6} className="z-50">
           <Popover.Popup
             initialFocus={headingRef}
-            className="max-h-[24rem] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-purple-500/30 bg-popover p-3 text-popover-foreground shadow-lg outline-none"
+            className="max-h-[28rem] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-purple-500/30 bg-popover p-3 text-popover-foreground shadow-lg outline-none"
           >
             <div
               ref={headingRef}
@@ -60,18 +60,18 @@ export function TopPickPopover({
               <Popover.Title className="text-sm font-medium">{company}</Popover.Title>
             </div>
 
-            <p className="text-sm">{pick.why}</p>
+            <p className="max-w-[64ch] font-serif text-body leading-6">{pick.why}</p>
 
             {pick.matches && (
               <section className="mt-3">
-                <h3 className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   Why it matches
                 </h3>
                 <ul className="mt-1 space-y-1.5">
                   {pick.matches.map((match) => (
                     <li
                       key={match}
-                      className="border-l-2 border-purple-500/40 pl-2 text-xs leading-snug text-muted-foreground"
+                      className="border-l-2 border-purple-500/40 pl-2 font-serif text-sm leading-snug text-foreground/85"
                     >
                       {match}
                     </li>
@@ -82,28 +82,28 @@ export function TopPickPopover({
 
             {pick.gap && (
               <section className="mt-3">
-                <h3 className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   Gap
                 </h3>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">{pick.gap}</p>
+                <p className="mt-1 font-serif text-sm leading-snug text-foreground/85">{pick.gap}</p>
               </section>
             )}
 
             {pick.interview && (
               <section className="mt-3">
-                <h3 className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   Interview process
                 </h3>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">{pick.interview}</p>
+                <p className="mt-1 font-serif text-sm leading-snug text-foreground/85">{pick.interview}</p>
               </section>
             )}
 
             {pick.urgency && (
               <section className="mt-3">
-                <h3 className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-xs font-medium text-muted-foreground">
                   Why now
                 </h3>
-                <p className="mt-1 text-xs leading-snug text-muted-foreground">{pick.urgency}</p>
+                <p className="mt-1 font-serif text-sm leading-snug text-foreground/85">{pick.urgency}</p>
               </section>
             )}
           </Popover.Popup>

@@ -6,6 +6,7 @@ import { TOP_PICK_ROW_CLASSNAME, TopPickReason } from "@/components/top-pick-bad
 import { TopPickPopover } from "@/components/top-pick-popover";
 import { CompanyResearchPopover } from "@/components/company-research-popover";
 import { cn } from "@/lib/utils";
+import { formatPayDisplay } from "@/lib/format";
 import type { PostingRowData } from "@/types/database";
 
 /** Shared column template — the sticky header strip and every row use the same track sizes so
@@ -31,7 +32,7 @@ export function PostingListHeader() {
     <div
       className={cn(
         ROW_GRID,
-        "sticky top-[var(--nav-h)] z-20 hidden border-b border-border bg-background/85 py-2.5 text-[0.7rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase backdrop-blur-md sm:grid"
+        "sticky top-[var(--nav-h)] z-20 hidden border-b border-border bg-background/85 py-2.5 text-xs font-medium text-muted-foreground backdrop-blur-md sm:grid"
       )}
     >
       <span>Opportunity</span>
@@ -137,7 +138,7 @@ export function PostingRow({
           {posting.location ?? "—"}
         </span>
         <span className="before:mr-2 before:content-['·'] sm:text-[0.8125rem] sm:before:content-none">
-          {posting.payRangeText ?? "—"}
+          {formatPayDisplay(posting.payRangeText) ?? "—"}
         </span>
       </div>
 

@@ -28,7 +28,7 @@ function DetectedItem({ row }: { row: DetectedRow }) {
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-md border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <Badge variant="secondary">{row.company}</Badge>
@@ -76,23 +76,26 @@ function DetectedItem({ row }: { row: DetectedRow }) {
 
 /** Review strip for email-detected applications the parser wasn't fully sure about. They already
  * hide their posting in the feed; confirming keeps them, "Not me" deletes the row and the posting
- * comes back. */
+ * comes back.
+ *
+ * A neutral card with a dashed edge rather than an amber one: this is a question, not a warning,
+ * and amber and orange are reserved for things the user owes. */
 export function DetectedApplications({ rows }: { rows: DetectedRow[] }) {
   if (rows.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">
-          Detected from your email — confirm these are yours
-        </h2>
-        <span className="text-xs text-muted-foreground">{rows.length} to review</span>
+    <div className="rounded-lg border border-dashed border-foreground/25 bg-card px-4 pt-4 pb-1">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-section font-semibold">Detected from your email — are these yours?</h2>
+        <span className="text-detail tabular-nums text-muted-foreground">
+          {rows.length} to review
+        </span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1 text-detail text-muted-foreground">
         Auto-added from application-confirmation emails, but the match wasn&apos;t certain. Each one
         is already hidden from the Postings feed.
       </p>
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-2 divide-y divide-border/60">
         {rows.map((row) => (
           <DetectedItem key={row.id} row={row} />
         ))}

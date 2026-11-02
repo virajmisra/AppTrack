@@ -7,9 +7,35 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-ui-sans);
+  --font-serif: var(--font-reading-serif);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-heading: var(--font-ui-sans);
+  /* Semantic hues. Each means one thing, so it can't be borrowed for decoration:
+     owed = you owe this and it is late or ageing; moving = something is happening (OA, interview,
+     a filled stage pip); offer = an offer. */
+  --color-owed: var(--owed);
+  --color-moving: var(--moving);
+  --color-offer: var(--offer);
+  /* Fit tiers: one cool hue at three lightness steps. Reach is the brightest on purpose — it is
+     the tier the owner wants to stand out — with Target next and Ready now the plainest. */
+  --color-fit-ready: var(--fit-ready);
+  --color-fit-target: var(--fit-target);
+  --color-fit-reach: var(--fit-reach);
+  /* Type scale, about 1.2 apart: meta 12 · secondary 13 · body and table 15 · section 18 · strip
+     title 24 · page title 32. Nothing informational sits below 12. */
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-detail: 0.8125rem;
+  --text-detail--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.4rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-strip: 1.5rem;
+  --text-strip--line-height: 2rem;
+  --text-title: 2rem;
+  --text-title--line-height: 2.375rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -73,7 +99,7 @@
   --chart-4: oklch(0.56 0.18 300);
   --chart-5: oklch(0.55 0.01 75);
   --radius: 0.625rem;
-  /* Height of the sticky nav (py-3 around a 1.5rem mark, plus its 1px border). The postings
+  /* Height of the sticky nav (py-2 around its 2rem link pills, plus its 1px border). The postings
      column strip sticks to this rather than to 0, or it slides underneath the bar. */
   --nav-h: 3.0625rem;
   --sidebar: oklch(0.985 0 0);
@@ -84,49 +110,61 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --owed: oklch(0.6 0.17 50);
+  --moving: oklch(0.55 0.11 175);
+  --offer: oklch(0.6 0.13 95);
+  --fit-ready: oklch(0.62 0.06 220);
+  --fit-target: oklch(0.54 0.08 220);
+  --fit-reach: oklch(0.46 0.1 220);
 }
 
 .dark {
   color-scheme: dark;
-  /* Surface stack. Three steps rather than two: the page sits deepest, panels and cards lift off
-     it, and popovers lift again. The old background/card pair was 0.17 against 0.21, close enough
-     that a card read as a rectangle of border rather than as a raised surface. */
-  --background: oklch(0.145 0.006 75);
-  --foreground: oklch(0.95 0.008 75);
-  --card: oklch(0.205 0.007 75);
-  --card-foreground: oklch(0.95 0.008 75);
-  --popover: oklch(0.235 0.008 75);
-  --popover-foreground: oklch(0.95 0.008 75);
-  --primary: oklch(0.95 0.008 75);
-  --primary-foreground: oklch(0.145 0.006 75);
-  --secondary: oklch(0.27 0.008 75);
-  --secondary-foreground: oklch(0.95 0.008 75);
-  --muted: oklch(0.225 0.007 75);
-  /* Raised from 0.66. Secondary text carries most of this app's content — column labels, dates,
-     locations, research prose — so it has to stay readable rather than merely recede. */
-  --muted-foreground: oklch(0.72 0.014 75);
-  --accent: oklch(0.3 0.009 75);
-  --accent-foreground: oklch(0.97 0.008 75);
+  /* Surface stack: page deepest, panels and cards lift off it, popovers lift again. Near-neutral
+     graphite, with only a trace of cool hue (chroma 0.003). The old warm 75 read muddy beside the
+     orange that now means "owed", and a visibly blue ground (0.012 at hue 250) turned the whole
+     site blue and drowned the blue the fit tiers rely on. Colour belongs to the signals. */
+  --background: oklch(0.165 0.003 260);
+  --foreground: oklch(0.94 0.002 260);
+  --card: oklch(0.205 0.003 260);
+  --card-foreground: oklch(0.94 0.002 260);
+  --popover: oklch(0.235 0.003 260);
+  --popover-foreground: oklch(0.94 0.002 260);
+  --primary: oklch(0.94 0.002 260);
+  --primary-foreground: oklch(0.165 0.003 260);
+  --secondary: oklch(0.27 0.003 260);
+  --secondary-foreground: oklch(0.94 0.002 260);
+  --muted: oklch(0.225 0.003 260);
+  /* Secondary text carries most of this app's content (column labels, dates, locations, research
+     prose), so it stays readable rather than merely receding: about 7:1 on the background. */
+  --muted-foreground: oklch(0.73 0.003 260);
+  --accent: oklch(0.3 0.003 260);
+  --accent-foreground: oklch(0.97 0.002 260);
   --destructive: oklch(0.68 0.17 25);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.62 0.02 75);
-  /* The categorical slots now carry the app's own semantic hues, in the order the tiers rank:
-     ready / target / reach / top pick / unrated. They used to be five shades of grey, which made
-     them useless for anything they could have been used for. */
-  --chart-1: oklch(0.72 0.16 155);
-  --chart-2: oklch(0.7 0.14 235);
-  --chart-3: oklch(0.78 0.15 75);
+  --ring: oklch(0.62 0.008 260);
+  --owed: oklch(0.74 0.17 50);
+  --moving: oklch(0.8 0.12 175);
+  --offer: oklch(0.85 0.14 95);
+  --fit-ready: oklch(0.72 0.06 220);
+  --fit-target: oklch(0.8 0.08 220);
+  --fit-reach: oklch(0.88 0.08 220);
+  /* The categorical slots, in the order the tiers rank: ready / target / reach / top pick /
+     unrated. The first three are the tier colours, one cool hue at three lightness steps. */
+  --chart-1: oklch(0.72 0.06 220);
+  --chart-2: oklch(0.8 0.08 220);
+  --chart-3: oklch(0.88 0.08 220);
   --chart-4: oklch(0.68 0.16 300);
-  --chart-5: oklch(0.6 0.012 75);
-  --sidebar: oklch(0.205 0.007 75);
-  --sidebar-foreground: oklch(0.95 0.008 75);
-  --sidebar-primary: oklch(0.95 0.008 75);
-  --sidebar-primary-foreground: oklch(0.145 0.006 75);
-  --sidebar-accent: oklch(0.3 0.009 75);
-  --sidebar-accent-foreground: oklch(0.97 0.008 75);
+  --chart-5: oklch(0.6 0.003 260);
+  --sidebar: oklch(0.205 0.003 260);
+  --sidebar-foreground: oklch(0.94 0.002 260);
+  --sidebar-primary: oklch(0.94 0.002 260);
+  --sidebar-primary-foreground: oklch(0.165 0.003 260);
+  --sidebar-accent: oklch(0.3 0.003 260);
+  --sidebar-accent-foreground: oklch(0.97 0.002 260);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.62 0.02 75);
+  --sidebar-ring: oklch(0.62 0.008 260);
 }
 
 @layer base {
@@ -138,12 +176,14 @@
   }
   html {
     @apply font-sans;
-    /* Geist ships proportional figures by default, so a column of dates or pay ranges wobbles.
-       Lining tabular figures keep every numeric column aligned without per-site `tabular-nums`. */
-    font-variant-numeric: tabular-nums lining-nums;
+    /* Lining figures everywhere, but tabular figures only where a column of numbers has to line
+       up (`tabular-nums` on dates, pay, ages and counts). Schibsted Grotesk's tabular feature also
+       widens the comma and full stop to a figure's width, so applying it to the whole page put a
+       visible gap before every comma: "Minneapolis , MN". */
+    font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
   }
-  /* Headings carry the tightened tracking that makes Geist read as a display face rather than as
+  /* Headings carry the tightened tracking that makes the UI face read as a display face rather than as
      body copy scaled up. Set once here so no page has to remember `tracking-tight`. */
   h1,
   h2,

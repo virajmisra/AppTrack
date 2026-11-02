@@ -15,7 +15,7 @@ export default async function AccountPage() {
   if (!isAuthConfigured()) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-10">
-        <h1 className="text-3xl font-semibold">Account</h1>
+        <h1 className="text-title font-semibold tracking-[-0.025em]">Account</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           This instance is running in single-user mode: sign-in is off, and everything in the
           database belongs to whoever is looking at it. Set{" "}
@@ -75,7 +75,7 @@ export default async function AccountPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
-      <h1 className="text-3xl font-semibold">Account</h1>
+      <h1 className="text-title font-semibold tracking-[-0.025em]">Account</h1>
       <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
 
       <AccountPanel

@@ -13,7 +13,7 @@ function Bar({ className = "" }: { className?: string }) {
 
 export default function Loading() {
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-10">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
       <div className="flex items-start justify-between gap-4">
         <Bar className="h-8 w-36" />
         <Bar className="h-8 w-24" />

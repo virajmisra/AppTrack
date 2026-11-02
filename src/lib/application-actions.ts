@@ -97,6 +97,65 @@ export function describeActionUrgency(
   return { urgency, daysUntilDue, daysSinceRaised };
 }
 
+/** An undated ask turns orange at a week and becomes as loud as a missed deadline at two. */
+export const AGEING_ASK_DAYS = 7;
+export const STALE_ASK_DAYS = 14;
+
+/**
+ * How loud the owed figure is, quietest last.
+ * - `late`    — past its due date, or an undated ask two weeks old. Solid orange and a left rule.
+ * - `ageing`  — an undated ask a week old. Orange at reduced strength.
+ * - `soon`    — due in the next couple of days. Orange at reduced strength.
+ * - `quiet`   — everything else.
+ */
+export type OwedTone = "late" | "ageing" | "soon" | "quiet";
+
+/** The left-hand ledger figure for one open action: a short number ("27d", "Tue") and the word
+ * under it ("asked", "late", "due") that says what the number counts. */
+export interface OwedFigure {
+  figure: string;
+  caption: string;
+  tone: OwedTone;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/**
+ * The ledger figure for an action, from the report `describeActionUrgency` already produced.
+ *
+ * A due-soon weekday is read off the due date as a UTC calendar day — the same convention
+ * `wholeDaysBetween` uses — so the server and the browser name the same day whatever their
+ * timezones.
+ */
+export function describeOwedFigure(
+  report: ActionUrgencyReport,
+  dueAt: string | null
+): OwedFigure {
+  const { urgency, daysUntilDue, daysSinceRaised } = report;
+  if (urgency === "overdue" && daysUntilDue !== null) {
+    return { figure: `${Math.abs(daysUntilDue)}d`, caption: "late", tone: "late" };
+  }
+  if (urgency === "due_soon" && daysUntilDue !== null) {
+    if (daysUntilDue === 0) return { figure: "Today", caption: "due", tone: "soon" };
+    const day = dueAt ? Date.parse(dateOnly(dueAt)) : Number.NaN;
+    const figure = Number.isNaN(day) ? `${daysUntilDue}d` : WEEKDAYS[new Date(day).getUTCDay()];
+    return { figure, caption: "due", tone: "soon" };
+  }
+  if (daysUntilDue !== null) {
+    return { figure: `${daysUntilDue}d`, caption: "to go", tone: "quiet" };
+  }
+  if (daysSinceRaised !== null && daysSinceRaised > 0) {
+    const tone: OwedTone =
+      daysSinceRaised >= STALE_ASK_DAYS
+        ? "late"
+        : daysSinceRaised >= AGEING_ASK_DAYS
+          ? "ageing"
+          : "quiet";
+    return { figure: `${daysSinceRaised}d`, caption: "asked", tone };
+  }
+  return { figure: "New", caption: "today", tone: "quiet" };
+}
+
 /** True when this row is waiting on the user. */
 export function hasOpenAction(fields: Pick<ApplicationActionFields, "action_needed">): boolean {
   return typeof fields.action_needed === "string" && fields.action_needed.trim().length > 0;

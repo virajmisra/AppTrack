@@ -17,7 +17,7 @@ export function EvidenceChips({ evidence }: { evidence: ResearchEvidence }) {
       {chips.map((chip) => (
         <span
           key={chip}
-          className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[0.7rem] leading-none text-muted-foreground"
+          className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-xs leading-none text-muted-foreground"
         >
           {chip}
         </span>
@@ -31,9 +31,11 @@ export function RecordBody({ record }: { record: ResearchRecord }) {
   return (
     <>
       {record.evidence && <EvidenceChips evidence={record.evidence} />}
-      <p className="text-foreground/90">{record.summary}</p>
+      <p className="max-w-[64ch] font-serif text-body leading-6 text-foreground/90">
+        {record.summary}
+      </p>
       {(record.researchedAt || record.sources.length > 0) && (
-        <p className="text-[0.7rem] text-muted-foreground/80">
+        <p className="text-xs text-muted-foreground/80">
           {[
             record.researchedAt ? `Researched ${record.researchedAt}` : null,
             record.sources.length > 0 ? record.sources.join(" · ") : null,

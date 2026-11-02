@@ -6,6 +6,7 @@ import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmente
 import { FitBadge, fitLabel } from "@/components/fit-badge";
 import { EvidenceChips } from "@/components/research-detail";
 import type { ResearchListing, ResearchSection } from "@/lib/company-research";
+import { normalizeCompanyName } from "@/lib/company-name";
 import type { InterviewFit } from "@/types/database";
 import { formatDate, formatRelativeTime } from "@/lib/format";
 
@@ -21,7 +22,7 @@ function LastResearched({ iso }: { iso: string }) {
     () => "…"
   );
   return (
-    <span className="text-[0.7rem] text-muted-foreground" title={formatDate(iso)}>
+    <span className="text-xs text-muted-foreground" title={formatDate(iso)}>
       Last researched at: {label}
     </span>
   );
@@ -46,22 +47,35 @@ function Record({ record, label }: { record: ResearchListing["role"]; label: str
   if (!record) return null;
   return (
     <>
-      {label && <p className="text-[0.7rem] font-medium text-muted-foreground/90">{label}</p>}
+      {label && <p className="text-xs font-medium text-muted-foreground">{label}</p>}
       {record.evidence && <EvidenceChips evidence={record.evidence} />}
       {/* Capped measure. These write-ups are several hundred words each, and at the page's full
           `max-w-6xl` they ran about 150 characters per line — roughly double a readable measure,
-          which is what turned this page into a wall of text. */}
-      <p className="max-w-[78ch] text-sm leading-relaxed text-foreground/90 text-pretty">
+          which is what turned this page into a wall of text. Set in the serif reading face so
+          the prose reads as something to read, not another column to scan. */}
+      <p className="max-w-[64ch] font-serif text-body leading-6 text-foreground/90 text-pretty">
         {record.summary}
       </p>
       {record.sources.length > 0 && (
-        <p className="text-[0.7rem] text-muted-foreground/80">{record.sources.join(" · ")}</p>
+        <p className="text-xs text-muted-foreground/80">{record.sources.join(" · ")}</p>
       )}
     </>
   );
 }
 
-export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) {
+export function ResearchExplorer({
+  sections,
+  applicationOrder = [],
+}: {
+  sections: ResearchSection[];
+  /** Normalized company keys in the order the viewer's Applications page lists them. Those
+   * companies lead their tier in that order; everything else keeps the record's own order. */
+  applicationOrder?: string[];
+}) {
+  const appliedRank = useMemo(
+    () => new Map(applicationOrder.map((key, i) => [key, i])),
+    [applicationOrder]
+  );
   const [query, setQuery] = useState("");
   const [tierFilter, setTierFilter] = useState<TierFilter>("all");
 
@@ -156,42 +170,55 @@ export function ResearchExplorer({ sections }: { sections: ResearchSection[] }) 
               </p>
             )}
 
-            {section.groups.map((group, groupIndex) => (
-              <div key={groupIndex} className="flex flex-col gap-2">
-                <ul className="flex flex-col divide-y divide-border/60">
-                  {group.companies.map((listing) => (
-                    <li
-                      key={listing.company}
-                      className="grid gap-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-3"
-                    >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium">{listing.company}</span>
-                        {(() => {
-                          // The date of the write-up the row actually shows, so the line describes
-                          // the prose beside it rather than whichever batch the company sat in.
-                          const iso =
-                            listing.role?.researchedAt ??
-                            listing.general?.researchedAt ??
-                            group.researchedAt;
-                          return iso ? <LastResearched iso={iso} /> : null;
-                        })()}
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {listing.role ? (
-                          <Record record={listing.role} label={listing.roleFamilyLabel} />
-                        ) : listing.general ? (
-                          <Record record={listing.general} label="General — how this employer hires" />
-                        ) : (
-                          <p className="text-sm text-muted-foreground italic">
-                            Rated with this batch — no write-up for this one yet.
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {/* One list per tier rather than one per batch: the batches carry no heading of their
+                own, and flattening them lets your own companies lead in Applications order. Each
+                row keeps its batch's date as the fallback for "Last researched". */}
+            <ul className="flex flex-col divide-y divide-border/60">
+              {section.groups
+                .flatMap((group) =>
+                  group.companies.map((listing) => ({ listing, batchIso: group.researchedAt }))
+                )
+                .map((entry, i) => ({
+                  ...entry,
+                  rank: appliedRank.get(normalizeCompanyName(entry.listing.company)),
+                  i,
+                }))
+                .sort(
+                  (a, b) =>
+                    (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.i - b.i
+                )
+                .map(({ listing, batchIso, rank }) => (
+                  <li
+                    key={listing.company}
+                    className="grid gap-1 py-2 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-3"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-sm font-medium">{listing.company}</span>
+                      {rank !== undefined && (
+                        <span className="text-xs text-foreground/70">You applied</span>
+                      )}
+                      {(() => {
+                        // The date of the write-up the row actually shows, so the line describes
+                        // the prose beside it rather than whichever batch the company sat in.
+                        const iso =
+                          listing.role?.researchedAt ?? listing.general?.researchedAt ?? batchIso;
+                        return iso ? <LastResearched iso={iso} /> : null;
+                      })()}
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      {listing.role ? (
+                        <Record record={listing.role} label={listing.roleFamilyLabel} />
+                      ) : listing.general ? (
+                        <Record record={listing.general} label="General — how this employer hires" />
+                      ) : (
+                        <p className="text-sm text-muted-foreground italic">
+                          Rated with this batch — no write-up for this one yet.
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+            </ul>
           </section>
         ))
       )}

@@ -4,6 +4,7 @@ import {
   compareActionUrgency,
   deriveActionUpdate,
   describeActionUrgency,
+  describeOwedFigure,
   hasOpenAction,
   isSameAction,
   localCalendarDate,
@@ -285,4 +286,42 @@ test("deriveActionUpdate ignores a whitespace-only action sentence", () => {
     deriveActionUpdate({ status: "oa", actionNeeded: "   " }, nothingOwed, { id: "x", date: NOW }),
     null
   );
+});
+
+test("owed figure: overdue counts days late, loudly", () => {
+  const report = describeActionUrgency({ action_due_at: "2026-09-05", action_raised_at: null }, NOW);
+  assert.deepEqual(describeOwedFigure(report, "2026-09-05"), {
+    figure: "3d",
+    caption: "late",
+    tone: "late",
+  });
+});
+
+test("owed figure: due soon names the day, due today says so", () => {
+  const thu = describeActionUrgency({ action_due_at: "2026-09-10", action_raised_at: null }, NOW);
+  assert.deepEqual(describeOwedFigure(thu, "2026-09-10"), {
+    figure: "Thu",
+    caption: "due",
+    tone: "soon",
+  });
+  const today = describeActionUrgency({ action_due_at: "2026-09-08", action_raised_at: null }, NOW);
+  assert.equal(describeOwedFigure(today, "2026-09-08").figure, "Today");
+});
+
+test("owed figure: a later due date is quiet and counts down", () => {
+  const report = describeActionUrgency({ action_due_at: "2026-09-20", action_raised_at: null }, NOW);
+  assert.deepEqual(describeOwedFigure(report, "2026-09-20"), {
+    figure: "12d",
+    caption: "to go",
+    tone: "quiet",
+  });
+});
+
+test("owed figure: an undated ask escalates with age", () => {
+  const figure = (raised: string) =>
+    describeOwedFigure(describeActionUrgency({ action_due_at: null, action_raised_at: raised }, NOW), null);
+  assert.deepEqual(figure("2026-09-03"), { figure: "5d", caption: "asked", tone: "quiet" });
+  assert.equal(figure("2026-09-01").tone, "ageing");
+  assert.deepEqual(figure("2026-08-12"), { figure: "27d", caption: "asked", tone: "late" });
+  assert.deepEqual(figure("2026-09-08"), { figure: "New", caption: "today", tone: "quiet" });
 });

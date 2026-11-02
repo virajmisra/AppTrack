@@ -24,11 +24,13 @@ export function NavLinks() {
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
+            // A filled pill rather than a 2px underline: the underline was the only thing marking
+            // the current tab and it was easy to miss against the bar's own bottom border.
             className={cn(
-              "-my-3 border-b-2 py-3 text-sm transition-colors",
+              "inline-flex h-8 items-center rounded-md px-3 text-sm transition-colors",
               active
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                ? "bg-secondary font-medium text-foreground shadow-[inset_0_0_0_1px] shadow-foreground/10"
+                : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
             )}
           >
             {link.label}

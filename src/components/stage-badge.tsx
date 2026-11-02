@@ -21,7 +21,9 @@ export function StageBadge({
 }) {
   const rank = isStageRank(stage.stage_rank) ? stage.stage_rank : null;
 
-  if (rank === null) {
+  // Rank 0 ("submitted, nobody has looked") draws no ladder either: six empty pips repeated on
+  // every waiting row was noise, not information.
+  if (rank === null || rank === 0) {
     return (
       <span className={`text-xs text-muted-foreground ${className ?? ""}`}>Submitted</span>
     );
@@ -39,7 +41,7 @@ export function StageBadge({
           <span
             key={i}
             className={`h-1.5 w-3 rounded-full ${
-              i < rank ? "bg-foreground/70" : "bg-foreground/15"
+              i < rank ? "bg-moving" : "bg-foreground/15"
             }`}
           />
         ))}

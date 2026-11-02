@@ -7,13 +7,13 @@ import { DetectedApplications } from "@/components/detected-applications";
 import { PageHeader } from "@/components/ui/page-header";
 import { ActionNeeded } from "@/components/action-needed";
 import { hasOpenAction, localCalendarDate } from "@/lib/application-actions";
-import { compareStageProgress } from "@/lib/application-stage";
+import { compareByPipeline } from "@/lib/application-order";
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/paginate";
 import { getViewer, type Viewer } from "@/lib/auth";
 import { getInterviewFit, loadResearchContext } from "@/lib/company-tier";
-import type { Application, ApplicationRowData, ApplicationStatus } from "@/types/database";
+import type { Application, ApplicationRowData } from "@/types/database";
 import { createManualApplication } from "./actions";
 
 // The "Action needed" strip decides urgency against `nowSeed`, which is this render's clock. A
@@ -21,17 +21,6 @@ import { createManualApplication } from "./actions";
 // "due today", so the page has to be rendered per request — same reason /research is dynamic.
 // It also means a row patched directly in the database shows up without waiting on a revalidate.
 export const dynamic = "force-dynamic";
-
-// Only two things about `status` still matter to the ordering: whether the row is dead, and how it
-// breaks a tie. How far an application actually got is `stage_rank`, and that leads — see
-// `sortByPipeline` below.
-const STATUS_RANK: Record<ApplicationStatus, number> = {
-  offer: 0,
-  interview: 1,
-  oa: 2,
-  applied: 3,
-  rejected: 4,
-};
 
 async function loadApplications(viewer: Viewer): Promise<
   | {
@@ -63,32 +52,6 @@ async function loadApplications(viewer: Viewer): Promise<
     }
 
     const all = (data ?? []) as Application[];
-    // Ordered by how far each application actually got, furthest first.
-    //
-    // `status` alone cannot do this. It sorted Epic — a row that had cleared a resume screen,
-    // been sent a Rembrandt Profile and submitted it — into the same undifferentiated block as
-    // the ~146 other rows still reading 'applied', so the one application genuinely worth looking
-    // at was several screens down. `stage_rank` is the column that separates them, so it leads.
-    //
-    // Rejected still sinks to the bottom ahead of everything else, including rows that reached a
-    // late round: this ordering is about what deserves attention now, not a record of how far past
-    // applications got. Status survives only as a tie-break between rows on the same rung.
-    const isDead = (app: Application) => (app.status === "rejected" ? 1 : 0);
-
-    const sortByPipeline = (a: Application, b: Application) => {
-      const deadDiff = isDead(a) - isDead(b);
-      if (deadDiff !== 0) return deadDiff;
-
-      // Reuses the fixture-tested comparator rather than restating "furthest first" here; rows
-      // with no stage recorded all compare equal and fall through to the tie-breaks below.
-      const stageDiff = compareStageProgress(a, b);
-      if (stageDiff !== 0) return stageDiff;
-
-      const rankDiff = STATUS_RANK[a.status] - STATUS_RANK[b.status];
-      if (rankDiff !== 0) return rankDiff;
-      return new Date(b.last_status_change_at).getTime() - new Date(a.last_status_change_at).getTime();
-    };
-
     const pendingDetections = all
       .filter((app) => app.review_state === "pending")
       .sort((a, b) => new Date(b.date_applied).getTime() - new Date(a.date_applied).getTime());
@@ -102,7 +65,8 @@ async function loadApplications(viewer: Viewer): Promise<
     const research = await loadResearchContext(viewer.userId, viewer.profile.roleFamilyIds);
     const applications: ApplicationRowData[] = all
       .filter((app) => app.review_state !== "pending")
-      .sort(sortByPipeline)
+      // Furthest along first; the comparator and its reasoning are shared with /research.
+      .sort(compareByPipeline)
       .map((app) => ({ ...app, interviewFit: getInterviewFit(app.company, research) }));
 
     // Rows still waiting on the user, from the whole table — an action matters just as much on a
@@ -126,6 +90,42 @@ export default async function ApplicationsPage() {
   // the whole of the user's evening.
   const nowSeed = localCalendarDate();
 
+  // Rendered here so the server action stays a plain server-rendered form; the table only
+  // decides whether to show it. It used to sit fully expanded above the table, and its button was
+  // the brightest thing on the page for an action taken maybe weekly.
+  const addForm = (
+    <form
+      action={createManualApplication}
+      className="grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="company">Company</Label>
+        <Input id="company" name="company" required />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="role_title">Role title</Label>
+        <Input id="role_title" name="role_title" required />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="job_url">Job URL</Label>
+        <Input id="job_url" name="job_url" type="url" placeholder="https://…" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="date_applied">Date applied</Label>
+        <Input id="date_applied" name="date_applied" type="date" />
+      </div>
+      <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-2">
+        <Label htmlFor="notes">Notes</Label>
+        <Textarea id="notes" name="notes" rows={1} />
+      </div>
+      <div className="flex items-end">
+        <Button type="submit" className="w-full">
+          Add application
+        </Button>
+      </div>
+    </form>
+  );
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10">
       <PageHeader
@@ -146,48 +146,20 @@ export default async function ApplicationsPage() {
         <DetectedApplications rows={result.pendingDetections} />
       )}
 
-      <form
-        action={createManualApplication}
-        className="grid grid-cols-1 gap-4 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="company">Company</Label>
-          <Input id="company" name="company" required />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="role_title">Role title</Label>
-          <Input id="role_title" name="role_title" required />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="job_url">Job URL</Label>
-          <Input id="job_url" name="job_url" type="url" placeholder="https://…" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="date_applied">Date applied</Label>
-          <Input id="date_applied" name="date_applied" type="date" />
-        </div>
-        <div className="flex flex-col gap-1.5 sm:col-span-2 lg:col-span-2">
-          <Label htmlFor="notes">Notes</Label>
-          <Textarea id="notes" name="notes" rows={1} />
-        </div>
-        <div className="flex items-end">
-          <Button type="submit" className="w-full">
-            Add application
-          </Button>
-        </div>
-      </form>
-
       {"setupError" in result ? (
         <div className="rounded-lg border border-dashed p-6 text-sm">
           <p className="font-medium">Setup needed</p>
           <p className="mt-1 text-muted-foreground">{result.setupError}</p>
         </div>
       ) : result.applications.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          No applications yet. Mark a posting as applied from the postings feed, or add one manually above.
-        </div>
+        <>
+          <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+            No applications yet. Mark a posting as applied from the postings feed, or add one here.
+          </div>
+          {addForm}
+        </>
       ) : (
-        <ApplicationsTable rows={result.applications} />
+        <ApplicationsTable rows={result.applications} nowSeed={nowSeed} addForm={addForm} />
       )}
     </div>
   );

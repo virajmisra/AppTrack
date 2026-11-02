@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { LastSynced } from "@/components/last-synced";
 import { PageHeader } from "@/components/ui/page-header";
 import { PostingsExplorer } from "@/components/postings-explorer";
-import { getLastSyncedAt, isSyncStale } from "@/lib/sync";
+import { getLastSyncedAt } from "@/lib/sync";
+import { isSyncOnSchedule } from "@/lib/format";
 import { loadVisiblePostings, postedTimestamp, MAX_POSTING_AGE_DAYS } from "@/lib/visible-postings";
 import { getInterviewFit, loadResearchContext, type ResearchContext } from "@/lib/company-tier";
 import { loadTopPicks } from "@/lib/load-top-picks";
@@ -46,7 +47,8 @@ const SHOW_ALL_PARAM = "all";
  * manual "Sync now" button, and the page only says when it last happened. */
 async function readFreshness(): Promise<{ lastSyncedAt: string | null; stale: boolean }> {
   const lastSyncedAt = await getLastSyncedAt();
-  return { lastSyncedAt, stale: isSyncStale(lastSyncedAt) };
+  // The same window the header pill colours itself by, so the banner and the pill never disagree.
+  return { lastSyncedAt, stale: !isSyncOnSchedule(lastSyncedAt, Date.now()) };
 }
 
 /** Projects a full `Posting` down to the slim, serializable shape the client explorer needs.
@@ -184,11 +186,13 @@ export default async function Home({
       ) : (
         <>
           {result.stale && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+            /* Neutral: there is nothing for the reader to do about it, and orange means "you owe
+               this". The pill in the header already turns orange when the sync is late. */
+            <div className="rounded-lg border bg-card p-4 text-sm">
               <p className="font-medium">These postings may be out of date</p>
               <p className="mt-1 text-muted-foreground">
-                The scheduled sync has not run in the last few hours. &quot;Sync now&quot; refreshes
-                them, which takes a couple of minutes.
+                The scheduled sync has not run in the last few hours. It runs every four hours on its
+                own, so there is nothing to do here — check back after the next run.
               </p>
             </div>
           )}
@@ -204,12 +208,12 @@ export default async function Home({
                     >
                       Show all (up to {MAX_POSTING_AGE_DAYS} days)
                     </Link>
-                    , or click &quot;Sync now&quot; to pull the latest.
+                    , or wait for the next scheduled sync (every four hours).
                   </>
                 ) : (
                   <>
-                    No postings yet. Click &quot;Sync now&quot; to pull the latest from the configured
-                    companies in sources.json.
+                    No postings yet. The scheduled sync (every four hours) pulls them from the
+                    companies configured in sources.json.
                   </>
                 )
               ) : (

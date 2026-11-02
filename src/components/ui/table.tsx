@@ -4,7 +4,23 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+/** `contained={false}` drops the sideways-scroll wrapper. An `overflow-x-auto` ancestor is a
+ * scroll container, which pins `position: sticky` to it instead of the page — so a table that
+ * wants a sticky header has to fit its column and opt out. */
+function Table({
+  className,
+  contained = true,
+  ...props
+}: React.ComponentProps<"table"> & { contained?: boolean }) {
+  if (!contained) {
+    return (
+      <table
+        data-slot="table"
+        className={cn("w-full caption-bottom text-sm", className)}
+        {...props}
+      />
+    )
+  }
   return (
     <div
       data-slot="table-container"

@@ -2,13 +2,14 @@
 
 import { useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { clearApplicationAction } from "@/app/applications/actions";
 import {
   describeActionUrgency,
+  describeOwedFigure,
   sortByActionUrgency,
   type ActionUrgency,
+  type OwedTone,
 } from "@/lib/application-actions";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -27,71 +28,95 @@ export type ActionRow = Pick<
   | "action_source_ref"
 >;
 
-/** Overdue is the only state that gets a colour of its own. The whole strip is already a "you
- * owe these" list, so tinting every row would flatten the one distinction that matters. */
-const URGENCY_STYLES: Record<ActionUrgency, string> = {
-  overdue: "border-red-500/50 bg-red-500/5",
-  due_soon: "border-border bg-background",
-  open: "border-border bg-background",
+/** Colour of the ledger figure. Orange only ever means "you owe this and it is late or ageing";
+ * the loudest tone also draws a rule down the row's left edge. */
+const FIGURE_TONE: Record<OwedTone, string> = {
+  late: "text-owed",
+  ageing: "text-owed/60",
+  soon: "text-owed/75",
+  quiet: "text-muted-foreground",
 };
 
-function urgencyLabel(
+/** The same urgency in words, for screen readers and the hover title — the figure alone ("27d")
+ * doesn't say what it counts. */
+function urgencyText(
   urgency: ActionUrgency,
   daysUntilDue: number | null,
   daysSinceRaised: number | null,
   dueAt: string | null
-): { text: string; tone: string } {
+): string {
   if (urgency === "overdue" && daysUntilDue !== null) {
     const days = Math.abs(daysUntilDue);
-    return {
-      text: days === 1 ? "1 day overdue" : `${days} days overdue`,
-      tone: "border-red-500/50 text-red-600 dark:text-red-400",
-    };
+    return days === 1 ? "1 day overdue" : `${days} days overdue`;
   }
   if (urgency === "due_soon" && daysUntilDue !== null) {
-    const text =
-      daysUntilDue === 0 ? "Due today" : daysUntilDue === 1 ? "Due tomorrow" : `Due in ${daysUntilDue} days`;
-    return { text, tone: "border-amber-500/50 text-amber-700 dark:text-amber-400" };
+    return daysUntilDue === 0
+      ? "Due today"
+      : daysUntilDue === 1
+        ? "Due tomorrow"
+        : `Due in ${daysUntilDue} days`;
   }
-  if (dueAt) return { text: `Due ${formatDate(dueAt)}`, tone: "text-muted-foreground" };
+  if (dueAt) return `Due ${formatDate(dueAt)}`;
   if (daysSinceRaised !== null && daysSinceRaised > 0) {
-    return {
-      text: daysSinceRaised === 1 ? "Asked yesterday" : `Asked ${daysSinceRaised} days ago`,
-      tone: "text-muted-foreground",
-    };
+    return daysSinceRaised === 1 ? "Asked yesterday" : `Asked ${daysSinceRaised} days ago`;
   }
-  return { text: "Asked today", tone: "text-muted-foreground" };
+  return "Asked today";
 }
 
-function ActionItem({ row, nowSeed }: { row: ActionRow; nowSeed: string }) {
+/** One task, possibly owed on several applications (the same assessment invitation arrives once
+ * per application at some companies). Shown once with a count; "Done" clears every copy.
+ *
+ * Laid out as a ledger line: a fixed left column of large tabular figures (days late, days since
+ * asked, the day it's due) so the eye scans the numbers first, then the task, then the company. */
+function ActionItem({ rows, nowSeed }: { rows: ActionRow[]; nowSeed: string }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const row = rows[0];
 
-  const { urgency, daysUntilDue, daysSinceRaised } = describeActionUrgency(row, nowSeed);
-  const label = urgencyLabel(urgency, daysUntilDue, daysSinceRaised, row.action_due_at);
+  const report = describeActionUrgency(row, nowSeed);
+  const owed = describeOwedFigure(report, row.action_due_at);
+  const description = urgencyText(
+    report.urgency,
+    report.daysUntilDue,
+    report.daysSinceRaised,
+    row.action_due_at
+  );
 
   return (
     <li
       className={cn(
-        "flex flex-col gap-2 rounded-md border p-3 sm:flex-row sm:items-center sm:justify-between",
-        URGENCY_STYLES[urgency]
+        // The 2px left edge sits on the card's own edge; the padding gives the 2px back.
+        "-mx-4 grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-start gap-x-4 border-l-2 border-l-transparent py-3 pr-4 pl-[calc(1rem-2px)]",
+        owed.tone === "late" && "border-l-owed"
       )}
     >
+      <div className={cn("flex flex-col leading-none", FIGURE_TONE[owed.tone])} title={description}>
+        <span aria-hidden className="text-[1.375rem] font-semibold tabular-nums">
+          {owed.figure}
+        </span>
+        <span aria-hidden className="mt-1 text-xs">
+          {owed.caption}
+        </span>
+        <span className="sr-only">{description}</span>
+      </div>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{row.company}</Badge>
-          <Badge variant="outline" className={cn("font-normal", label.tone)}>
-            {label.text}
-          </Badge>
-        </div>
-        <p className="mt-1.5 text-sm font-medium">{row.action_needed}</p>
-        <p className="truncate text-xs text-muted-foreground" title={row.role_title}>
+        <p className="text-body leading-snug font-medium">
+          {row.action_needed}
+          {rows.length > 1 ? (
+            <span className="ml-1.5 text-detail font-normal text-muted-foreground tabular-nums">
+              ×{rows.length}
+            </span>
+          ) : null}
+        </p>
+        <p className="mt-0.5 truncate text-detail text-muted-foreground" title={row.role_title}>
+          <span className="font-medium text-foreground/85">{row.company}</span>
+          <span aria-hidden> · </span>
           {row.job_url ? (
             <a
               href={row.job_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4 hover:text-foreground/80"
+              className="underline-offset-4 hover:text-foreground hover:underline"
             >
               {row.role_title}
             </a>
@@ -100,21 +125,20 @@ function ActionItem({ row, nowSeed }: { row: ActionRow; nowSeed: string }) {
           )}
         </p>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={isPending}
-          onClick={() =>
-            startTransition(async () => {
-              await clearApplicationAction(row.id);
-              router.refresh();
-            })
-          }
-        >
-          Done
-        </Button>
-      </div>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="text-muted-foreground hover:text-foreground"
+        disabled={isPending}
+        onClick={() =>
+          startTransition(async () => {
+            for (const r of rows) await clearApplicationAction(r.id);
+            router.refresh();
+          })
+        }
+      >
+        Done
+      </Button>
     </li>
   );
 }
@@ -137,6 +161,17 @@ function ActionItem({ row, nowSeed }: { row: ActionRow; nowSeed: string }) {
  */
 export function ActionNeeded({ rows, nowSeed }: { rows: ActionRow[]; nowSeed: string }) {
   const sorted = useMemo(() => sortByActionUrgency(rows, nowSeed), [rows, nowSeed]);
+  // Same company + same task → one row. Grouping after the sort keeps the most urgent copy first.
+  const grouped = useMemo(() => {
+    const byKey = new Map<string, ActionRow[]>();
+    for (const r of sorted) {
+      const key = `${r.company.trim().toLowerCase()}|${(r.action_needed ?? "").trim().toLowerCase()}`;
+      const list = byKey.get(key);
+      if (list) list.push(r);
+      else byKey.set(key, [r]);
+    }
+    return [...byKey.values()];
+  }, [sorted]);
   const overdueCount = useMemo(
     () => sorted.filter((r) => describeActionUrgency(r, nowSeed).urgency === "overdue").length,
     [sorted, nowSeed]
@@ -145,28 +180,23 @@ export function ActionNeeded({ rows, nowSeed }: { rows: ActionRow[]; nowSeed: st
   if (sorted.length === 0) return null;
 
   return (
-    <div
-      className={cn(
-        "rounded-lg border p-4",
-        overdueCount > 0 ? "border-red-500/40 bg-red-500/5" : "border-border"
-      )}
-    >
+    <section className="rounded-lg border bg-card px-4 pt-4 pb-1">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-semibold">Action needed</h2>
-        <span className="text-xs text-muted-foreground">
-          {overdueCount > 0 && `${overdueCount} overdue · `}
-          {sorted.length} waiting on you
+        <h2 className="text-section font-semibold">You owe</h2>
+        <span className="text-detail tabular-nums text-muted-foreground">
+          {overdueCount > 0 && <span className="text-owed">{overdueCount} late · </span>}
+          {grouped.length} waiting on you
         </span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1 text-detail text-muted-foreground">
         Raised from your email and cleared when a completion arrives. &ldquo;Done&rdquo; clears one
         by hand without touching its status.
       </p>
-      <ul className="mt-3 flex flex-col gap-2">
-        {sorted.map((row) => (
-          <ActionItem key={row.id} row={row} nowSeed={nowSeed} />
+      <ul className="mt-2 divide-y divide-border/60">
+        {grouped.map((group) => (
+          <ActionItem key={group[0].id} rows={group} nowSeed={nowSeed} />
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
