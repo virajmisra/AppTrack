@@ -1933,7 +1933,10 @@
       "name": "Flagship Pioneering"
     },
     {
-      "name": "Flex"
+      "name": "Flex",
+      "aliases": [
+        "Flextronics International"
+      ]
     },
     {
       "name": "Flexport"
@@ -2615,7 +2618,10 @@
       "name": "Intuit"
     },
     {
-      "name": "Intuitive Surgical"
+      "name": "Intuitive Surgical",
+      "aliases": [
+        "Intuitive"
+      ]
     },
     {
       "name": "Inversion Space"
@@ -3535,7 +3541,10 @@
       "name": "Nvidia"
     },
     {
-      "name": "NXP Semiconductors"
+      "name": "NXP Semiconductors",
+      "aliases": [
+        "NXP"
+      ]
     },
     {
       "name": "OATEY"
@@ -4255,7 +4264,10 @@
       ]
     },
     {
-      "name": "Samsung Research America"
+      "name": "Samsung Research America",
+      "aliases": [
+        "Samsung Research America Internship"
+      ]
     },
     {
       "name": "Sandhills Global"
@@ -6247,6 +6259,69 @@
     },
     {
       "name": "Tecsys"
+    },
+    {
+      "name": "Aries Global"
+    },
+    {
+      "name": "Astro Mechanica"
+    },
+    {
+      "name": "Botpress Technologies"
+    },
+    {
+      "name": "Cambridge Investment Research"
+    },
+    {
+      "name": "Cincinnati Children’s Hospital and Medical Center"
+    },
+    {
+      "name": "CNA Insurance"
+    },
+    {
+      "name": "CWAN"
+    },
+    {
+      "name": "Lloyds Bank"
+    },
+    {
+      "name": "Maricopa Association of Governments"
+    },
+    {
+      "name": "Marriott Vacations Worldwide"
+    },
+    {
+      "name": "onepot"
+    },
+    {
+      "name": "Resideo"
+    },
+    {
+      "name": "RGA Reinsurance Company"
+    },
+    {
+      "name": "Rockland Trust"
+    },
+    {
+      "name": "Shield"
+    },
+    {
+      "name": "Spring Venture Group"
+    },
+    {
+      "name": "Staples"
+    },
+    {
+      "name": "The Mosaic Company"
+    },
+    {
+      "name": "Tria Federal"
+    },
+    {
+      "name": "Toshiba Global Commerce Solutions",
+      "aliases": [
+        "Toshiba Commerce Solutions"
+      ]
     }
   ]
 }
