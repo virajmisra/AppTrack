@@ -14,6 +14,7 @@ import {
 } from "@/lib/description";
 import { detectEligibilitySignals, isEligibleFor } from "@/lib/eligibility";
 import { extractPayRange } from "./pay";
+import { extractCompanyPostedAt } from "./posted-date";
 import { mapWithConcurrency } from "./concurrency";
 import { loadRoleFamilies } from "./load-role-families";
 import { matchingRoleFamilyIds } from "./role-families";
@@ -215,6 +216,12 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
         // matching a family the taxonomy no longer gives it.
         const roleFamilyIds = matchingRoleFamilyIds(row.title, descriptionText, roleFamilies);
 
+        // The employer's own publication date, from the structured data on its job page. The
+        // GitHub feeds only know when *they* listed a posting, which can be weeks after the
+        // company did — see `posted-date.ts`. Only offered when found, and only ever able to move
+        // the date earlier: migration 0015's trigger keeps the earliest `posted_at` on record.
+        const companyPostedAt = extractCompanyPostedAt(descriptionText);
+
         await supabase
           .from("postings")
           .update({
@@ -226,6 +233,7 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
             role_family_ids: roleFamilyIds,
             eligibility_checked_at: checkedAt,
             ...(payRangeText ? { pay_range_text: payRangeText } : {}),
+            ...(companyPostedAt ? { posted_at: companyPostedAt } : {}),
           })
           .eq("id", row.id);
 

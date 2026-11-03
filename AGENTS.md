@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Lint, types | `npx eslint`, `npx tsc --noEmit` |
 | Read the database | `scripts/db.sh '<postgrest-query>'`, plus `--count` and `--patch` |
 | Sync by hand | `curl -X POST http://localhost:3000/api/sync` (deployed: `-H "x-sync-secret: $SYNC_SECRET"`) |
-| Backfills | `scripts/backfill-pay.ts`, `-eligibility.ts`, `-role-families.ts`, `-stage.ts` — dry run by default, `--apply` to write |
+| Backfills | `scripts/backfill-pay.ts`, `-eligibility.ts`, `-role-families.ts`, `-stage.ts`, `-posted-at.ts` — dry run by default, `--apply` to write |
 | Audits | `scripts/audit-role-families.ts`, `-locations.ts`, `-coverage.ts`, `scripts/probe-sources.ts` |
 | Migrations | `supabase/migrations/*.sql`; `0015` onward are applied through the Supabase MCP server |
 
@@ -46,9 +46,10 @@ Details: `docs/ingestion.md`, `docs/enrichment.md`, `docs/display.md`.
 
 Break one of these and nothing fails loudly. Each is the short form of something `docs/` explains.
 
-1. **Enriched rows are never revisited.** Editing `role-families.json`, `src/lib/pay.ts` or
-   `src/lib/eligibility.ts` changes nothing about rows already enriched until you run that file's
-   backfill script. This is the most common way a real change appears to do nothing.
+1. **Enriched rows are never revisited.** Editing `role-families.json`, `src/lib/pay.ts`,
+   `src/lib/posted-date.ts` or `src/lib/eligibility.ts` changes nothing about rows already enriched
+   until you run that file's backfill script. This is the most common way a real change appears to
+   do nothing.
 2. **Null, an empty array and a value mean three different things.** Null is "not determined" and is
    never a disqualification; an empty array is "the rule ran and claimed nothing" and is honoured as
    the real answer. The distinction holds for `role_family_ids`, `posted_at`, `stage_rank` and the
