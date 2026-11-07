@@ -1588,7 +1588,10 @@
       "name": "e-Careers"
     },
     {
-      "name": "East Penn Manufacturing Company"
+      "name": "East Penn Manufacturing Company",
+      "aliases": [
+        "East Penn Manufacturing"
+      ]
     },
     {
       "name": "Eaton"
@@ -6322,6 +6325,330 @@
       "aliases": [
         "Toshiba Commerce Solutions"
       ]
+    },
+    {
+      "name": "84 Lumber"
+    },
+    {
+      "name": "AEM"
+    },
+    {
+      "name": "ASM"
+    },
+    {
+      "name": "Aechelon Technology"
+    },
+    {
+      "name": "Alaska Air Group",
+      "aliases": [
+        "Alaska Airlines"
+      ]
+    },
+    {
+      "name": "American Cancer Society Cancer Action Network"
+    },
+    {
+      "name": "Arango"
+    },
+    {
+      "name": "Arlo Technologies"
+    },
+    {
+      "name": "Baidu USA"
+    },
+    {
+      "name": "Ballotpedia"
+    },
+    {
+      "name": "Baringa"
+    },
+    {
+      "name": "BiblioCommons"
+    },
+    {
+      "name": "Blackberry"
+    },
+    {
+      "name": "Carnegie Mellon SEI"
+    },
+    {
+      "name": "Category Labs"
+    },
+    {
+      "name": "Catholic Charities of Kansas City-St. Joseph"
+    },
+    {
+      "name": "Charta Health"
+    },
+    {
+      "name": "Cintas"
+    },
+    {
+      "name": "Clasp"
+    },
+    {
+      "name": "Cleveland Clinic"
+    },
+    {
+      "name": "Colonist"
+    },
+    {
+      "name": "Concord Advice"
+    },
+    {
+      "name": "Dairyland Power Cooperative"
+    },
+    {
+      "name": "DataVisor"
+    },
+    {
+      "name": "Deeplocal"
+    },
+    {
+      "name": "Direct Supply"
+    },
+    {
+      "name": "DwyerOmega"
+    },
+    {
+      "name": "Dynamic Catholic"
+    },
+    {
+      "name": "EQ Bank"
+    },
+    {
+      "name": "Element Fleet Management"
+    },
+    {
+      "name": "Engramme"
+    },
+    {
+      "name": "Enovation Controls"
+    },
+    {
+      "name": "Envista Forensics"
+    },
+    {
+      "name": "Genesys"
+    },
+    {
+      "name": "Global Relay"
+    },
+    {
+      "name": "Globus Medical"
+    },
+    {
+      "name": "GreatAmerica Financial Services"
+    },
+    {
+      "name": "Helical"
+    },
+    {
+      "name": "Hootsuite"
+    },
+    {
+      "name": "ICD"
+    },
+    {
+      "name": "IDeaS"
+    },
+    {
+      "name": "Idaho National Laboratory"
+    },
+    {
+      "name": "Invitation-charter"
+    },
+    {
+      "name": "Jomboy Media"
+    },
+    {
+      "name": "Kabam"
+    },
+    {
+      "name": "Kimball Electronics"
+    },
+    {
+      "name": "L.L.Bean",
+      "aliases": [
+        "Llbean"
+      ]
+    },
+    {
+      "name": "Little Caesars Enterprises"
+    },
+    {
+      "name": "Logiqal"
+    },
+    {
+      "name": "Lyte AI"
+    },
+    {
+      "name": "M3USA"
+    },
+    {
+      "name": "Markel Group"
+    },
+    {
+      "name": "Match Group"
+    },
+    {
+      "name": "Milwaukee Brewers"
+    },
+    {
+      "name": "Minerals Technologies"
+    },
+    {
+      "name": "NASA Jet Propulsion Laboratory"
+    },
+    {
+      "name": "NCR Atleos"
+    },
+    {
+      "name": "NRDC"
+    },
+    {
+      "name": "Nex"
+    },
+    {
+      "name": "Noblis"
+    },
+    {
+      "name": "Nooks"
+    },
+    {
+      "name": "Novelis"
+    },
+    {
+      "name": "Omya"
+    },
+    {
+      "name": "PETRONAS Canada"
+    },
+    {
+      "name": "Pace"
+    },
+    {
+      "name": "Parspec"
+    },
+    {
+      "name": "Philadelphia Gas Works"
+    },
+    {
+      "name": "PlayStation",
+      "aliases": [
+        "PlayStation Waterloo Co-Op"
+      ]
+    },
+    {
+      "name": "Plot Technologies"
+    },
+    {
+      "name": "Plusgrade"
+    },
+    {
+      "name": "Prologis"
+    },
+    {
+      "name": "REGENT"
+    },
+    {
+      "name": "Rackner"
+    },
+    {
+      "name": "Raft",
+      "aliases": [
+        "Raft Company Website"
+      ]
+    },
+    {
+      "name": "Rambus"
+    },
+    {
+      "name": "Red Wing Shoe Company"
+    },
+    {
+      "name": "Resonetics"
+    },
+    {
+      "name": "Riverside Research"
+    },
+    {
+      "name": "Ryder System"
+    },
+    {
+      "name": "Starkey",
+      "aliases": [
+        "STARKEY DE MÉXICO S.A. DE C.V."
+      ]
+    },
+    {
+      "name": "Seaspan"
+    },
+    {
+      "name": "Signet Jewelers"
+    },
+    {
+      "name": "Simon Property Group"
+    },
+    {
+      "name": "Spectrum Control"
+    },
+    {
+      "name": "Tenet Healthcare"
+    },
+    {
+      "name": "The Cary Company"
+    },
+    {
+      "name": "Tinder"
+    },
+    {
+      "name": "Trilogy Innovations"
+    },
+    {
+      "name": "U-Haul",
+      "aliases": [
+        "Uhaul"
+      ]
+    },
+    {
+      "name": "University Corporation for Atmospheric Research"
+    },
+    {
+      "name": "Upstart"
+    },
+    {
+      "name": "Valley Children's Specialty Medical Group"
+    },
+    {
+      "name": "Valon"
+    },
+    {
+      "name": "Vatic Investments"
+    },
+    {
+      "name": "Versant"
+    },
+    {
+      "name": "Veryable"
+    },
+    {
+      "name": "ViaSat"
+    },
+    {
+      "name": "Vizient"
+    },
+    {
+      "name": "Western Alliance Bancorporation"
+    },
+    {
+      "name": "Wolf & Company"
+    },
+    {
+      "name": "Wolters Kluwer"
+    },
+    {
+      "name": "Xanadu"
     }
   ]
 }
