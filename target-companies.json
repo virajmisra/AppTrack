@@ -109,6 +109,9 @@
       "name": "Affirm"
     },
     {
+      "name": "AFL"
+    },
+    {
       "name": "After School Matters"
     },
     {
@@ -566,6 +569,9 @@
       "name": "Axcelis Technologies"
     },
     {
+      "name": "Axiom Consultants"
+    },
+    {
       "name": "Axiom Space"
     },
     {
@@ -710,7 +716,10 @@
       "name": "BlackEdge Capital"
     },
     {
-      "name": "Blackhawk Network Holdings"
+      "name": "Blackhawk Network Holdings",
+      "aliases": [
+        "Blackhawk Network"
+      ]
     },
     {
       "name": "BlackRock"
@@ -986,6 +995,9 @@
       "name": "Centene"
     },
     {
+      "name": "Center for AI Safety (CAIS)"
+    },
+    {
       "name": "Centerfield"
     },
     {
@@ -1093,6 +1105,9 @@
         "Citigroup",
         "Citibank"
       ]
+    },
+    {
+      "name": "Citizens Energy Group"
     },
     {
       "name": "Citizens Financial Group"
@@ -1231,6 +1246,9 @@
     },
     {
       "name": "Confluent"
+    },
+    {
+      "name": "Conifer Health Solutions"
     },
     {
       "name": "ConnectPrep"
@@ -1420,7 +1438,10 @@
       "name": "Dayshape"
     },
     {
-      "name": "Dayton Freight Lines"
+      "name": "Dayton Freight Lines",
+      "aliases": [
+        "Dayton Freight"
+      ]
     },
     {
       "name": "DE Shaw"
@@ -1673,6 +1694,9 @@
     },
     {
       "name": "Emory University"
+    },
+    {
+      "name": "Empirical"
     },
     {
       "name": "Empirical Foods"
@@ -2219,6 +2243,9 @@
     },
     {
       "name": "Groq"
+    },
+    {
+      "name": "Group 1 Automotive"
     },
     {
       "name": "Grow Financial Federal Credit Union"
@@ -3278,6 +3305,9 @@
     },
     {
       "name": "Montgomery Investment Technology, Inc."
+    },
+    {
+      "name": "Moody's"
     },
     {
       "name": "Moog"
@@ -5040,6 +5070,9 @@
       "name": "UMB"
     },
     {
+      "name": "UMG Contingent Worker Company"
+    },
+    {
       "name": "Uncountable"
     },
     {
@@ -5056,6 +5089,9 @@
     },
     {
       "name": "United Parcel Service"
+    },
+    {
+      "name": "United Wholesale Mortgage"
     },
     {
       "name": "Unity",
