@@ -27,7 +27,7 @@ what each script is for and when it has to be run, is in `docs/commands.md`.
 Required env vars live in `.env.local`; see `.env.local.example` and `DEPLOYING.md`.
 
 Project skills are in `.claude/skills/`: `hourly-check`, `add-source`, `stage-application`,
-`top-picks`, `drain-research`. Each `SKILL.md` carries its own description and procedure.
+`top-picks`, `drain-research`, `neetcode`. Each `SKILL.md` carries its own description and procedure.
 
 ## The pipeline in one paragraph
 

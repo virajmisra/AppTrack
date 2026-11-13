@@ -47,6 +47,8 @@ const SELF_AUTHENTICATING_ROUTES = [
   // The morning digest (docs/today.md). Called from a signed-in tab, so the cookie normally gets
   // it through anyway; listed so a bearer-token caller reaches the handler too.
   "/api/digest",
+  // The NeetCode tracker on /today (docs/today.md), written by the `neetcode` skill.
+  "/api/practice",
   // Covers `/api/research/gaps` too: the check below matches a prefix as well as an exact path,
   // and every route under `/api/research` authenticates through `getApiViewer`. Verified with a
   // real bearer token rather than assumed, because that is the only way this trap shows up.
