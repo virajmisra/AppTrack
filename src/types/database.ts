@@ -43,6 +43,9 @@ export interface Posting {
   /** What the description said about who may apply. Null = not determined, which is treated as
    * no restriction — never as a disqualification. */
   requires_clearance: boolean | null;
+  /** The candidate must already hold the clearance, rather than be sponsored for one (migration
+   * 0022). Implies `requires_clearance`. */
+  requires_active_clearance: boolean | null;
   graduate_only: boolean | null;
   new_grad_only: boolean | null;
   eligibility_checked_at: string | null;
@@ -86,6 +89,7 @@ export type VisiblePosting = Pick<
   | "pay_range_text"
   | "role_family_ids"
   | "requires_clearance"
+  | "requires_active_clearance"
   | "graduate_only"
   | "new_grad_only"
 >;

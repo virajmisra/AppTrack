@@ -18,6 +18,8 @@ export interface PreferencesPanelProps {
   graduationDate: string | null;
   requiresUsLocation: boolean;
   hasClearance: boolean;
+  /** Null in the database reads as true; see `canObtainClearance` in `eligibility.ts`. */
+  canObtainClearance: boolean;
   prep: PrepAssessment;
   /** This reader's own tier definitions, by tier id. A tier absent here falls back to the shared
    * baseline, which is shown as a placeholder rather than as their text. */
@@ -52,6 +54,7 @@ export function PreferencesPanel({
   graduationDate,
   requiresUsLocation,
   hasClearance,
+  canObtainClearance,
   prep,
   ownTierNotes,
   baselineTierNotes,
@@ -153,14 +156,30 @@ export function PreferencesPanel({
           <label className="flex items-start gap-3 text-sm">
             <input
               type="checkbox"
+              name="can_obtain_clearance"
+              defaultChecked={canObtainClearance}
+              className="mt-0.5"
+            />
+            <span>
+              I&apos;m a US citizen and can be sponsored for a security clearance
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                Shows postings where the employer puts you through the clearance, which is how most
+                defense and government internships work. Turn this off if you are not a US citizen.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
               name="has_clearance"
               defaultChecked={hasClearance}
               className="mt-0.5"
             />
             <span>
-              I hold an active security clearance
+              I already hold an active security clearance
               <span className="mt-0.5 block text-xs text-muted-foreground">
-                Turn this on to stop clearance-required postings being filtered out.
+                Also shows postings that need a clearance you already hold on day one.
               </span>
             </span>
           </label>

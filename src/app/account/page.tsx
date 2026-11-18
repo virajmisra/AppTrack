@@ -36,7 +36,7 @@ export default async function AccountPage() {
   const { data: profileRow } = await supabase
     .from("profiles")
     .select(
-      "resume_assessment, default_posting_window_days, role_families, academic_level, seeking, target_term, graduation_date, requires_us_location, has_clearance, prep_self_assessment"
+      "resume_assessment, default_posting_window_days, role_families, academic_level, seeking, target_term, graduation_date, requires_us_location, has_clearance, can_obtain_clearance, prep_self_assessment"
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -100,6 +100,7 @@ export default async function AccountPage() {
         graduationDate={profileRow?.graduation_date ?? null}
         requiresUsLocation={profileRow?.requires_us_location ?? true}
         hasClearance={profileRow?.has_clearance ?? false}
+        canObtainClearance={profileRow?.can_obtain_clearance ?? true}
         prep={readPrepAssessment(profileRow?.prep_self_assessment)}
         ownTierNotes={byTier(ownNotes.data)}
         baselineTierNotes={byTier(baselineNotes.data)}

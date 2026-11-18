@@ -18,7 +18,7 @@ export interface SessionUser {
 }
 
 const PROFILE_COLUMNS =
-  "role_families, requires_us_location, has_clearance, academic_level, seeking, default_posting_window_days, onboarded_at";
+  "role_families, requires_us_location, has_clearance, can_obtain_clearance, academic_level, seeking, default_posting_window_days, onboarded_at";
 
 /** Whether this deployment has sign-in turned on.
  *

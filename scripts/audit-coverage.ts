@@ -17,7 +17,7 @@
  * rather than counting one software judgement against every field's feed.
  *
  * Usage:
- *   ./scripts/db.sh 'postings?select=id,company,title,url,source,location,posted_at,first_seen_at,description_text,requires_clearance,graduate_only,new_grad_only&is_active=eq.true' > /tmp/active.json
+ *   ./scripts/db.sh 'postings?select=id,company,title,url,source,location,posted_at,first_seen_at,description_text,requires_clearance,requires_active_clearance,graduate_only,new_grad_only&is_active=eq.true' > /tmp/active.json
  *   ./scripts/db.sh 'company_research?select=company_key,role_family' > /tmp/research.json
  *   ./scripts/db.sh 'company_tiers?select=company_key,role_family,tier&user_id=is.null' > /tmp/tiers.json
  *   node --experimental-strip-types scripts/audit-coverage.ts /tmp/active.json /tmp/research.json /tmp/tiers.json
@@ -103,6 +103,7 @@ const eligible = rows.filter(
     isEligibleFor(
       {
         requiresClearance: posting.requires_clearance ?? false,
+        requiresActiveClearance: posting.requires_active_clearance ?? false,
         graduateOnly: posting.graduate_only ?? false,
         newGradOnly: posting.new_grad_only ?? false,
       },

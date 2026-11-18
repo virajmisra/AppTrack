@@ -32,6 +32,7 @@ export const DEFAULT_CANDIDATE_PROFILE: CandidateProfile = {
   requiresUsLocation: true,
   eligibility: {
     hasClearance: false,
+    canObtainClearance: true,
     academicLevel: "undergraduate",
     seeking: "internship",
   },
@@ -44,6 +45,8 @@ export interface ProfileRow {
   role_families: string[] | null;
   requires_us_location: boolean | null;
   has_clearance: boolean | null;
+  /** Migration 0022. Optional so a caller selecting the older column list still type-checks. */
+  can_obtain_clearance?: boolean | null;
   academic_level: string | null;
   seeking: string | null;
   default_posting_window_days: number | null;
@@ -80,6 +83,8 @@ export function profileFromRow(row: ProfileRow | null | undefined): CandidatePro
     requiresUsLocation: row.requires_us_location ?? true,
     eligibility: {
       hasClearance: row.has_clearance ?? false,
+      // The one fallback that is not the restrictive reading — see `canObtainClearance`.
+      canObtainClearance: row.can_obtain_clearance ?? true,
       academicLevel: academicLevel(row.academic_level),
       seeking: seeking(row.seeking),
     },

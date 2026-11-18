@@ -41,7 +41,7 @@ const auth = { apikey: KEY, Authorization: `Bearer ${KEY}` };
 // unordered result set silently returns some rows twice and skips others.
 const QUERY =
   "postings?is_active=eq.true&description_text=not.is.null" +
-  "&order=id&select=id,company,title,is_eligible,requires_clearance,graduate_only,new_grad_only,description_text";
+  "&order=id&select=id,company,title,is_eligible,requires_clearance,requires_active_clearance,graduate_only,new_grad_only,description_text";
 
 interface Change {
   id: string;
@@ -62,7 +62,7 @@ for (let offset = 0; ; offset += PAGE) {
   if (!res.ok) throw new Error(`fetch failed: ${res.status} ${await res.text()}`);
   const rows = (await res.json()) as {
     id: string; company: string; title: string; is_eligible: boolean;
-    requires_clearance: boolean | null; graduate_only: boolean | null; new_grad_only: boolean | null;
+    requires_clearance: boolean | null; requires_active_clearance: boolean | null; graduate_only: boolean | null; new_grad_only: boolean | null;
     description_text: string | null;
   }[];
   if (rows.length === 0) break;
@@ -77,9 +77,10 @@ for (let offset = 0; ; offset += PAGE) {
     // ineligible tripped exactly one rule, but which one was never stored — so a row whose
     // signals are still null needs rewriting even when its verdict is unchanged.
     const signalsMissing =
-      row.requires_clearance === null || row.graduate_only === null || row.new_grad_only === null;
+      row.requires_clearance === null || row.requires_active_clearance === null || row.graduate_only === null || row.new_grad_only === null;
     const signalsChanged =
       row.requires_clearance !== signals.requiresClearance ||
+      row.requires_active_clearance !== signals.requiresActiveClearance ||
       row.graduate_only !== signals.graduateOnly ||
       row.new_grad_only !== signals.newGradOnly;
 
@@ -130,6 +131,7 @@ for (let i = 0; i < changes.length; i += CONCURRENCY) {
         body: JSON.stringify({
           is_eligible: c.eligible,
           requires_clearance: c.signals.requiresClearance,
+          requires_active_clearance: c.signals.requiresActiveClearance,
           graduate_only: c.signals.graduateOnly,
           new_grad_only: c.signals.newGradOnly,
           eligibility_checked_at: new Date().toISOString(),

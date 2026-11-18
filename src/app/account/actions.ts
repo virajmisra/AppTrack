@@ -173,6 +173,7 @@ export async function saveJobTargets(formData: FormData) {
       // reading `saveOnboarding` uses.
       requires_us_location: formData.get("works_anywhere") !== "on",
       has_clearance: formData.get("has_clearance") === "on",
+      can_obtain_clearance: formData.get("can_obtain_clearance") === "on",
     })
     .eq("id", user.id);
 

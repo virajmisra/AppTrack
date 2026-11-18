@@ -64,6 +64,7 @@ export async function saveOnboarding(formData: FormData) {
     // otherwise — is the restrictive one.
     requires_us_location: formData.get("works_anywhere") !== "on",
     has_clearance: formData.get("has_clearance") === "on",
+    can_obtain_clearance: formData.get("can_obtain_clearance") === "on",
     academic_level: academicLevel === "graduate" ? "graduate" : "undergraduate",
     seeking: seeking === "new_grad" ? "new_grad" : "internship",
     graduation_date: String(formData.get("graduation_date") ?? "").trim() || null,

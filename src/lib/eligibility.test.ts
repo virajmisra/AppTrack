@@ -33,24 +33,104 @@ test("clearance: 'Ability to obtain and maintain' is not a bar", () => {
   assert.equal(r.eligible, true);
 });
 
-test("clearance: a later 'may be required to start' mention still disqualifies", () => {
-  // Verbatim from a Northrop Grumman intern posting. The first mention is willingness phrasing
-  // and is vetoed; the second, far enough away to be its own window, is a real precondition.
-  const r = checkEligibility(
+const NOT_A_CITIZEN = { ...DEFAULT_ELIGIBILITY_PREFERENCES, canObtainClearance: false };
+
+test("clearance: 'may be required to start' is sponsored, not active", () => {
+  // Verbatim from a Northrop Grumman intern posting. The company runs the investigation; the
+  // candidate needs citizenship, not a clearance in hand.
+  const text =
     "Be able to obtain and maintain a U.S. Government security clearance (U.S. citizenship is " +
-      "a pre-requisite) as well as Program Special access within a reasonable period of time, as " +
-      "determined by the company to meet its business needs (U.S. citizenship is a pre-requisite). " +
-      "Final approved U.S. Government security clearance (U.S. citizenship is a pre-requisite) as " +
-      "well as Program Special Access may be required to start."
-  );
-  assert.equal(r.eligible, false);
-  assert.equal(r.reason, "security clearance required");
+    "a pre-requisite) as well as Program Special access within a reasonable period of time, as " +
+    "determined by the company to meet its business needs (U.S. citizenship is a pre-requisite). " +
+    "Final approved U.S. Government security clearance (U.S. citizenship is a pre-requisite) as " +
+    "well as Program Special Access may be required to start.";
+  const signals = detectEligibilitySignals(text);
+  assert.equal(signals.requiresClearance, true);
+  assert.equal(signals.requiresActiveClearance, false);
+  assert.equal(checkEligibility(text).eligible, true);
+  assert.equal(checkEligibility(text, NOT_A_CITIZEN).eligible, false);
 });
 
 test("clearance: holding an active clearance up front still disqualifies", () => {
   const r = checkEligibility("Applicants must currently hold an active TS/SCI clearance with polygraph.");
   assert.equal(r.eligible, false);
-  assert.equal(r.reason, "security clearance required");
+  assert.equal(r.reason, "active security clearance required");
+});
+
+test("clearance: Lockheed's 'will require a clearance' is sponsored", () => {
+  // Verbatim, from the Mt Laurel Software Engineer Intern posting the old rule hid. "Active security
+  // clearance" appears too, but under Desired Skills.
+  const text =
+    "## Basic Qualifications\n\n * Pursuing BS Degree in Computer Science or Computer Engineering\n" +
+    " * Must be a US Citizen; this position will require a government security clearance. This " +
+    "position is located at a facility that requires special access.\n\n## Desired Skills\n\n" +
+    " * Demonstrated software experience through coursework or previous internship\n" +
+    " * Active security clearance\n * Previous experience working in defense industry\n";
+  const signals = detectEligibilitySignals(text);
+  assert.equal(signals.requiresClearance, true);
+  assert.equal(signals.requiresActiveClearance, false);
+  assert.equal(checkEligibility(text).eligible, true);
+});
+
+test("clearance: RTX's 'Active and existing … after day 1' is sponsored", () => {
+  const text =
+    "U.S. Citizen, U.S. Person, or Immigration Status Requirements: The ability to obtain and " +
+    "maintain a U.S. government issued security clearance is required. U.S. citizenship is " +
+    "required, as only U.S. citizens are eligible for a security clearance Security Clearance " +
+    "Type: DoD Clearance: Secret Security Clearance Status: Active and existing security clearance " +
+    "required after day 1 Are you ready to explore the world of aerospace and defense?";
+  assert.equal(detectEligibilitySignals(text).requiresActiveClearance, false);
+});
+
+test("clearance: RTX's 'Active and transferable … prior to start date' is active", () => {
+  // The "U.S." abbreviations and the zero-width space after "date." are both in the source, and
+  // each once split the requirement in two.
+  const text =
+    "Immigration Status Requirements: Active and transferable U.S. government issued security " +
+    "clearance is required prior to start date.\u200b U.S. citizenship is required, as only U.S. " +
+    "citizens are eligible for a security clearance\u200b";
+  assert.equal(detectEligibilitySignals(text).requiresActiveClearance, true);
+});
+
+test("clearance: 'None/Not Required' is no clearance at all", () => {
+  const text =
+    "U.S. citizenship is required, as only U.S. citizens are authorized to access information " +
+    "under this program/contract. Security Clearance Type: None/Not Required Security Clearance " +
+    "Status: Not Required Are you ready to explore the world of aerospace and defense?";
+  assert.equal(detectEligibilitySignals(text).requiresClearance, false);
+});
+
+test("clearance: a wish under a preferred heading is not a requirement", () => {
+  for (const text of [
+    "How You Can Stand Out It would be impressive if you have one or more of these: Active Security Clearance",
+    "You'll go above and beyond our minimum requirements if you… Already possess a Secret level (or higher) security clearance.",
+    "Qualifications We Prefer Active and transferable U.S. government issued security clearance",
+    "Candidates with an active security clearance are encouraged to apply.",
+    "Nice to Haves Previous internships. Active or current security clearance",
+  ]) {
+    assert.equal(detectEligibilitySignals(text).requiresActiveClearance, false, text);
+  }
+});
+
+test("clearance: an application-form question is not a requirement", () => {
+  assert.equal(detectEligibilitySignals("Do you have an active Security Clearance?").requiresClearance, false);
+  assert.equal(detectEligibilitySignals("Active Security Clearance(s)").requiresClearance, false);
+});
+
+test("clearance: a requirement heading after a wish list ends the wish list", () => {
+  const text =
+    "What Desired Skills You'll Bring: Git experience. Scripting with Python. Security Clearance " +
+    "Requirement: An active Top Secret SCI security clearance is required for this position.";
+  assert.equal(detectEligibilitySignals(text).requiresActiveClearance, true);
+});
+
+test("clearance: holding one opens both kinds", () => {
+  const active = detectEligibilitySignals("An active security clearance is required.");
+  const sponsored = detectEligibilitySignals("This position will require a government security clearance.");
+  const holder = { ...NOT_A_CITIZEN, hasClearance: true };
+  assert.equal(isEligibleFor(active, holder).eligible, true);
+  assert.equal(isEligibleFor(sponsored, holder).eligible, true);
+  assert.equal(isEligibleFor(sponsored, NOT_A_CITIZEN).reason, "security clearance required (US citizens only)");
 });
 
 test("grad degree: 'undergrad or a PhD student' keeps undergraduates in scope", () => {
@@ -306,11 +386,11 @@ test("an unverifiable description is never treated as disqualified", () => {
 test("detection reports the three signals independently", () => {
   assert.deepEqual(
     detectEligibilitySignals("Applicants must currently possess an active TS/SCI security clearance."),
-    { requiresClearance: true, graduateOnly: false, newGradOnly: false }
+    { requiresClearance: true, requiresActiveClearance: true, graduateOnly: false, newGradOnly: false }
   );
   assert.deepEqual(
     detectEligibilitySignals("Candidates should be pursuing a graduate degree in a quantitative field."),
-    { requiresClearance: false, graduateOnly: true, newGradOnly: false }
+    { requiresClearance: false, requiresActiveClearance: false, graduateOnly: true, newGradOnly: false }
   );
 });
 
@@ -319,6 +399,7 @@ test("an unreadable description reports no restrictions, never a disqualificatio
   // could not be fetched must not invent a restriction the posting never stated.
   assert.deepEqual(detectEligibilitySignals(null), {
     requiresClearance: false,
+    requiresActiveClearance: false,
     graduateOnly: false,
     newGradOnly: false,
   });
@@ -394,6 +475,7 @@ test("profileFromRow falls back to the more restrictive reading", () => {
   assert.equal(grad.requiresUsLocation, false);
   assert.deepEqual(grad.eligibility, {
     hasClearance: true,
+    canObtainClearance: true,
     academicLevel: "graduate",
     seeking: "new_grad",
   });
@@ -414,4 +496,31 @@ test("an unrecognized stored value falls back rather than being trusted", () => 
   // Clamped into [1, 30] the same way the database column's `check` constraint clamps it, so a
   // stray value can't widen the fixed 30-day recency window past its bound.
   assert.equal(row.defaultPostingWindowDays, 30);
+});
+
+test("can_obtain_clearance reads null as yes and false as no", () => {
+  // The one preference whose fallback is not the restrictive reading: before migration 0022 the
+  // feed showed sponsored-clearance postings to everybody, and null preserves that.
+  const row = {
+    role_families: [],
+    requires_us_location: true,
+    has_clearance: false,
+    academic_level: "undergraduate",
+    seeking: "internship",
+    default_posting_window_days: 7,
+  };
+  assert.equal(profileFromRow({ ...row, can_obtain_clearance: null }).eligibility.canObtainClearance, true);
+  assert.equal(profileFromRow(row).eligibility.canObtainClearance, true);
+  assert.equal(profileFromRow({ ...row, can_obtain_clearance: false }).eligibility.canObtainClearance, false);
+});
+
+test("clearance: explaining why citizenship is required is not an active requirement", () => {
+  // Sierra Nevada, verbatim. The sentence before it says "ability to obtain".
+  const text =
+    "This position requires the ability to obtain and maintain a Secret U.S. Security Clearance. " +
+    "U.S. Citizenship status is required as this position needs an active U.S. Security Clearance " +
+    "for employment.";
+  const signals = detectEligibilitySignals(text);
+  assert.equal(signals.requiresClearance, true);
+  assert.equal(signals.requiresActiveClearance, false);
 });

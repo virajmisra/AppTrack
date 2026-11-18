@@ -106,13 +106,21 @@ export default async function OnboardingPage() {
         <section className="flex flex-col gap-3">
           <h2 className="text-sm font-medium">Eligibility</h2>
           <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="can_obtain_clearance" className="mt-0.5" />
+            <span>
+              I&apos;m a US citizen and can be sponsored for a security clearance
+              <span className="mt-0.5 block text-xs text-muted-foreground">
+                Shows postings where the employer puts you through the clearance, which is how most
+                defense and government internships work. Only US citizens can hold one.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-start gap-3 text-sm">
             <input type="checkbox" name="has_clearance" className="mt-0.5" />
             <span>
-              I hold an active US security clearance
+              I already hold an active US security clearance
               <span className="mt-0.5 block text-xs text-muted-foreground">
-                Leave unchecked and clearance-required postings are hidden. They are hidden by
-                default because most want a clearance you already hold — not because you could not
-                be sponsored for one.
+                Also shows postings that need a clearance you already hold on day one.
               </span>
             </span>
           </label>

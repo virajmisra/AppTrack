@@ -3,20 +3,127 @@ export interface EligibilityResult {
   reason?: string;
 }
 
-const CLEARANCE_TRIGGER = /(active\s+)?(security clearance|ts\/sci|top secret)/i;
+const CLEARANCE_TRIGGER = /(active\s+)?(security clearance|ts\/sci|top secret)/gi;
 
-/** Language that makes a clearance a genuine precondition. Deliberately excludes "obtain" —
- * on its own that word shows up in the *willingness* phrasing vetoed below, not a hard bar. */
-const CLEARANCE_CONTEXT = /required|must|active|possess|need to have|currently hold/i;
+/* ---- Clearance detection ----------------------------------------------------------------------
+ *
+ * A clearance mention means one of three things, and only the first is a bar for a student:
+ *
+ *   - **Active.** "Must currently hold an active TS/SCI", "Active and transferable clearance is
+ *     required prior to start date". The candidate has to arrive with one, which an intern almost
+ *     never has.
+ *   - **Sponsored.** "This position will require a government security clearance" (Lockheed
+ *     Martin), "Are able to obtain an Interim Secret clearance by your start date" (APL), "Active
+ *     and existing security clearance required after day 1" (RTX). The employer puts the candidate
+ *     through the investigation; what the candidate needs is US citizenship and a clean record.
+ *   - **Neither.** "Security Clearance Type: None/Not Required" (every RTX posting that needs no
+ *     clearance carries this field), "Secret clearance is preferred", "Active Security Clearance"
+ *     under a *Desired Skills* or *How You Can Stand Out* heading.
+ *
+ * The first version of this rule read any of these near "must" or "required" as a bar, which hid
+ * 127 software internships in November 2026 — all three Lockheed Martin Software Engineer Intern
+ * postings among them, found because one was sent over from LinkedIn. Each mention is now read in
+ * its own sentence and classified, and the strongest reading in the posting wins. */
 
-/** "…or eligibility and willingness to obtain a US Security clearance" is an invitation, not a
- * disqualifier: the posting is open to candidates who don't hold a clearance yet. Palantir and
- * most defense-adjacent employers word it exactly this way, so a window matching this is not
- * treated as a bar even when it also matches CLEARANCE_CONTEXT (these sentences almost always
- * say "Active clearance, OR willingness to obtain" in one breath). Consistent with this
- * module's bias toward letting a borderline posting through. */
-const CLEARANCE_WILLINGNESS =
-  /(willing(ness)?|abilit(y|ies)|able|eligib(le|ility))\s+(and\s+willingness\s+)?to\s+obtain|or\s+eligibility/i;
+/** One requirement: the text between sentence ends, semicolons and list bullets. A clause cap keeps
+ * a description with no punctuation from becoming one enormous sentence. */
+const CLAUSE_BREAK = /(?<!\b[A-Z])\.(?=[\s\u200b]|$)|[;!?](?=[\s\u200b]|$)|\n|\s\*\s|&bull;|•|·/g;
+const CLAUSE_CAP = 220;
+
+/** The field says there is no clearance at all. */
+const CLEARANCE_NOT_REQUIRED =
+  /\b(?:none|not)\s*(?:\/\s*not\s+)?required\b|\bno\s+(?:security\s+)?clearance\b|\bnot\s+be\s+a\s+need\b|\b(?:does|will)\s+not\s+(?:need|require)\b|\bnone\s+required\b/i;
+
+/** A wish rather than a requirement. */
+const CLEARANCE_HEDGE =
+  /\b(?:preferred|a\s+plus|plus\b|desired|nice\s+to\s+have|bonus|encouraged|advantage|beneficial|stand\s+out|impressive|ideal(?:ly)?)\b/i;
+
+/** An application form asking the question, not the posting stating a requirement: "Do you have an
+ * active Security Clearance?", or Greenhouse's "Active Security Clearance(s)" dropdown label. */
+const CLEARANCE_QUESTION = /^\W*(?:do|have|are|will)\s+you\b|clearances?\s*\(s\)/i;
+
+/** The heading a clearance sits under, nearest first. Wider than `SECTION_HEADING` because the
+ * defense employers have their own: APL lists "Already possess a Secret level clearance" under
+ * "You'll go above and beyond our minimum requirements if you…", Aerospace under "How You Can Stand
+ * Out", Lockheed under "Desired Skills". */
+const CLEARANCE_HEADING = new RegExp(
+  [
+    // Wishes. Only heading-shaped forms, so "a Secret clearance is preferred" in body text is not
+    // mistaken for the start of a preferred section that swallows a real requirement after it.
+    "(?<wish>(?:preferred|desired|bonus)(?:\\s+(?:qualifications|skills|experience|requirements))?\\s*:|" +
+      "(?:preferred|desired|bonus)\\s+(?:qualifications|skills|experience)|nice[\\s-]to[\\s-]haves?|" +
+      "(?:qualifications|skills)\\s+we\\s+prefer|stand\\s+out|above\\s+and\\s+beyond|put\\s+you\\s+ahead)",
+    // Requirements. "our minimum requirements" is APL's lead-in to its wish list, not a heading.
+    "(?<!our\\s)(?:minimum|basic|required)\\s+(?:qualifications|skills|requirements|experience)|requirements?\\s*:|" +
+      "what\\s+we\\s+need|must[\\s-]haves?|what\\s+you(?:['’]ll)?\\s+(?:need|bring)",
+  ].join("|"),
+  "gi"
+);
+
+/** Far enough back to clear a long bulleted list; the nearest heading wins either way. */
+const HEADING_LOOKBACK = 1500;
+
+function underClearancePreferredHeading(text: string, at: number): boolean {
+  let wish = false;
+  for (const m of text.slice(Math.max(0, at - HEADING_LOOKBACK), at).matchAll(CLEARANCE_HEADING)) {
+    wish = m.groups?.wish !== undefined;
+  }
+  return wish;
+}
+
+/** The employer puts the candidate through the process. Checked before the active markers, because
+ * the commonest sponsored wording still says "active": "Active clearance, or eligibility and
+ * willingness to obtain one", "Active and existing security clearance required after day 1", and
+ * Sierra Nevada's reason for wanting citizens, "U.S. Citizenship status is required as this
+ * position needs an active U.S. Security Clearance for employment". */
+const CLEARANCE_SPONSORED =
+  /\b(?:obtain(?:able|ing|ed)?|attain|acquire|eligib(?:le|ility)\s+(?:for|to)|willing(?:ness)?|sponsor(?:ed|ship)?|subject\s+to|investigation|after\s+(?:day\s+(?:1|one)|hire|start)|within\s+\w+\s+(?:days|months)|upon\s+hire|will\s+(?:be\s+)?requir(?:e|ed)|will\s+need|will\s+have\s+to|process\s+for|apply\s+for|interim)\b|^\W*maintaining\b|\bcitizen(?:ship)?\b.{0,40}\b(?:as|because|since)\b/i;
+
+/** The candidate must already hold one. */
+const CLEARANCE_ACTIVE =
+  /\b(?:active|current(?:ly)?|existing|transferable|in\s+place|possess(?:es|ion)?|must\s+(?:already\s+)?(?:hold|have)|currently\s+(?:hold|have|possess)|verification\s+of)\b/i;
+
+/** A clearance stated as a requirement at all, once the "not required" and hedged readings are
+ * ruled out. Kept as broad as the original context list so sponsored roles are still recorded as
+ * citizenship-gated. */
+const CLEARANCE_REQUIRED = /\b(?:requir(?:e|ed|es|ement|ements)|must|need(?:s|ed)?|prerequisite|pre-requisite|condition)\b/i;
+
+type ClearanceReading = "active" | "sponsored" | null;
+
+function clauseAround(text: string, at: number, length: number): string {
+  let start = 0;
+  let end = text.length;
+  for (const m of text.matchAll(CLAUSE_BREAK)) {
+    if (m.index < at) start = m.index + m[0].length;
+    else if (m.index >= at + length) {
+      end = m.index;
+      break;
+    }
+  }
+  return text.slice(Math.max(start, at - CLAUSE_CAP), Math.min(end, at + length + CLAUSE_CAP));
+}
+
+function readClearanceMention(text: string, at: number, length: number): ClearanceReading {
+  const clause = clauseAround(text, at, length);
+  if (CLEARANCE_NOT_REQUIRED.test(clause)) return null;
+  if (CLEARANCE_QUESTION.test(clause) || /^\s*\?/.test(text.slice(at + length, at + length + 40).replace(/^[^?.\n]*/, ""))) return null;
+  if (CLEARANCE_HEDGE.test(clause) || underClearancePreferredHeading(text, at)) return null;
+  if (CLEARANCE_SPONSORED.test(clause)) return "sponsored";
+  if (CLEARANCE_ACTIVE.test(clause)) return "active";
+  if (CLEARANCE_REQUIRED.test(clause)) return "sponsored";
+  return null;
+}
+
+/** The strongest reading of any clearance mention in the posting. */
+function detectClearance(text: string): ClearanceReading {
+  let reading: ClearanceReading = null;
+  for (const m of text.matchAll(CLEARANCE_TRIGGER)) {
+    const r = readClearanceMention(text, m.index, m[0].length);
+    if (r === "active") return "active";
+    if (r === "sponsored") reading = "sponsored";
+  }
+  return reading;
+}
 
 /* ---- Graduate-only detection ------------------------------------------------------------------
  *
@@ -257,37 +364,20 @@ function detectGraduateOnly(description: string, title: string | null | undefine
 const NEW_GRAD_TRIGGER =
   /\b(recent graduate|already graduated|must have graduated|0[-–]2 years?\s+(of\s+)?experience)\b/i;
 
-/** True if `context` appears within `window` characters on either side of some match of
- * `trigger`. A window that also matches `veto` doesn't count, which lets a caller carve out
- * phrasings where the context word is present but doesn't mean what it usually means. */
-function triggerNearContext(
-  text: string,
-  trigger: RegExp,
-  context: RegExp,
-  window: number,
-  veto?: RegExp
-): boolean {
-  const globalTrigger = new RegExp(trigger.source, trigger.flags.includes("g") ? trigger.flags : trigger.flags + "g");
-  let match: RegExpExecArray | null;
-  while ((match = globalTrigger.exec(text)) !== null) {
-    const start = Math.max(0, match.index - window);
-    const end = Math.min(text.length, match.index + match[0].length + window);
-    const slice = text.slice(start, end);
-    if (context.test(slice) && !veto?.test(slice)) return true;
-    if (globalTrigger.lastIndex === match.index) globalTrigger.lastIndex++; // avoid infinite loop on zero-width matches
-  }
-  return false;
-}
-
-/** What the description says about who may apply — three facts about the *posting*, with no
- * opinion about any particular candidate.
+/** What the description says about who may apply — facts about the *posting*, with no opinion
+ * about any particular candidate.
  *
  * These used to collapse into a single `is_eligible` boolean at sync time, computed with one
  * candidate's circumstances baked in. Storing the signals instead is what lets a graduate student
  * and an undergraduate read the same corpus and get different, correct answers. Migration 0008
  * has the full reasoning. */
 export interface EligibilitySignals {
+  /** A US security clearance is part of the job, whether the candidate must arrive with one or the
+   * employer sponsors it. Either way only a US citizen can hold one. */
   requiresClearance: boolean;
+  /** The candidate must *already* hold an active clearance. Implies `requiresClearance`. Migration
+   * 0021 split this out; before it, both readings were one flag and hid every sponsored role. */
+  requiresActiveClearance: boolean;
   graduateOnly: boolean;
   newGradOnly: boolean;
 }
@@ -295,11 +385,18 @@ export interface EligibilitySignals {
 /** The candidate side of the same three questions. A profile supplies these; `isEligibleFor`
  * combines them with the signals. */
 export interface EligibilityPreferences {
-  /** Holds an active US security clearance. Most clearance postings want one already active, which
-   * is why a posting that requires one is excluded by default — not because the candidate is
-   * barred from such roles. A US citizen without a clearance can still be sponsored for one, so
-   * this is a feed-level default and never a statement about eligibility in principle. */
+  /** Holds an active US security clearance, which is the only way through a posting that wants one
+   * on day one. */
   hasClearance: boolean;
+  /** Can be put through a clearance investigation — in practice, is a US citizen. Opens the
+   * postings where the employer sponsors the clearance, which is how defense and intelligence
+   * contractors hire nearly every intern.
+   *
+   * Defaults to true, unlike every other preference here. The feed has always shown "ability to
+   * obtain a clearance" postings to everyone; the old rule only hid the sponsored ones it happened
+   * to misread as active. Defaulting to false would have taken the obtain-phrased ones away from
+   * every existing reader the day this shipped. Turning it off is for someone who cannot hold one. */
+  canObtainClearance: boolean;
   academicLevel: "undergraduate" | "graduate";
   /** An internship seeker should not see new-grad roles; someone about to graduate should. */
   seeking: "internship" | "new_grad";
@@ -309,6 +406,7 @@ export interface EligibilityPreferences {
  * is unchanged for a caller that has no profile to offer. */
 export const DEFAULT_ELIGIBILITY_PREFERENCES: EligibilityPreferences = {
   hasClearance: false,
+  canObtainClearance: true,
   academicLevel: "undergraduate",
   seeking: "internship",
 };
@@ -323,10 +421,12 @@ export const DEFAULT_ELIGIBILITY_PREFERENCES: EligibilityPreferences = {
  * title is how several employers mark the graduate variant of a role, and the stored description
  * does not always repeat it. */
 export function detectEligibilitySignals(text: string | null, title?: string | null): EligibilitySignals {
-  if (!text) return { requiresClearance: false, graduateOnly: false, newGradOnly: false };
+  if (!text) return { requiresClearance: false, requiresActiveClearance: false, graduateOnly: false, newGradOnly: false };
 
+  const clearance = detectClearance(text);
   return {
-    requiresClearance: triggerNearContext(text, CLEARANCE_TRIGGER, CLEARANCE_CONTEXT, 100, CLEARANCE_WILLINGNESS),
+    requiresClearance: clearance !== null,
+    requiresActiveClearance: clearance === "active",
     graduateOnly: detectGraduateOnly(text, title),
     newGradOnly: NEW_GRAD_TRIGGER.test(text),
   };
@@ -343,8 +443,11 @@ export function isEligibleFor(
 ): EligibilityResult {
   if (!signals) return { eligible: true };
 
-  if (signals.requiresClearance && !preferences.hasClearance) {
-    return { eligible: false, reason: "security clearance required" };
+  if (signals.requiresActiveClearance && !preferences.hasClearance) {
+    return { eligible: false, reason: "active security clearance required" };
+  }
+  if (signals.requiresClearance && !preferences.hasClearance && !preferences.canObtainClearance) {
+    return { eligible: false, reason: "security clearance required (US citizens only)" };
   }
   if (signals.graduateOnly && preferences.academicLevel !== "graduate") {
     return { eligible: false, reason: "graduate degree required" };

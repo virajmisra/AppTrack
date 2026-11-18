@@ -254,6 +254,7 @@ async function enrichRows(
             description_text: descriptionText,
             is_eligible: eligible,
             requires_clearance: signals.requiresClearance,
+            requires_active_clearance: signals.requiresActiveClearance,
             graduate_only: signals.graduateOnly,
             new_grad_only: signals.newGradOnly,
             role_family_ids: roleFamilyIds,

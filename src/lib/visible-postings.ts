@@ -31,7 +31,7 @@ export const MAX_POSTING_AGE_DAYS = 30;
  * genuinely needs the prose (`/api/shortlist?descriptions=1`) fetches it for the rows it has
  * already narrowed to, which is a few dozen rather than a few thousand. */
 const VISIBLE_POSTING_COLUMNS =
-  "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, role_family_ids, requires_clearance, graduate_only, new_grad_only";
+  "id, source, company, title, location, url, posted_at, first_seen_at, pay_range_text, role_family_ids, requires_clearance, requires_active_clearance, graduate_only, new_grad_only";
 
 /** Switches on `loadVisiblePostings` that are about *whose* feed this is rather than what it
  * contains. Every default is the current behaviour, so the Postings page and `/api/shortlist` are
@@ -180,6 +180,7 @@ export async function loadVisiblePostings(
       isEligibleFor(
         {
           requiresClearance: posting.requires_clearance ?? false,
+          requiresActiveClearance: posting.requires_active_clearance ?? false,
           graduateOnly: posting.graduate_only ?? false,
           newGradOnly: posting.new_grad_only ?? false,
         },
