@@ -17,3 +17,47 @@ Workday is also the one place ingestion narrows on work authorization, via the b
 Two Avature details are worth knowing before touching the adapter. The posting URL has to carry its id **in the path** (`/JobDetail/{slug}/{id}`), not in the query string: the portal answers `?jobId=` equally well, but `normalizeUrl` strips query strings before `jobIdentityKey` hashes them, so every posting on the board would collapse to one identity key and `dedupePostings` would keep exactly one of them. The slug is derived from the title by replacing runs of non-alphanumerics with a hyphen — checked against ten real posting URLs — and is cosmetic to the portal, which resolves a wrong slug to the same posting. And the description is read from the **`itemprop="description"` container**, not from the whole page: `fetchDescriptionText`'s generic strip would include the portal's navigation menu, which names every discipline the employer hires for ("IT & Systems", "Digital", "Finance", "Research & Innovation", "Supply Chain"), and `matchingRoleFamilyIds` reads whatever it is handed — so every posting on the board would match nearly every role family. Anchoring on the container takes a page from 9,708 characters of mostly chrome to 6,841 of posting, and the real postings then separate correctly: the IT internship matches `software`, the manufacturing one `mechanical`, the finance one `business`.
 
 These portals sit behind **Cloudflare Bot Management**, which is the one genuinely awkward thing about the adapter, and the two endpoints behave in opposite ways. A challenged request is answered `403` with `cf-mitigated: challenge` and a "Just a moment..." interstitial, which is a JavaScript proof-of-work; nothing here tries to satisfy it. Measured by running twelve requests four times each, interleaved so the time of the run could not explain the result: on the **JSON listing endpoint** carrying a cookie jar was challenged 1 time in 48 against 11 cold, while on the **HTML detail pages** the jar was challenged 25 times in 48 against 5 cold. So a board walk keeps a jar — ordinary HTTP client behaviour, and the reason page one is fetched before the rest — and each detail read is deliberately cold. A challenge surviving one retry fails the board, which `syncBoard` records and skips without deactivating, so a challenged sync costs a refresh rather than an employer's postings. `fetchAvatureDescription` **throws** on a persistent challenge rather than returning null, and that distinction is load-bearing: null is written to the row as a settled "this posting has no description", and because an enriched row is never revisited it would cost that posting its pay, its eligibility signals and its role families permanently. Throwing lands in `enrichEligibility`'s catch, which leaves `eligibility_checked_at` unset so the row is simply tried again next sync.
+
+## The feed poll and new-posting alerts
+
+The full sync runs every four hours and cannot run more often (invariant 14). The Simplify feed
+updates many times a day and is usually the first place a new internship appears, so a posting could
+sit unseen for up to four hours — long enough to matter for roles that close early. The feed poll
+(`src/lib/feed-poll.ts`, behind `POST /api/sync/feeds`, scheduled every ten minutes by the
+`apptrack-feed-poll` `pg_cron` job from migration `0021`) closes that gap.
+
+Each poll does three things:
+
+1. **A conditional GET of each GitHub feed.** The ETags are kept in `app_meta` under `feed_poll`.
+   An unchanged feed answers `304` with no body, so most polls download nothing.
+2. **An insert-only write of a changed feed's recent entries** (dated within seven days), with
+   `ON CONFLICT DO NOTHING`. An existing row is never touched: not `last_seen_at`, not `is_active`,
+   not an enriched column. That is what makes the poll safe to overlap a running full sync with no
+   lock. Removals still wait for the full sync.
+3. **Judging every active posting first seen since the last poll**, from any source, so a new
+   Greenhouse row the full sync found alerts too. The poll enriches those rows first, then runs
+   them through the owner's own `loadVisiblePostings` — target companies, role families,
+   eligibility, US location, not applied, not hidden. A survivor alerts when the owner's research
+   already rates its company `ready_now` or `target` for that role family, or a top-picks run already
+   picked it (`src/lib/feed-alerts.ts`).
+
+Three rules keep the alerts honest:
+
+- **A job already on the feed does not alert.** When Simplify lists a role the Greenhouse board
+  had for a week, the deduped survivor is the week-old row, and `isJustDropped` rejects it. The
+  same holds for the two GitHub feeds listing one job under different URLs: alerts are also
+  deduplicated by company and title, against this poll and against everything visible before it.
+- **Unrated companies stay quiet.** An unrated company is a research gap for the hourly check, not
+  a reason to buzz a phone. The bar is the owner's existing judgement, never a new keyword score.
+- **A failed send is retried.** The watermark (`alertedThrough`) only advances after the
+  notifications go out. The first poll ever only starts the clock, so the season's backlog never
+  alerts.
+
+Alerts go to [ntfy](https://ntfy.sh) when `NTFY_TOPIC` is set (`src/lib/notify.ts`). ntfy needs no
+account or OAuth app, the same reasoning that keeps Gmail credentials out of the app. Up to four
+alerts are sent individually and tap through to the application page. Five or more fold into one
+summary that taps through to `APP_URL`. Without `NTFY_TOPIC`, the poll still runs and returns the
+alerts it would have sent in its JSON response.
+
+Replaying three real days (2026-11-15 to 2026-11-18) judged 288 newly seen postings and produced 20
+alerts: 9 `ready_now` and 11 `target`, about seven a day.

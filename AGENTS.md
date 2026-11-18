@@ -17,6 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Lint, types | `npx eslint`, `npx tsc --noEmit` |
 | Read the database | `scripts/db.sh '<postgrest-query>'`, plus `--count` and `--patch` |
 | Sync by hand | `curl -X POST http://localhost:3000/api/sync` (deployed: `-H "x-sync-secret: $SYNC_SECRET"`) |
+| Poll the feeds + alert | `curl -X POST http://localhost:3000/api/sync/feeds` — see `docs/ingestion.md`, "The feed poll" |
 | Backfills | `scripts/backfill-pay.ts`, `-eligibility.ts`, `-role-families.ts`, `-stage.ts`, `-posted-at.ts` — dry run by default, `--apply` to write |
 | Audits | `scripts/audit-role-families.ts`, `-locations.ts`, `-coverage.ts`, `scripts/probe-sources.ts` |
 | Migrations | `supabase/migrations/*.sql`; `0015` onward are applied through the Supabase MCP server |
@@ -93,7 +94,11 @@ Break one of these and nothing fails loudly. Each is the short form of something
     trigger an extra run from the Actions tab (`workflow_dispatch`) or with
     `select private.trigger_sync();`, and keep to one scheduler, or two runs collide. The cadence
     is four hours and the only safe adjustment is slower — `docs/performance.md` has the
-    measurements that ruled out hourly.
+    measurements that ruled out hourly. The one exception is the ten-minute **feed poll**
+    (`apptrack-feed-poll`, migration `0021`, `/api/sync/feeds`): it fetches only the GitHub feeds
+    with a conditional GET and writes postings with `ON CONFLICT DO NOTHING`, so it never
+    deactivates a row or overwrites one the full sync owns. Keep it insert-only, or it inherits
+    every reason the full sync cannot run often.
 15. **No literal NUL bytes in source.** Write the escape instead, or git and grep treat the whole
     module as binary. `src/lib/research-gaps.ts` is the one place this comes up.
 16. **macOS has a case-insensitive filesystem.** `apptrack` and `AppTrack` resolve to the same

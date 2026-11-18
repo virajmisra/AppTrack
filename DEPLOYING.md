@@ -103,6 +103,9 @@ labelled as general. `/research/contribute` is how the role-specific gaps get fi
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser sign-in. Safe to expose: RLS is what protects the data, not this string. |
 | `OWNER_EMAIL` | The one account allowed to adopt rows that pre-date accounts. Unset disables the claim. |
 | `SYNC_SECRET` | Required to trigger `/api/sync`. **Set this in production.** |
+| `NTFY_TOPIC` | Optional. The ntfy topic new-posting alerts are pushed to. Unset sends nothing. Make it long and random (`openssl rand -hex 16`): on the public server the name is the only secret. |
+| `NTFY_SERVER`, `NTFY_TOKEN` | Optional. A self-hosted ntfy server and its access token, instead of `https://ntfy.sh`. |
+| `APP_URL` | Optional. Where a summary alert (five or more postings at once) taps through to. |
 
 `SYNC_SECRET` matters more than it looks. `/api/sync` writes the shared corpus and makes several
 hundred outbound requests; left open on a public URL it is a free denial-of-wallet against every job
@@ -119,6 +122,12 @@ create both secrets once, with the real values, after running the migration:
 select vault.create_secret('https://your-domain', 'apptrack_url');
 select vault.create_secret('<the SYNC_SECRET set in Vercel>', 'apptrack_sync_secret');
 ```
+
+Migration `0021` adds a second job, `apptrack-feed-poll`, which calls `/api/sync/feeds` every ten
+minutes with the same two secrets. It polls the GitHub feeds and pushes an alert to `NTFY_TOPIC`
+when a posting drops that the owner already rates `ready_now` or `target` — see
+`docs/ingestion.md`, "The feed poll". To get the alerts on a phone, install the ntfy app and
+subscribe to the topic.
 
 If you rotate `SYNC_SECRET` in Vercel, update the Vault copy too, with `vault.update_secret`.
 Otherwise every scheduled run answers 401. To check that the job is running:

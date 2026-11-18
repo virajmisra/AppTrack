@@ -98,7 +98,7 @@ function chunk<T>(items: T[], size: number): T[][] {
 /** A single upsert statement can't touch the same (source, company, external_id) row twice —
  * collapse same-key postings (e.g. one feed listing a job twice, or two feeds normalizing to
  * the same company + URL) before upserting. */
-function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPosting[] {
+export function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPosting[] {
   const byKey = new Map<string, NormalizedPosting>();
   for (const posting of postings) {
     byKey.set(`${posting.source}::${posting.company}::${posting.external_id}`, posting);
@@ -118,7 +118,7 @@ function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPosting[]
  * that keeps the earliest date the row has ever had, and never lets it pass `first_seen_at`.
  * Workday reads its date out of relative prose ("Posted Today"), so without that trigger this
  * upsert re-stamped the same posting with the sync clock every four hours and it never aged. */
-function toRow(posting: NormalizedPosting, syncStartedAt: string) {
+export function toRow(posting: NormalizedPosting, syncStartedAt: string) {
   return {
     source: posting.source,
     company: posting.company,
@@ -156,6 +156,32 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
     return { checked: 0, ineligible: 0, payFound: 0 };
   }
 
+  return enrichRows(candidates as EnrichmentCandidate[]);
+}
+
+type EnrichmentCandidate = { id: string; source: string; title: string; url: string; raw: unknown };
+
+/** Enriches exactly these postings, for a caller that needs the answer now rather than on the next
+ * full sync: the feed poll (`feed-poll.ts`) judges a brand-new posting by its role families and
+ * eligibility signals, which do not exist until this has run. Rows already enriched are skipped —
+ * invariant 1 says an enriched row is never revisited, and this is not the place to start. */
+export async function enrichPostingsById(ids: string[]): Promise<{ checked: number; ineligible: number; payFound: number }> {
+  if (ids.length === 0) return { checked: 0, ineligible: 0, payFound: 0 };
+  const supabase = getSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("postings")
+    .select("id, source, title, url, raw")
+    .in("id", ids)
+    .is("eligibility_checked_at", null);
+  if (error || !data || data.length === 0) return { checked: 0, ineligible: 0, payFound: 0 };
+  return enrichRows(data as EnrichmentCandidate[]);
+}
+
+async function enrichRows(
+  candidates: EnrichmentCandidate[]
+): Promise<{ checked: number; ineligible: number; payFound: number }> {
+  const supabase = getSupabaseServerClient();
+
   // Read once for the whole pass, not per row: `loadRoleFamilies` reads and parses a file from
   // disk, and the pool below runs 400 rows through it.
   const roleFamilies = await loadRoleFamilies();
@@ -165,7 +191,7 @@ async function enrichEligibility(): Promise<{ checked: number; ineligible: numbe
   const checkedAt = new Date().toISOString();
 
   await mapWithConcurrency(
-    candidates as { id: string; source: string; title: string; url: string; raw: unknown }[],
+    candidates,
     ELIGIBILITY_CONCURRENCY,
     async (row) => {
       try {

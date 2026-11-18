@@ -33,6 +33,17 @@ function normalizeEntry(
   };
 }
 
+function parseFeed(source: GithubFeedSource, body: unknown): NormalizedPosting[] {
+  if (source.schema === "categorized") {
+    return (body as SimplifyEntry[])
+      .filter((entry) => passesCategorizedFilters(entry, source.categories, source.excludeAny))
+      .map((entry) => normalizeEntry(entry, entry));
+  }
+  return (body as VanshEntry[])
+    .filter((entry) => passesKeywordFilters(entry, source.requireAllGroups, source.excludeAny))
+    .map((entry) => normalizeEntry(entry, entry));
+}
+
 export async function fetchGithubFeedPostings(source: GithubFeedSource): Promise<NormalizedPosting[]> {
   const res = await fetch(source.url, { cache: "no-store" });
 
@@ -40,15 +51,28 @@ export async function fetchGithubFeedPostings(source: GithubFeedSource): Promise
     throw new Error(`GitHub feed fetch failed for "${source.name}": ${res.status} ${res.statusText}`);
   }
 
-  if (source.schema === "categorized") {
-    const entries = (await res.json()) as SimplifyEntry[];
-    return entries
-      .filter((entry) => passesCategorizedFilters(entry, source.categories, source.excludeAny))
-      .map((entry) => normalizeEntry(entry, entry));
+  return parseFeed(source, await res.json());
+}
+
+/** The feed poll's read (`feed-poll.ts`): a conditional GET, so an unchanged feed costs a `304`
+ * and no body.
+ *
+ * The Simplify `listings.json` is about 13 MB, and the raw-content host honours `If-None-Match`
+ * against the ETag it serves. Polling every ten minutes is cheap only because most polls come back
+ * `304`. `postings` is null exactly when the feed has not changed since `etag`. */
+export async function fetchGithubFeedIfChanged(
+  source: GithubFeedSource,
+  etag: string | null
+): Promise<{ postings: NormalizedPosting[] | null; etag: string | null }> {
+  const res = await fetch(source.url, {
+    cache: "no-store",
+    headers: etag ? { "If-None-Match": etag } : {},
+  });
+
+  if (res.status === 304) return { postings: null, etag };
+  if (!res.ok) {
+    throw new Error(`GitHub feed fetch failed for "${source.name}": ${res.status} ${res.statusText}`);
   }
 
-  const entries = (await res.json()) as VanshEntry[];
-  return entries
-    .filter((entry) => passesKeywordFilters(entry, source.requireAllGroups, source.excludeAny))
-    .map((entry) => normalizeEntry(entry, entry));
+  return { postings: parseFeed(source, await res.json()), etag: res.headers.get("etag") };
 }
