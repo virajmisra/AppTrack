@@ -81,7 +81,7 @@ const NAME = /^[A-Za-z0-9_.-]+$/;
  * tenant — the Edge Function must never be steerable to another host. */
 export function searchUrl(board: Pick<WorkdayBoardSearch, "tenant" | "site" | "wdNum">): string | null {
   if (!NAME.test(board.tenant) || !NAME.test(board.site)) return null;
-  if (!Number.isInteger(board.wdNum) || board.wdNum < 1 || board.wdNum > 99) return null;
+  if (!Number.isInteger(board.wdNum) || board.wdNum < 1 || board.wdNum > 999) return null;
   return `https://${board.tenant}.wd${board.wdNum}.myworkdayjobs.com/wday/cxs/${board.tenant}/${board.site}/jobs`;
 }
 

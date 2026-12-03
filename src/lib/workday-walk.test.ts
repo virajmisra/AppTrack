@@ -111,6 +111,8 @@ test("coordinates that could address another host are refused", () => {
   assert.equal(searchUrl({ tenant: "acme", site: "../x", wdNum: 1 }), null);
   assert.equal(searchUrl({ tenant: "acme", site: "External", wdNum: 1.5 }), null);
   assert.equal(searchUrl({ tenant: "acme", site: "External", wdNum: 5 }), "https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/External/jobs");
+  // Real data centres go past 99: Walmart is wd504, Expedia wd108.
+  assert.equal(searchUrl({ tenant: "walmart", site: "WalmartExternal", wdNum: 504 })?.startsWith("https://walmart.wd504."), true);
 });
 
 test("after repeated 429s the remaining boards are skipped, not walked", async () => {
