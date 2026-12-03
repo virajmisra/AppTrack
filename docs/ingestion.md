@@ -75,7 +75,23 @@ Limits worth knowing:
   count as complete, because the search is ordered by relevance and a truncated read cannot prove
   a posting was absent.
 - **The watch steps aside from minute 15 to 30 of every fourth UTC hour**, while the full sync
-  walks the same Workday tenants; Workday rate-limits by caller.
+  walks the same Workday tenants; Workday rate-limits by caller. After three Workday 429s in one
+  poll, the remaining Workday boards wait for the next poll.
+
+### Workday is blocked from Vercel; requests go through `workday-proxy`
+
+From about 2026-11-14, Workday's CXS edge answered `429` to almost every request from Vercel. The
+full sync at 04:17 UTC on 2026-12-03 lost 243 of its 248 Workday boards that way, and new Workday
+rows fell from about 80 a day to single digits, with nothing failing loudly: a failed board keeps
+its old rows. The same request from Supabase's network (`pg_net`) answered `200`. Vercel's egress
+addresses are shared with every other tenant, so this is not a limit the app can stay under.
+
+`workdayFetch` in `src/lib/workday.ts` therefore sends every Workday request through the
+`workday-proxy` Supabase Edge Function (`supabase/functions/workday-proxy/index.ts`) when it is
+deployed, and goes direct when it is not. The function only forwards to
+`https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/...` and requires the `service_role` claim, so the
+public anon key cannot use it. Deploy it with `supabase functions deploy workday-proxy`, keeping
+`verify_jwt` on.
 
 ### Coverage-only feeds
 

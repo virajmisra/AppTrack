@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     // compiled chunks get linted — tens of thousands of phantom problems that
     // bury the real ones in src/.
     ".claude/worktrees/**",
+    // Supabase Edge Functions run on Deno, with its own globals and type checker.
+    "supabase/functions/**",
   ]),
 ]);
 

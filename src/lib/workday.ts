@@ -130,22 +130,61 @@ async function requestPage(
   appliedFacets: Record<string, string[]>,
   signal?: AbortSignal
 ): Promise<Response> {
-  return fetch(`${workdayCxsBase(coordinatesOf(source))}/jobs`, {
-    method: "POST",
+  return workdayFetch(
+    `${workdayCxsBase(coordinatesOf(source))}/jobs`,
+    { appliedFacets, limit: PAGE_SIZE, offset, searchText: source.searchText ?? "intern" },
+    signal
+  );
+}
+
+/** Set once the proxy has answered as "not deployed", so the rest of this process goes direct. */
+let proxyUnavailable = false;
+
+/**
+ * Every Workday CXS request goes through here: via the `workday-proxy` Supabase Edge Function when
+ * it is deployed, directly otherwise.
+ *
+ * From 2026-11-14 Workday's edge answered 429 to almost every request from Vercel — the full sync
+ * on 2026-12-03 04:17 UTC lost 243 of 248 Workday boards that way — while the same request from
+ * Supabase's network answered 200. Vercel's egress addresses are shared with every other tenant,
+ * so the limit is not one this app can stay under from there. The proxy's own source and its
+ * security notes are in `supabase/functions/workday-proxy/index.ts`.
+ *
+ * A proxied answer carries `x-workday-proxy`. One without it (the platform's 404 for a function
+ * that is not deployed, or a gateway error) means the proxy is unavailable, and the request is
+ * retried directly — so deploying or removing the function never needs a code change.
+ */
+async function workdayFetch(url: string, body: unknown | null, signal?: AbortSignal): Promise<Response> {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
+  if (supabaseUrl && serviceKey && !proxyUnavailable) {
+    try {
+      const res = await fetch(`${supabaseUrl}/functions/v1/workday-proxy`, {
+        method: "POST",
+        cache: "no-store",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` },
+        body: JSON.stringify({ url, method: body === null ? "GET" : "POST", body }),
+      });
+      if (res.headers.get("x-workday-proxy")) return res;
+      if (res.status === 404) proxyUnavailable = true;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    }
+  }
+
+  return fetch(url, {
+    method: body === null ? "GET" : "POST",
     cache: "no-store",
     signal,
     headers: {
-      "Content-Type": "application/json",
       Accept: "application/json",
       // Workday's CXS endpoint 403s requests without a browser-shaped User-Agent.
       "User-Agent": "Mozilla/5.0 (compatible; AppTrack/1.0)",
+      ...(body === null ? {} : { "Content-Type": "application/json" }),
     },
-    body: JSON.stringify({
-      appliedFacets,
-      limit: PAGE_SIZE,
-      offset,
-      searchText: source.searchText ?? "intern",
-    }),
+    body: body === null ? undefined : JSON.stringify(body),
   });
 }
 
@@ -276,14 +315,7 @@ export async function fetchWorkdayDescription(raw: unknown): Promise<string | nu
   const timeout = setTimeout(() => controller.abort(), DETAIL_TIMEOUT_MS);
 
   try {
-    const res = await fetch(`${workdayCxsBase(coordinates)}${stored.externalPath}`, {
-      signal: controller.signal,
-      cache: "no-store",
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Mozilla/5.0 (compatible; AppTrack/1.0)",
-      },
-    });
+    const res = await workdayFetch(`${workdayCxsBase(coordinates)}${stored.externalPath}`, null, controller.signal);
     if (!res.ok) return null;
 
     const data = (await res.json()) as WorkdayDetailResponse;

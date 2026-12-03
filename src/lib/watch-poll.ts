@@ -43,6 +43,12 @@ const BOARD_CONCURRENCY = 8;
 const BOARD_TIMEOUT_MS = 15_000;
 const INSERT_CHUNK_SIZE = 500;
 
+/** After this many Workday boards answer 429 in one poll, the rest of the Workday boards wait for
+ * the next poll. Workday's edge rate-limits by caller, so a limit hit on three tenants will be hit
+ * on all of them, and walking on only deepens it. The first deployment, before the requests went
+ * through `workday-proxy`, took 94 429s in one poll. */
+const WORKDAY_RATE_LIMIT_TRIP = 3;
+
 export interface WatchBoardState {
   /** Last check that answered, complete or not. Orders the next pass. */
   lastCheckedAt?: string;
@@ -202,8 +208,14 @@ export async function runWatchPoll(
 
   const summary: WatchSummary = { watched: boards.length, checked: 0, failed: 0, deferred: 0, inserted: 0, evidenced: 0 };
 
+  let workdayRateLimited = 0;
+
   await mapWithConcurrency(boards, BOARD_CONCURRENCY, async (board) => {
     if (Date.now() - startedAt > budgetMs) {
+      summary.deferred++;
+      return;
+    }
+    if (board.provider === "workday" && workdayRateLimited >= WORKDAY_RATE_LIMIT_TRIP) {
       summary.deferred++;
       return;
     }
@@ -223,6 +235,7 @@ export async function runWatchPoll(
       summary.evidenced += Object.keys(result.evidence).length;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      if (board.provider === "workday" && /\b429\b/.test(message)) workdayRateLimited++;
       // `lastCompleteAt` is kept: the last check that *answered* is what bounds the next sighting,
       // and `workdayEvidence` refuses a bound older than `MAX_CHECK_GAP_MS`. `lastCheckedAt` moves
       // on so one broken board cannot sit at the front of every pass.
