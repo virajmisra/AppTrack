@@ -11,10 +11,16 @@
  * already picked it. A posting from a company nobody has rated stays quiet: that is a research gap
  * for the hourly check to fill, not something worth a phone buzz.
  *
- * On top of that bar, a posting alerts only with **evidence it went live within the last hour**
- * (`evidenceAt`, recorded by the watch poll — see `watch-evidence.ts`). The point of an alert is to
- * apply before everybody else, and a posting first learned of through a GitHub feed is a median of
- * four hours old by then. Those postings still land in the feed; they just do not buzz.
+ * Alerts come in two kinds, and the notification says which (the owner asked for both on
+ * 2026-12-03):
+ *
+ * - **Fresh**: the watch poll has evidence the posting went live within the last hour
+ *   (`evidenceAt`, see `watch-evidence.ts`). This is the alert that lets the owner apply before
+ *   everybody else, so it is always sent on its own, at the highest priority, and says how recent.
+ * - **Late**: everything else that clears the bar — usually a posting first learned of through a
+ *   GitHub feed, a median of four hours after it went live. Still worth knowing about, especially
+ *   for the companies with no board AppTrack can watch, so it is sent, but labelled as late and at a
+ *   lower priority.
  */
 import { jobIdentityKey } from "./postings.ts";
 import { normalizeCompanyName } from "./company-name.ts";
@@ -42,7 +48,7 @@ export interface AlertCandidate {
   /** Set when a top-picks run already picked this posting. */
   topPickRank: number | null;
   /** The latest time the posting is known to have gone live after, from the watch poll. Null when
-   * nothing dates it closely — every feed-only posting — and then it does not alert. */
+   * nothing dates it closely — every feed-only posting — and then the alert is a late one. */
   evidenceAt: string | null;
 }
 
@@ -65,6 +71,11 @@ const TIER_LABEL: Record<InterviewFit, string> = {
   reach: "Reach",
   unrated: "Unrated",
 };
+
+/** Whether the watch poll proved this posting went live within the hour. */
+export function isFreshAlert(candidate: Pick<AlertCandidate, "evidenceAt">, now: Date = new Date()): boolean {
+  return isFreshEvidence(candidate.evidenceAt, now);
+}
 
 /** Whether a posting clears the bar described at the top of this file. */
 export function isAlertWorthy(candidate: Pick<AlertCandidate, "interviewFit" | "topPickRank">): boolean {
@@ -104,8 +115,8 @@ export function companyTitleKey(posting: { company: string; title: string }): st
 }
 
 /**
- * The alert-worthy candidates with fresh evidence, best first: picked postings by rank, then `ready_now` before
- * `target`, then the newest. One alert per company and title, and none for a company and title
+ * The alert-worthy candidates, best first: fresh before late, then picked postings by rank, then
+ * `ready_now` before `target`, then the newest. One alert per company and title, and none for a company and title
  * already in `alreadySeen` — the keys of visible postings first seen before this poll, so the
  * second feed picking up a job the first listed an hour ago does not buzz again.
  */
@@ -115,8 +126,7 @@ export function selectAlerts(
   now: Date = new Date()
 ): AlertCandidate[] {
   const seen = new Set(alreadySeen);
-  const eligible = candidates.filter((candidate) => isAlertWorthy(candidate) && isFreshEvidence(candidate.evidenceAt, now));
-  return rankAlerts(eligible).filter((candidate) => {
+  return rankAlerts(candidates.filter(isAlertWorthy), now).filter((candidate) => {
     const key = companyTitleKey(candidate);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -124,8 +134,11 @@ export function selectAlerts(
   });
 }
 
-function rankAlerts(candidates: AlertCandidate[]): AlertCandidate[] {
+function rankAlerts(candidates: AlertCandidate[], now: Date): AlertCandidate[] {
   return candidates.sort((a, b) => {
+    const freshA = isFreshAlert(a, now) ? 0 : 1;
+    const freshB = isFreshAlert(b, now) ? 0 : 1;
+    if (freshA !== freshB) return freshA - freshB;
     const pickA = a.topPickRank ?? Number.POSITIVE_INFINITY;
     const pickB = b.topPickRank ?? Number.POSITIVE_INFINITY;
     if (pickA !== pickB) return pickA - pickB;
@@ -145,38 +158,53 @@ function describe(candidate: AlertCandidate): string {
 /**
  * The notifications to send for one poll.
  *
- * Up to `MAX_INDIVIDUAL_ALERTS` postings get one notification each, tapping straight through to
- * the application page — the point is to apply early, so the tap should land where the applying
- * happens. Past that, one summary covers the lot and taps through to the Postings tab.
+ * **Fresh** alerts each get their own notification, always, at priority 5, titled "Live now" and
+ * saying how recently the posting went live — they are the reason the alerts exist, and folding one
+ * into a summary would cost the minutes it is worth.
+ *
+ * **Late** alerts are labelled as such at priority 3, which makes no sound on most phones. Up to
+ * `MAX_INDIVIDUAL_ALERTS` get one each; past that, one summary covers them, because a burst that
+ * size is a list catching up, and ten buzzes in a row would teach the owner to mute the topic.
+ *
+ * Every individual notification taps straight through to the application page.
  */
 export function buildNotifications(
   alerts: AlertCandidate[],
   appUrl: string | null,
   now: Date = new Date()
 ): PostingNotification[] {
-  if (alerts.length === 0) return [];
+  const fresh = alerts.filter((alert) => isFreshAlert(alert, now));
+  const late = alerts.filter((alert) => !isFreshAlert(alert, now));
 
-  if (alerts.length <= MAX_INDIVIDUAL_ALERTS) {
-    return alerts.map((alert) => ({
-      title: `New: ${alert.company} — ${alert.title}`.slice(0, 250),
-      message: `${describe(alert)}\n${
-        alert.evidenceAt ? `Went live within the last ${describeAge(alert.evidenceAt, now)}.` : "Just dropped."
-      } Apply now.`,
-      click: alert.url,
-      priority: alert.topPickRank !== null || alert.interviewFit === "ready_now" ? 5 : 4,
-      tags: ["briefcase"],
-    }));
+  const notifications: PostingNotification[] = fresh.map((alert) => ({
+    title: `Live now: ${alert.company} — ${alert.title}`.slice(0, 250),
+    message: `${describe(alert)}\nWent live within the last ${describeAge(alert.evidenceAt as string, now)}. Apply now, before most people see it.`,
+    click: alert.url,
+    priority: 5,
+    tags: ["rotating_light", "briefcase"],
+  }));
+
+  if (late.length > 0 && late.length <= MAX_INDIVIDUAL_ALERTS) {
+    notifications.push(
+      ...late.map((alert) => ({
+        title: `Late alert: ${alert.company} — ${alert.title}`.slice(0, 250),
+        message: `${describe(alert)}\nFound through a shared list, probably hours after it went live. Still worth applying.`,
+        click: alert.url,
+        priority: 3,
+        tags: ["hourglass", "briefcase"],
+      }))
+    );
+  } else if (late.length > MAX_INDIVIDUAL_ALERTS) {
+    const lines = late.slice(0, 10).map((alert) => `• ${alert.company} — ${alert.title} (${describe(alert)})`);
+    if (late.length > 10) lines.push(`…and ${late.length - 10} more`);
+    notifications.push({
+      title: `${late.length} late alerts: postings found through shared lists`,
+      message: lines.join("\n"),
+      click: appUrl ?? late[0].url,
+      priority: 3,
+      tags: ["hourglass", "briefcase"],
+    });
   }
 
-  const lines = alerts.slice(0, 10).map((alert) => `• ${alert.company} — ${alert.title} (${describe(alert)})`);
-  if (alerts.length > 10) lines.push(`…and ${alerts.length - 10} more`);
-  return [
-    {
-      title: `${alerts.length} new postings worth applying to early`,
-      message: lines.join("\n"),
-      click: appUrl ?? alerts[0].url,
-      priority: 4,
-      tags: ["briefcase"],
-    },
-  ];
+  return notifications;
 }

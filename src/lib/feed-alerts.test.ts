@@ -4,6 +4,7 @@ import {
   buildNotifications,
   companyTitleKey,
   isAlertWorthy,
+  isFreshAlert,
   isJustDropped,
   MAX_INDIVIDUAL_ALERTS,
   newIdentityKeys,
@@ -72,21 +73,20 @@ test("alerts rank top picks first, then ready_now, then newest", () => {
   );
 });
 
-test("a few alerts become one notification each, tapping through to the posting", () => {
-  const notifications = buildNotifications([candidate(), candidate({ id: "p2", interviewFit: "ready_now" })], null);
+test("a few late alerts become one notification each, tapping through to the posting", () => {
+  const late = [candidate({ evidenceAt: null }), candidate({ id: "p2", interviewFit: "ready_now", evidenceAt: null })];
+  const notifications = buildNotifications(late, null, NOW);
   assert.equal(notifications.length, 2);
   assert.equal(notifications[0].click, "https://boards.greenhouse.io/acme/jobs/1");
   assert.match(notifications[0].title, /Acme/);
-  assert.equal(notifications[0].priority, 4);
-  assert.equal(notifications[1].priority, 5);
 });
 
-test("a burst folds into one summary that taps through to the app", () => {
-  const burst = Array.from({ length: MAX_INDIVIDUAL_ALERTS + 1 }, (_, i) => candidate({ id: `p${i}` }));
-  const notifications = buildNotifications(burst, "https://apptrack.example");
+test("a burst of late alerts folds into one summary that taps through to the app", () => {
+  const burst = Array.from({ length: MAX_INDIVIDUAL_ALERTS + 1 }, (_, i) => candidate({ id: `p${i}`, evidenceAt: null }));
+  const notifications = buildNotifications(burst, "https://apptrack.example", NOW);
   assert.equal(notifications.length, 1);
   assert.equal(notifications[0].click, "https://apptrack.example");
-  assert.match(notifications[0].title, /5 new postings/);
+  assert.match(notifications[0].title, /5 late alerts/);
 });
 
 test("no alerts, no notifications", () => {
@@ -106,17 +106,41 @@ test("a job already visible under another URL before this poll does not alert ag
   assert.deepEqual(selectAlerts([candidate()], seen, NOW), []);
 });
 
-test("a posting with no evidence of when it went live does not alert", () => {
-  assert.deepEqual(selectAlerts([candidate({ evidenceAt: null, interviewFit: "ready_now" })], new Set(), NOW), []);
+test("a posting with no evidence of when it went live still alerts, as a late one", () => {
+  const late = candidate({ evidenceAt: null, interviewFit: "ready_now" });
+  assert.deepEqual(selectAlerts([late], new Set(), NOW).map((alert) => alert.id), ["p1"]);
+  assert.equal(isFreshAlert(late, NOW), false);
 });
 
-test("evidence older than an hour does not alert, however good the company", () => {
+test("fresh alerts rank ahead of late ones, even a late top pick", () => {
   const stale = candidate({ evidenceAt: "2026-11-18T11:09:00.000Z", topPickRank: 1 });
   const fresh = candidate({ id: "p2", title: "Other", evidenceAt: "2026-11-18T11:11:00.000Z" });
-  assert.deepEqual(selectAlerts([stale, fresh], new Set(), NOW).map((alert) => alert.id), ["p2"]);
+  assert.deepEqual(selectAlerts([stale, fresh], new Set(), NOW).map((alert) => alert.id), ["p2", "p1"]);
 });
 
-test("the notification says how recently the posting went live", () => {
+test("a fresh alert says how recently the posting went live, at top priority", () => {
   const [notification] = buildNotifications([candidate()], null, NOW);
-  assert.match(notification.message, /Went live within the last 10 min\. Apply now\./);
+  assert.match(notification.title, /^Live now: Acme/);
+  assert.match(notification.message, /Went live within the last 10 min\. Apply now/);
+  assert.equal(notification.priority, 5);
+});
+
+test("a late alert is labelled late, at a lower priority", () => {
+  const [notification] = buildNotifications([candidate({ evidenceAt: null })], null, NOW);
+  assert.match(notification.title, /^Late alert: Acme/);
+  assert.match(notification.message, /probably hours after it went live/);
+  assert.equal(notification.priority, 3);
+});
+
+test("fresh alerts are never folded into a summary, however many late ones arrive", () => {
+  const late = Array.from({ length: MAX_INDIVIDUAL_ALERTS + 2 }, (_, i) =>
+    candidate({ id: `late${i}`, title: `Late ${i}`, evidenceAt: null })
+  );
+  const fresh = [candidate({ id: "f1", title: "Fresh 1" }), candidate({ id: "f2", title: "Fresh 2" })];
+  const notifications = buildNotifications([...fresh, ...late], "https://apptrack.example", NOW);
+  assert.equal(notifications.length, 3);
+  assert.match(notifications[0].title, /Live now: Acme — Fresh 1/);
+  assert.match(notifications[1].title, /Live now: Acme — Fresh 2/);
+  assert.match(notifications[2].title, /6 late alerts/);
+  assert.equal(notifications[2].click, "https://apptrack.example");
 });

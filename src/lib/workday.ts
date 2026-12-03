@@ -1,18 +1,19 @@
 import "server-only";
 import type { WorkdaySource } from "./sources";
 import type { NormalizedPosting } from "./postings";
-import { titleMatchesFilters } from "./keyword-filter";
 import { stripHtml } from "./greenhouse";
+import { mapWithConcurrency } from "./concurrency";
+import { normalizeWorkdayJob, workdayCxsBase, type WorkdayCoordinates, type WorkdayRaw } from "./workday-posting";
 import {
-  findUsCountryFacet,
-  normalizeWorkdayJob,
-  workdayCxsBase,
-  type WorkdayCoordinates,
-  type WorkdayFacet,
-  type WorkdayJobPosting,
-  type WorkdayRaw,
-} from "./workday-posting";
-import { isRecentWorkdayPostedOn } from "./watch-evidence";
+  retryDelayMs,
+  walkBoards,
+  type FetchPage,
+  type WorkdayBoardResult,
+  type WorkdayBoardSearch,
+  type WorkdayPage,
+} from "../../supabase/functions/workday-proxy/walk.ts";
+
+export type { WorkdayBoardResult, WorkdayBoardSearch };
 
 /** Workday is the third ATS adapter, and it exists because Greenhouse and Lever both skew
  * tech-startup — between them they reach almost none of the manufacturing, retail, logistics and
@@ -41,25 +42,33 @@ import { isRecentWorkdayPostedOn } from "./watch-evidence";
  *      and asking the board not to send them. Set `usOnly: false` on a source to opt out.
  */
 
-interface WorkdaySearchResponse {
-  total?: number;
-  jobPostings?: WorkdayJobPosting[];
-  facets?: WorkdayFacet[];
-}
-
 interface WorkdayDetailResponse {
   jobPostingInfo?: {
     jobDescription?: string;
   };
 }
 
-/** Workday rejects anything above 20 with a 400. */
-const PAGE_SIZE = 20;
+/** Bounds a full-sync board walk at 800 postings. A `searchText` narrow enough to be worth
+ * configuring puts every board tried so far well inside this (Target, the largest, needs 18 pages);
+ * the cap is here so a mis-configured source can't turn one sync into hundreds of requests. */
+export const SYNC_MAX_PAGES = 40;
 
-/** Bounds a board walk at 800 postings. A `searchText` narrow enough to be worth configuring puts
- * every board tried so far well inside this (Target, the largest, needs 18 pages); the cap is here
- * so a mis-configured source can't turn one sync into hundreds of sequential requests. */
-const MAX_PAGES = 40;
+/** How many pages one watch check walks per search year. The year search is narrow (most watched
+ * boards answer in one page), and results come back by relevance rather than date, so the cap only
+ * bounds the few boards where a full walk every ten minutes would be the full sync's load all over
+ * again. Measured 2026-12-02: six pages (120 results) completes RTX (95), GlobalFoundries (92),
+ * Nissan (91) and McKesson (84), which four did not; Target (604), Walmart (231) and Merck (208)
+ * stay truncated, so their checks never count as evidence (`complete`). */
+export const WATCH_MAX_PAGES = 6;
+
+/** Boards per Edge Function call, and calls in flight at once. 20 x 2 calls x 8 boards walked
+ * concurrently inside each call is 16 boards at a time — the width `docs/performance.md` measured
+ * as the most Workday's edge takes from one caller without a 429. */
+const BOARDS_PER_CALL = 20;
+const CALLS_IN_FLIGHT = 2;
+/** Above the slowest 20-board call measured (55 s), below the 150-second Edge Function wall clock,
+ * and short enough that a stuck call cannot push the full sync past its 300-second ceiling. */
+const CALL_TIMEOUT_MS = 100_000;
 
 const DETAIL_TIMEOUT_MS = 6_000;
 const MAX_TEXT_LENGTH = 20_000;
@@ -68,112 +77,146 @@ function coordinatesOf(source: WorkdaySource): WorkdayCoordinates {
   return { tenant: source.tenant, site: source.site, wdNum: source.wdNum };
 }
 
-/** Workday answers a 500 now and then under a full sync — Truist returns 200 to the same request
- * from curl moments later — so a single retry is the difference between a board contributing and
- * a board being skipped for the run. 5xx and 429 are retried; a 400, 404 or 422 means the
- * coordinates are wrong and asking again will not change that.
- *
- * 429 is here because Workday's CXS edge rate-limits by caller rather than by tenant: probing a
- * few dozen *different* boards at once reliably produces `429 Too Many Requests` from tenants that
- * answer fine on their own. Boards are now walked concurrently (see `BOARD_CONCURRENCY` in
- * sync.ts), so without this a busy sync would silently drop whichever boards happened to collide. */
-const RETRY_DELAY_MS = 1_500;
-const RATE_LIMIT_DELAY_MS = 5_000;
-const MAX_RETRY_DELAY_MS = 30_000;
+/** Stable id for a Workday board, shared with the watch state in `app_meta`. */
+export function workdayBoardKey(source: Pick<WorkdaySource, "tenant" | "site">): string {
+  return `workday:${source.tenant}/${source.site}`;
+}
+
+/** The search a board is walked with. The full sync searches the board's own `searchText`
+ * ("intern" by default) up to `SYNC_MAX_PAGES`; the watch passes its own texts and options. */
+export function workdaySearchFor(
+  source: WorkdaySource,
+  options: Partial<Pick<WorkdayBoardSearch, "searchTexts" | "usFacet" | "maxPages" | "recentOnly">> = {}
+): WorkdayBoardSearch {
+  return {
+    key: workdayBoardKey(source),
+    tenant: source.tenant,
+    site: source.site,
+    wdNum: source.wdNum,
+    searchTexts: options.searchTexts ?? [source.searchText ?? "intern"],
+    usOnly: source.usOnly !== false,
+    ...(options.usFacet !== undefined ? { usFacet: options.usFacet } : {}),
+    maxPages: options.maxPages ?? SYNC_MAX_PAGES,
+    requireAllGroups: source.requireAllGroups,
+    excludeAny: source.excludeAny,
+    recentOnly: options.recentOnly ?? false,
+  };
+}
+
+/** A walk result as the rows the sync and the watch store. Throws for a failed walk, which is how
+ * `syncBoard` and the watch record a board as failed rather than empty. */
+export function workdayPostingsFrom(
+  source: WorkdaySource,
+  result: WorkdayBoardResult | undefined,
+  now: Date = new Date()
+): NormalizedPosting[] {
+  if (!result) throw new Error(`Workday board "${source.tenant}"/"${source.site}" (${source.name}) was not walked`);
+  if (!result.ok) {
+    throw new Error(
+      `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}): ${result.status ?? ""} ${result.error}`.trim()
+    );
+  }
+  return result.jobs.map((job) => normalizeWorkdayJob(job, source.name, coordinatesOf(source), now));
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** How long to wait before retrying. A `Retry-After` header is honoured when the server sends one,
- * bounded so a hostile or mistaken value cannot stall the whole sync past its 300-second budget. */
-function retryDelayMs(res: Response): number {
-  const header = res.headers.get("retry-after");
-  const seconds = header ? Number(header) : NaN;
-  if (Number.isFinite(seconds) && seconds >= 0) {
-    return Math.min(seconds * 1_000, MAX_RETRY_DELAY_MS);
+/** The direct `fetchPage` for `walkBoards`, used only when the Edge Function cannot be reached —
+ * from Vercel, Workday answers almost everything with 429 (see `workdayFetch`). */
+const directFetchPage: FetchPage = async (url, body) => {
+  const attempt = () => workdayDirect(url, body, AbortSignal.timeout(15_000));
+  let res = await attempt();
+  const delay = retryDelayMs(res.status, res.headers.get("retry-after"));
+  if (delay !== null) {
+    await sleep(delay);
+    res = await attempt();
   }
-  return res.status === 429 ? RATE_LIMIT_DELAY_MS : RETRY_DELAY_MS;
-}
+  if (!res.ok) return { status: res.status, page: null };
+  return { status: res.status, page: (await res.json()) as WorkdayPage };
+};
 
-async function fetchPage(
-  source: WorkdaySource,
-  offset: number,
-  appliedFacets: Record<string, string[]> = {},
-  signal?: AbortSignal
-): Promise<WorkdaySearchResponse> {
-  const res = await requestPage(source, offset, appliedFacets, signal);
-
-  if (res.status >= 500 || res.status === 429) {
-    await sleep(retryDelayMs(res));
-    const retry = await requestPage(source, offset, appliedFacets, signal);
-    if (!retry.ok) {
-      throw new Error(
-        `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}) after one retry: ${retry.status} ${retry.statusText}`
-      );
-    }
-    return (await retry.json()) as WorkdaySearchResponse;
-  }
-
-  if (!res.ok) {
-    throw new Error(
-      `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}): ${res.status} ${res.statusText}`
-    );
-  }
-
-  return (await res.json()) as WorkdaySearchResponse;
-}
-
-async function requestPage(
-  source: WorkdaySource,
-  offset: number,
-  appliedFacets: Record<string, string[]>,
-  signal?: AbortSignal
-): Promise<Response> {
-  return workdayFetch(
-    `${workdayCxsBase(coordinatesOf(source))}/jobs`,
-    { appliedFacets, limit: PAGE_SIZE, offset, searchText: source.searchText ?? "intern" },
-    signal
-  );
+function proxyCredentials(): { url: string; key: string } | null {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return supabaseUrl && serviceKey ? { url: `${supabaseUrl}/functions/v1/workday-proxy`, key: serviceKey } : null;
 }
 
 /** Set once the proxy has answered as "not deployed", so the rest of this process goes direct. */
 let proxyUnavailable = false;
 
-/**
- * Every Workday CXS request goes through here: via the `workday-proxy` Supabase Edge Function when
- * it is deployed, directly otherwise.
- *
- * From 2026-11-14 Workday's edge answered 429 to almost every request from Vercel — the full sync
- * on 2026-12-03 04:17 UTC lost 243 of 248 Workday boards that way — while the same request from
- * Supabase's network answered 200. Vercel's egress addresses are shared with every other tenant,
- * so the limit is not one this app can stay under from there. The proxy's own source and its
- * security notes are in `supabase/functions/workday-proxy/index.ts`.
- *
- * A proxied answer carries `x-workday-proxy`. One without it (the platform's 404 for a function
- * that is not deployed, or a gateway error) means the proxy is unavailable, and the request is
- * retried directly — so deploying or removing the function never needs a code change.
- */
-async function workdayFetch(url: string, body: unknown | null, signal?: AbortSignal): Promise<Response> {
-  const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+/** One Edge Function call for up to `BOARDS_PER_CALL` boards. Returns null when the function is not
+ * deployed, so the caller can walk those boards directly instead. */
+async function searchViaProxy(boards: WorkdayBoardSearch[]): Promise<WorkdayBoardResult[] | null> {
+  const proxy = proxyCredentials();
+  if (!proxy || proxyUnavailable) return null;
 
-  if (supabaseUrl && serviceKey && !proxyUnavailable) {
-    try {
-      const res = await fetch(`${supabaseUrl}/functions/v1/workday-proxy`, {
-        method: "POST",
-        cache: "no-store",
-        signal,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${serviceKey}` },
-        body: JSON.stringify({ url, method: body === null ? "GET" : "POST", body }),
-      });
-      if (res.headers.get("x-workday-proxy")) return res;
-      if (res.status === 404) proxyUnavailable = true;
-    } catch (error) {
-      if (signal?.aborted) throw error;
-    }
+  let res: Response;
+  try {
+    res = await fetch(proxy.url, {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${proxy.key}` },
+      body: JSON.stringify({ op: "search", boards }),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return boards.map((board) => ({ key: board.key, ok: false, status: null, error: `workday-proxy call failed: ${message}`, requests: 0 }));
   }
 
+  if (!res.headers.get("x-workday-proxy")) {
+    if (res.status === 404) {
+      proxyUnavailable = true;
+      return null;
+    }
+    const error = `workday-proxy answered ${res.status} ${res.statusText}`;
+    return boards.map((board) => ({ key: board.key, ok: false, status: res.status, error, requests: 0 }));
+  }
+  if (!res.ok) {
+    const error = `workday-proxy answered ${res.status}: ${(await res.text()).slice(0, 120)}`;
+    return boards.map((board) => ({ key: board.key, ok: false, status: res.status, error, requests: 0 }));
+  }
+  return ((await res.json()) as { results: WorkdayBoardResult[] }).results;
+}
+
+/**
+ * Walks many Workday boards and returns each one's result by key: through the `workday-proxy`
+ * Edge Function in batches when it is deployed, directly otherwise. Never throws; a board that
+ * could not be walked comes back `ok: false`.
+ */
+export async function searchWorkdayBoards(
+  searches: readonly WorkdayBoardSearch[],
+  options: { deadline?: number; rotate?: number } = {}
+): Promise<Map<string, WorkdayBoardResult>> {
+  const batches: WorkdayBoardSearch[][] = [];
+  for (let i = 0; i < searches.length; i += BOARDS_PER_CALL) batches.push(searches.slice(i, i + BOARDS_PER_CALL));
+
+  // A run that cannot reach every batch before its deadline starts somewhere different next time,
+  // so no board is left behind on every run.
+  const offset = batches.length > 0 ? (options.rotate ?? 0) % batches.length : 0;
+  const ordered = [...batches.slice(offset), ...batches.slice(0, offset)];
+
+  const results = (
+    await mapWithConcurrency(ordered, CALLS_IN_FLIGHT, async (batch) => {
+      if (options.deadline !== undefined && Date.now() > options.deadline) {
+        return batch.map((board) => ({
+          key: board.key,
+          ok: false as const,
+          status: null,
+          error: "Not walked: the run's Workday time budget was spent; it goes first next run",
+          requests: 0,
+        }));
+      }
+      return (await searchViaProxy(batch)) ?? walkBoards(batch, directFetchPage);
+    })
+  ).flat();
+  return new Map(results.map((result) => [result.key, result]));
+}
+
+/** A direct request to Workday. */
+function workdayDirect(url: string, body: unknown | null, signal?: AbortSignal): Promise<Response> {
   return fetch(url, {
     method: body === null ? "GET" : "POST",
     cache: "no-store",
@@ -188,110 +231,39 @@ async function workdayFetch(url: string, body: unknown | null, signal?: AbortSig
   });
 }
 
-export async function fetchWorkdayPostings(source: WorkdaySource): Promise<NormalizedPosting[]> {
-  const now = new Date();
-  const collected: WorkdayJobPosting[] = [];
-
-  // The first request is also the facet probe: the response advertises what the board can filter
-  // on, so the country parameter is read from it rather than configured per source.
-  let first = await fetchPage(source, 0);
-  let appliedFacets: Record<string, string[]> = {};
-
-  if (source.usOnly !== false) {
-    const us = findUsCountryFacet(first.facets);
-    if (us) {
-      appliedFacets = { [us.parameter]: [us.id] };
-      first = await fetchPage(source, 0, appliedFacets);
-    }
-  }
-
-  collected.push(...(first.jobPostings ?? []));
-
-  const total = first.total ?? collected.length;
-  const pages = Math.min(Math.ceil(total / PAGE_SIZE), MAX_PAGES);
-
-  // Sequential rather than concurrent: these are somebody else's careers site, one company's board
-  // is at most a few dozen requests, and a sync walks every configured board anyway.
-  for (let page = 1; page < pages; page++) {
-    const next = await fetchPage(source, page * PAGE_SIZE, appliedFacets);
-    const postings = next.jobPostings ?? [];
-    if (postings.length === 0) break;
-    collected.push(...postings);
-  }
-
-  return collected
-    .filter((job) => titleMatchesFilters(job.title, source.requireAllGroups, source.excludeAny))
-    .map((job) => normalizeWorkdayJob(job, source.name, coordinatesOf(source), now));
-}
-
-/** How many pages one watch check walks per search year. The year search is narrow (most watched
- * boards answer in one page), and results come back by relevance rather than date, so the cap only
- * bounds the few boards where a full walk every ten minutes would be the full sync's load all over
- * again. Measured 2026-12-02: six pages (120 results) completes RTX (95), GlobalFoundries (92),
- * Nissan (91) and McKesson (84), which four did not; Target (604), Walmart (231) and Merck (208)
- * stay truncated, so their checks never count as evidence (`complete`). */
-const WATCH_MAX_PAGES = 6;
-
-export interface WorkdayWatchResult {
-  /** Title-screened postings the board itself dates today or yesterday. */
-  postings: NormalizedPosting[];
-  /** The board's US country facet, discovered on the first check and cached by the caller so later
-   * checks are one request rather than two. Null when the board has none. */
-  usFacet: { parameter: string; id: string } | null;
-  /** False when a search had more results than the page cap let this check read. Results come by
-   * relevance, so a truncated check proves nothing about what was absent, and the caller must not
-   * use it as the "it was not there yet" half of a Workday sighting. */
-  complete: boolean;
-}
-
 /**
- * One watch-poll check of a Workday board (`watch-poll.ts`): search for the recruiting year rather
- * than "intern", and keep only what the board dates today or yesterday.
+ * One Workday request — used for the per-posting detail endpoint, where there is one request per
+ * new row and nothing to batch. Through the `workday-proxy` Edge Function when it is deployed,
+ * directly otherwise.
  *
- * `usFacet` undefined means "not discovered yet": the first response doubles as the facet probe,
- * exactly as in `fetchWorkdayPostings`. Honors `source.usOnly`.
+ * From 2026-11-14 Workday's edge answered 429 to almost every request from Vercel — the full sync
+ * on 2026-12-03 04:17 UTC lost 243 of 248 Workday boards that way — while the same request from
+ * Supabase's network answered 200. Vercel's egress addresses are shared with every other tenant, so
+ * the limit is not one this app can stay under from there. The function's source and its security
+ * notes are in `supabase/functions/workday-proxy/index.ts`.
+ *
+ * A proxied answer carries `x-workday-proxy`. One without it (the platform's 404 for a function
+ * that is not deployed, or a gateway error) means the proxy is unavailable, and the request is made
+ * directly — so deploying or removing the function never needs a code change.
  */
-export async function fetchWorkdayWatch(
-  source: WorkdaySource,
-  years: readonly string[],
-  usFacet: { parameter: string; id: string } | null | undefined,
-  signal?: AbortSignal
-): Promise<WorkdayWatchResult> {
-  const now = new Date();
-  const collected: WorkdayJobPosting[] = [];
-  let facet = usFacet;
-  let complete = true;
-
-  for (const year of years) {
-    const searched: WorkdaySource = { ...source, searchText: year };
-    const applied = () => (source.usOnly !== false && facet ? { [facet.parameter]: [facet.id] } : {});
-
-    let first = await fetchPage(searched, 0, applied(), signal);
-    if (facet === undefined) {
-      facet = source.usOnly !== false ? findUsCountryFacet(first.facets) : null;
-      if (facet) first = await fetchPage(searched, 0, applied(), signal);
-    }
-    collected.push(...(first.jobPostings ?? []));
-
-    const totalPages = Math.ceil((first.total ?? 0) / PAGE_SIZE);
-    if (totalPages > WATCH_MAX_PAGES) complete = false;
-    const pages = Math.min(totalPages, WATCH_MAX_PAGES);
-    for (let page = 1; page < pages; page++) {
-      const next = await fetchPage(searched, page * PAGE_SIZE, applied(), signal);
-      const postings = next.jobPostings ?? [];
-      if (postings.length === 0) break;
-      collected.push(...postings);
+async function workdayFetch(url: string, body: unknown | null, signal?: AbortSignal): Promise<Response> {
+  const proxy = proxyCredentials();
+  if (proxy && !proxyUnavailable) {
+    try {
+      const res = await fetch(proxy.url, {
+        method: "POST",
+        cache: "no-store",
+        signal,
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${proxy.key}` },
+        body: JSON.stringify({ url, method: body === null ? "GET" : "POST", body }),
+      });
+      if (res.headers.get("x-workday-proxy")) return res;
+      if (res.status === 404) proxyUnavailable = true;
+    } catch (error) {
+      if (signal?.aborted) throw error;
     }
   }
-
-  return {
-    postings: collected
-      .filter((job) => isRecentWorkdayPostedOn(job.postedOn))
-      .filter((job) => titleMatchesFilters(job.title, source.requireAllGroups, source.excludeAny))
-      .map((job) => normalizeWorkdayJob(job, source.name, coordinatesOf(source), now)),
-    usFacet: facet ?? null,
-    complete,
-  };
+  return workdayDirect(url, body, signal);
 }
 
 /** Reads a stored Workday posting's description from the detail endpoint.

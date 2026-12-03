@@ -101,8 +101,11 @@ Break one of these and nothing fails loudly. Each is the short form of something
     every reason the full sync cannot run often. The same poll runs the **watch** step
     (`src/lib/watch-poll.ts`): one cheap read of each board whose company the owner rates
     `ready_now` or `target`, also insert-only, time-boxed to 60 seconds, and skipped while the full
-    sync's minute-17 window is running. Alerts need the watch's evidence that a posting went live
-    within the hour (`src/lib/watch-evidence.ts`); a feed-only posting never notifies.
+    sync's minute-17 window is running. An alert with the watch's evidence that the posting went
+    live within the hour is sent as "Live now"; any other alert-worthy posting, usually a feed find,
+    is sent as a quieter "Late alert" (`src/lib/feed-alerts.ts`, `src/lib/watch-evidence.ts`).
+    Workday is reached through the `workday-proxy` Edge Function, because Workday rate-limits
+    Vercel's addresses; see `docs/ingestion.md`.
 15. **No literal NUL bytes in source.** Write the escape instead, or git and grep treat the whole
     module as binary. `src/lib/research-gaps.ts` is the one place this comes up.
 16. **macOS has a case-insensitive filesystem.** `apptrack` and `AppTrack` resolve to the same

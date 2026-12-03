@@ -14,7 +14,7 @@ import {
   ALERT_TIERS,
   buildNotifications,
   companyTitleKey,
-  isAlertWorthy,
+  isFreshAlert,
   isJustDropped,
   newIdentityKeys,
   selectAlerts,
@@ -22,7 +22,7 @@ import {
 } from "./feed-alerts";
 import { isNotifyConfigured, sendNotifications } from "./notify";
 import { emptyWatchState, insertIfAbsent, runWatchPoll, type WatchState, type WatchSummary } from "./watch-poll";
-import { isFreshEvidence, isFullSyncWindow, selectWatchBoards } from "./watch-evidence";
+import { isFullSyncWindow, selectWatchBoards } from "./watch-evidence";
 
 /**
  * The fast path for the GitHub feeds, and the one place new postings are turned into alerts.
@@ -79,10 +79,8 @@ export interface FeedPollSummary {
   polled_at: string;
   feeds: { source: string; changed: boolean; inserted: number; error?: string }[];
   judged: number;
-  alerts: { company: string; title: string; url: string; reason: string }[];
-  /** Postings that cleared every other bar but had no evidence of going live within the hour —
-   * usually feed-only finds. Recorded so a quiet poll can be told apart from a broken one. */
-  quiet: { company: string; title: string; url: string }[];
+  /** `fresh` when the watch proved the posting went live within the hour; `late` otherwise. */
+  alerts: { company: string; title: string; url: string; reason: string; kind: "fresh" | "late" }[];
   watch?: WatchSummary;
   notified: number;
   /** Why nothing was sent although there were alerts, when that is the case. */
@@ -138,7 +136,7 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
     }
   });
 
-  const summary: FeedPollSummary = { polled_at: polledAt, feeds, judged: 0, alerts: [], quiet: [], notified: 0 };
+  const summary: FeedPollSummary = { polled_at: polledAt, feeds, judged: 0, alerts: [], notified: 0 };
 
   const owner = await getOwnerViewer();
   const research = owner ? await loadResearchContext(owner.userId, owner.profile.roleFamilyIds) : null;
@@ -249,15 +247,12 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
   );
   const now = new Date();
   const alerts = selectAlerts(alertCandidates, alreadySeen, now);
-  summary.quiet = alertCandidates
-    .filter((candidate) => isAlertWorthy(candidate) && !isFreshEvidence(candidate.evidenceAt, now))
-    .slice(0, 20)
-    .map(({ company, title, url }) => ({ company, title, url }));
   summary.alerts = alerts.map((alert) => ({
     company: alert.company,
     title: alert.title,
     url: alert.url,
     reason: alert.topPickRank !== null ? `top pick #${alert.topPickRank}` : alert.interviewFit,
+    kind: isFreshAlert(alert, now) ? "fresh" : "late",
   }));
 
   if (alerts.length > 0) {

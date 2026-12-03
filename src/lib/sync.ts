@@ -2,7 +2,13 @@ import "server-only";
 import { loadSources } from "@/lib/sources";
 import { fetchGreenhouseJobs } from "@/lib/greenhouse";
 import { fetchLeverPostings } from "@/lib/lever";
-import { fetchWorkdayPostings, fetchWorkdayDescription } from "@/lib/workday";
+import {
+  fetchWorkdayDescription,
+  searchWorkdayBoards,
+  workdayBoardKey,
+  workdayPostingsFrom,
+  workdaySearchFor,
+} from "@/lib/workday";
 import { fetchAvaturePostings, fetchAvatureDescription } from "@/lib/avature";
 import { fetchGithubFeedPostings } from "@/lib/github-feed";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
@@ -70,6 +76,12 @@ const ELIGIBILITY_CONCURRENCY = 10;
  *
  * Re-measure before raising this again rather than assuming the headroom scales. */
 const BOARD_CONCURRENCY = 16;
+
+/** How long after the run starts a new Workday batch may still begin. A batch that has begun can
+ * take up to `CALL_TIMEOUT_MS` in `workday.ts` (100 seconds), and enrichment follows, all inside the
+ * route's 300-second `maxDuration`. At ~55 seconds a batch, two in flight, this reaches about half
+ * of the 13 batches per run, so every Workday board is walked at least every other run. */
+const WORKDAY_BUDGET_MS = 120_000;
 
 export interface SourceSyncResult {
   source: string;
@@ -397,6 +409,22 @@ export async function runSync(): Promise<SyncSummary> {
   // and is not as the config grows to serve fields beyond software: the route has a hard
   // 300-second `maxDuration`, and the sequential loop was the whole budget. The pool keeps the
   // configured order in `results` — see `mapWithConcurrency`.
+  //
+  // Every Workday board is walked up front, in batched calls to the `workday-proxy` Edge Function
+  // (see `searchWorkdayBoards`), while the other boards run in the pool below; each Workday entry
+  // then waits on its own result. The Workday entries come after the others in the list, so their
+  // pool slots never hold up a board that could run now. Never rejects: a board that could not be
+  // walked comes back failed and `syncBoard` records it.
+  //
+  // Walked from Supabase, Workday is slower than it was from Vercel: one 20-board call measured
+  // 55 seconds for 214 requests on 2026-12-03. So batches not started within `WORKDAY_BUDGET_MS`
+  // are left for the next run (recorded as failed, so their rows are not deactivated), and each
+  // run starts at a different batch.
+  const workdayResults = searchWorkdayBoards(
+    sources.workday.map((s) => workdaySearchFor(s)),
+    { deadline: Date.now() + WORKDAY_BUDGET_MS, rotate: Math.floor(Date.now() / STALE_SYNC_THRESHOLD_MS) }
+  );
+
   const boards: {
     source: "greenhouse" | "lever" | "workday" | "avature";
     name: string;
@@ -404,8 +432,12 @@ export async function runSync(): Promise<SyncSummary> {
   }[] = [
     ...sources.greenhouse.map((s) => ({ source: "greenhouse" as const, name: s.name, fetch: () => fetchGreenhouseJobs(s) })),
     ...sources.lever.map((s) => ({ source: "lever" as const, name: s.name, fetch: () => fetchLeverPostings(s) })),
-    ...sources.workday.map((s) => ({ source: "workday" as const, name: s.name, fetch: () => fetchWorkdayPostings(s) })),
     ...sources.avature.map((s) => ({ source: "avature" as const, name: s.name, fetch: () => fetchAvaturePostings(s) })),
+    ...sources.workday.map((s) => ({
+      source: "workday" as const,
+      name: s.name,
+      fetch: async () => workdayPostingsFrom(s, (await workdayResults).get(workdayBoardKey(s))),
+    })),
   ];
 
   results.push(

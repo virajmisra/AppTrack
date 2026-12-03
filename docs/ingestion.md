@@ -60,23 +60,31 @@ So each poll also runs the **watch step** (`src/lib/watch-poll.ts`). It reads th
 
 New postings are inserted the same insert-only way as feed rows. The evidence is kept in
 `app_meta.feed_poll.watch.evidence`, keyed by posting id, and pruned after three hours.
-`selectAlerts` then requires evidence **less than an hour old** on top of every other bar. A
-posting without it, including every feed-only find, still lands in the feed and is listed under
-`quiet` in the poll's response, but does not notify.
+Every alert-worthy posting is notified, in one of two kinds (`buildNotifications`; the owner
+chose this on 2026-12-03 after a day of fresh-only alerts):
+
+- **"Live now"** — evidence less than an hour old. Always its own notification, priority 5, saying
+  how recently the posting went live.
+- **"Late alert"** — no such evidence, usually a feed find hours after the drop. Priority 3; five or
+  more in one poll fold into one summary. These are the only alerts for companies with no
+  watchable board.
+
+The poll's response marks each alert `fresh` or `late`.
 
 Limits worth knowing:
 
-- **Only companies with a board in `sources.json` can alert.** 452 of the owner's 679 top-tier
-  companies had none on 2026-12-02 (Microsoft, Amazon, Oracle among them). Adding a board with the
-  `add-source` skill is how a company starts alerting.
+- **Only companies with a board in `sources.json` can send a "Live now".** 452 of the owner's 679
+  top-tier companies had none on 2026-12-02 (Microsoft, Amazon, Oracle among them); their postings
+  arrive as late alerts. Adding a board with the `add-source` skill is how a company starts sending
+  fresh ones.
 - **Workday titles must carry the year.** "Software Engineering Intern" with no year is not
-  found by the watch; the full sync still ingests it, without an alert.
+  found by the watch; the full sync still ingests it, and it arrives as a late alert.
 - **Boards with more than 120 year-matching results** (Target, Walmart, Merck) are read but never
   count as complete, because the search is ordered by relevance and a truncated read cannot prove
   a posting was absent.
 - **The watch steps aside from minute 15 to 30 of every fourth UTC hour**, while the full sync
   walks the same Workday tenants; Workday rate-limits by caller. After three Workday 429s in one
-  poll, the remaining Workday boards wait for the next poll.
+  batch, the remaining boards in it are skipped until the next poll.
 
 ### Workday is blocked from Vercel; requests go through `workday-proxy`
 
@@ -86,12 +94,23 @@ rows fell from about 80 a day to single digits, with nothing failing loudly: a f
 its old rows. The same request from Supabase's network (`pg_net`) answered `200`. Vercel's egress
 addresses are shared with every other tenant, so this is not a limit the app can stay under.
 
-`workdayFetch` in `src/lib/workday.ts` therefore sends every Workday request through the
-`workday-proxy` Supabase Edge Function (`supabase/functions/workday-proxy/index.ts`) when it is
-deployed, and goes direct when it is not. The function only forwards to
-`https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/...` and requires the `service_role` claim, so the
-public anon key cannot use it. Deploy it with `supabase functions deploy workday-proxy`, keeping
-`verify_jwt` on.
+Every Workday request therefore goes through the `workday-proxy` Supabase Edge Function
+(`supabase/functions/workday-proxy/`) when it is deployed, and directly when it is not:
+
+- **Board searches are batched.** `searchWorkdayBoards` in `src/lib/workday.ts` sends 20 boards
+  per call, two calls at a time, and the function walks each board's pages itself and returns only
+  the five fields the app reads. Both the full sync and the watch use it. The walk is
+  `supabase/functions/workday-proxy/walk.ts`, pure, so the app runs the same code directly as the
+  fallback and `src/lib/workday-walk.test.ts` tests it under Node. Batching matters on the free
+  plan: one call per request would have been about 1.2 million calls a month against a 500,000
+  quota, and whole responses (facets included) would have exceeded the 5 GB egress quota.
+- **Detail requests** (one per new posting, for its description) go through one call each.
+
+The function only reaches `https://<tenant>.wd<N>.myworkdayjobs.com/wday/cxs/...` and requires the
+`service_role` claim, so the public anon key cannot use it. It carries copies of
+`keyword-filter.ts` and the facet half of `workday-posting.ts`, because Deno cannot import from
+`src/`; the walk test fails if they drift. Deploy with `supabase functions deploy workday-proxy`,
+keeping `verify_jwt` on, or through the Supabase MCP server with all four files.
 
 ### Coverage-only feeds
 

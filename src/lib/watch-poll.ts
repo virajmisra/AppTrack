@@ -3,7 +3,7 @@ import type { GreenhouseSource, LeverSource, WorkdaySource } from "./sources";
 import type { NormalizedPosting } from "./postings";
 import { fetchGreenhouseJobs, fetchGreenhouseListing } from "./greenhouse";
 import { fetchLeverPostings } from "./lever";
-import { fetchWorkdayWatch } from "./workday";
+import { searchWorkdayBoards, WATCH_MAX_PAGES, workdayPostingsFrom, workdaySearchFor, type WorkdayBoardResult } from "./workday";
 import { getSupabaseServerClient } from "./supabase/server";
 import { dedupeByConflictKey, toRow } from "./sync";
 import { mapWithConcurrency } from "./concurrency";
@@ -34,7 +34,8 @@ import {
  *   the last few hours, which is rare.
  * - **Lever**: the board, whose `createdAt` is the exact go-live time.
  * - **Workday**: a search for the recruiting year ("2027"), one or two pages, keeping what the board
- *   dates today or yesterday. Workday gives no time of day, so the evidence is the previous
+ *   dates today or yesterday. Every watched Workday board is walked in a handful of batched calls
+ *   to the `workday-proxy` Edge Function (`searchWorkdayBoards`), which also stops after three 429s. Workday gives no time of day, so the evidence is the previous
  *   complete check of the same board: a posting stored after that check was not there at it. A
  *   check cut short by the page cap proves nothing about absence and is never used as that bound.
  */
@@ -43,11 +44,6 @@ const BOARD_CONCURRENCY = 8;
 const BOARD_TIMEOUT_MS = 15_000;
 const INSERT_CHUNK_SIZE = 500;
 
-/** After this many Workday boards answer 429 in one poll, the rest of the Workday boards wait for
- * the next poll. Workday's edge rate-limits by caller, so a limit hit on three tenants will be hit
- * on all of them, and walking on only deepens it. The first deployment, before the requests went
- * through `workday-proxy`, took 94 429s in one poll. */
-const WORKDAY_RATE_LIMIT_TRIP = 3;
 
 export interface WatchBoardState {
   /** Last check that answered, complete or not. Orders the next pass. */
@@ -139,16 +135,17 @@ async function checkBoard(
   board: WatchBoard,
   state: WatchBoardState,
   checkedAt: string,
-  years: readonly string[]
+  workdayResults: Promise<Map<string, WorkdayBoardResult>>
 ): Promise<{ inserted: number; evidence: Record<string, string>; complete: boolean; usFacet?: WatchBoardState["usFacet"] }> {
   const signal = AbortSignal.timeout(BOARD_TIMEOUT_MS);
   const now = new Date(checkedAt);
   const evidence: Record<string, string> = {};
 
   if (board.provider === "workday") {
-    const result = await fetchWorkdayWatch(board.source, years, state.usFacet, signal);
-    const inserted = await insertIfAbsent(result.postings, checkedAt);
-    const stored = await readStoredRows("workday", board.source.name, result.postings.map((p) => p.external_id));
+    const result = (await workdayResults).get(keyOf(board));
+    const postings = workdayPostingsFrom(board.source, result, now);
+    const inserted = await insertIfAbsent(postings, checkedAt);
+    const stored = await readStoredRows("workday", board.source.name, postings.map((p) => p.external_id));
     for (const row of stored) {
       const at = workdayEvidence(
         { startedAt: state.lastCompleteAt, finishedAt: state.lastCompleteFinishedAt },
@@ -157,7 +154,9 @@ async function checkBoard(
       );
       if (at) evidence[row.id] = at;
     }
-    return { inserted, evidence, complete: result.complete, usFacet: result.usFacet };
+    // `workdayPostingsFrom` threw for a failed walk, so `result` is a successful one here.
+    const walked = result as Extract<WorkdayBoardResult, { ok: true }>;
+    return { inserted, evidence, complete: walked.complete, usFacet: walked.usFacet };
   }
 
   let recent: { posting: NormalizedPosting; publishedAt: string }[];
@@ -215,22 +214,39 @@ export async function runWatchPoll(
 
   const summary: WatchSummary = { watched: boards.length, checked: 0, failed: 0, deferred: 0, inserted: 0, evidenced: 0 };
 
-  let workdayRateLimited = 0;
+  // All Workday boards are walked up front, in batches, while the Greenhouse and Lever boards are
+  // checked below. `workdayCheckedAt` is taken before any of those requests, so it is no later than
+  // the moment each board was asked — the conservative side for evidence.
+  const workdayCheckedAt = new Date().toISOString();
+  const workdayResults = searchWorkdayBoards(
+    boards.flatMap((board) =>
+      board.provider === "workday"
+        ? [
+            workdaySearchFor(board.source, {
+              searchTexts: years,
+              usFacet: state.boards[keyOf(board)]?.usFacet,
+              maxPages: WATCH_MAX_PAGES,
+              recentOnly: true,
+            }),
+          ]
+        : []
+    )
+  );
 
-  await mapWithConcurrency(boards, BOARD_CONCURRENCY, async (board) => {
-    if (Date.now() - startedAt > budgetMs) {
-      summary.deferred++;
-      return;
-    }
-    if (board.provider === "workday" && workdayRateLimited >= WORKDAY_RATE_LIMIT_TRIP) {
+  // Greenhouse and Lever first: a Workday board's slot waits on the batch above, and should not
+  // hold up a check that could run now.
+  const ordered = [...boards.filter((b) => b.provider !== "workday"), ...boards.filter((b) => b.provider === "workday")];
+  await mapWithConcurrency(ordered, BOARD_CONCURRENCY, async (board) => {
+    // Workday boards are already being walked; the budget only bounds the per-board checks.
+    if (board.provider !== "workday" && Date.now() - startedAt > budgetMs) {
       summary.deferred++;
       return;
     }
     const key = keyOf(board);
     const previous = state.boards[key] ?? {};
-    const checkedAt = new Date().toISOString();
+    const checkedAt = board.provider === "workday" ? workdayCheckedAt : new Date().toISOString();
     try {
-      const result = await checkBoard(board, previous, checkedAt, years);
+      const result = await checkBoard(board, previous, checkedAt, workdayResults);
       // Taken after the check's own inserts, so a row this check stored is never "newer" than it.
       const finishedAt = new Date().toISOString();
       state.boards[key] = {
@@ -245,7 +261,6 @@ export async function runWatchPoll(
       summary.evidenced += Object.keys(result.evidence).length;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      if (board.provider === "workday" && /\b429\b/.test(message)) workdayRateLimited++;
       // `lastCompleteAt` is kept: the last check that *answered* is what bounds the next sighting,
       // and `workdayEvidence` refuses a bound older than `MAX_CHECK_GAP_MS`. `lastCheckedAt` moves
       // on so one broken board cannot sit at the front of every pass.
