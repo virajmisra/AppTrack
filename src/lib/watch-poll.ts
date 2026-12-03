@@ -55,6 +55,9 @@ export interface WatchBoardState {
   /** Last check that read every result. Only this bounds a Workday sighting: a check that stopped
    * at the page cap cannot say a posting was absent. */
   lastCompleteAt?: string;
+  /** When that check finished, after its own inserts. A row first seen after this was stored by
+   * something later than that check. */
+  lastCompleteFinishedAt?: string;
   /** Cached Workday US country facet. Absent means not discovered yet; null means the board has none. */
   usFacet?: { parameter: string; id: string } | null;
   lastError?: string;
@@ -147,7 +150,11 @@ async function checkBoard(
     const inserted = await insertIfAbsent(result.postings, checkedAt);
     const stored = await readStoredRows("workday", board.source.name, result.postings.map((p) => p.external_id));
     for (const row of stored) {
-      const at = workdayEvidence(state.lastCompleteAt, checkedAt, row.first_seen_at);
+      const at = workdayEvidence(
+        { startedAt: state.lastCompleteAt, finishedAt: state.lastCompleteFinishedAt },
+        checkedAt,
+        row.first_seen_at
+      );
       if (at) evidence[row.id] = at;
     }
     return { inserted, evidence, complete: result.complete, usFacet: result.usFacet };
@@ -224,9 +231,12 @@ export async function runWatchPoll(
     const checkedAt = new Date().toISOString();
     try {
       const result = await checkBoard(board, previous, checkedAt, years);
+      // Taken after the check's own inserts, so a row this check stored is never "newer" than it.
+      const finishedAt = new Date().toISOString();
       state.boards[key] = {
         lastCheckedAt: checkedAt,
         lastCompleteAt: result.complete ? checkedAt : previous.lastCompleteAt,
+        lastCompleteFinishedAt: result.complete ? finishedAt : previous.lastCompleteFinishedAt,
         ...(board.provider === "workday" ? { usFacet: result.usFacet } : {}),
       };
       Object.assign(state.evidence, result.evidence);

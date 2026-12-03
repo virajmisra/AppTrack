@@ -67,18 +67,31 @@ test("a board's own publish time is evidence while it is recent and plausible", 
   assert.equal(recentPublishTime(minutesAgo(-30), NOW), null);
 });
 
+const check = (startedMinutesAgo: number, tookSeconds = 2) => ({
+  startedAt: minutesAgo(startedMinutesAgo),
+  finishedAt: new Date(Date.parse(minutesAgo(startedMinutesAgo)) + tookSeconds * 1000).toISOString(),
+});
+
 test("a Workday row stored after the previous complete check went live after it", () => {
-  const previous = minutesAgo(10);
-  assert.equal(workdayEvidence(previous, NOW.toISOString(), NOW.toISOString()), previous);
+  assert.equal(workdayEvidence(check(10), NOW.toISOString(), NOW.toISOString()), minutesAgo(10));
 });
 
 test("a Workday row stored before the previous check proves nothing", () => {
-  assert.equal(workdayEvidence(minutesAgo(10), NOW.toISOString(), minutesAgo(11)), null);
+  assert.equal(workdayEvidence(check(10), NOW.toISOString(), minutesAgo(11)), null);
+});
+
+// Regression: on 2026-12-03 Barr's civil-engineering internship was stored by a check one second
+// after that check started, and the next check took it for a new arrival.
+test("a row the previous check stored itself proves nothing", () => {
+  const previous = check(10, 2);
+  const storedDuringIt = new Date(Date.parse(previous.startedAt) + 1000).toISOString();
+  assert.equal(workdayEvidence(previous, NOW.toISOString(), storedDuringIt), null);
 });
 
 test("with no previous check, or one too long ago, a Workday sighting proves nothing", () => {
-  assert.equal(workdayEvidence(undefined, NOW.toISOString(), NOW.toISOString()), null);
-  assert.equal(workdayEvidence(minutesAgo(50), NOW.toISOString(), NOW.toISOString()), null);
+  assert.equal(workdayEvidence({}, NOW.toISOString(), NOW.toISOString()), null);
+  assert.equal(workdayEvidence({ startedAt: minutesAgo(10) }, NOW.toISOString(), NOW.toISOString()), null);
+  assert.equal(workdayEvidence(check(50), NOW.toISOString(), NOW.toISOString()), null);
 });
 
 test("evidence is fresh for an hour", () => {

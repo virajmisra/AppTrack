@@ -115,15 +115,18 @@ export function recentPublishTime(value: string | number | null | undefined, now
  * Returns null when there was no previous check, or it was too long ago to bound anything.
  */
 export function workdayEvidence(
-  previousOkAt: string | null | undefined,
+  previous: { startedAt?: string | null; finishedAt?: string | null },
   checkedAt: string,
   rowFirstSeenAt: string
 ): string | null {
-  if (!previousOkAt) return null;
-  const previous = new Date(previousOkAt).getTime();
-  if (new Date(checkedAt).getTime() - previous > MAX_CHECK_GAP_MS) return null;
-  if (new Date(rowFirstSeenAt).getTime() <= previous) return null;
-  return new Date(previous).toISOString();
+  if (!previous.startedAt || !previous.finishedAt) return null;
+  const started = new Date(previous.startedAt).getTime();
+  // The row must postdate the previous check's *end*: that check stores what it sees, so a row it
+  // stored itself is first seen after it started and must not count as having appeared since.
+  if (new Date(rowFirstSeenAt).getTime() <= new Date(previous.finishedAt).getTime()) return null;
+  if (new Date(checkedAt).getTime() - started > MAX_CHECK_GAP_MS) return null;
+  // The posting was absent when the previous check asked, which is no earlier than its start.
+  return new Date(started).toISOString();
 }
 
 /** Whether evidence still puts a posting inside the alert window. */
