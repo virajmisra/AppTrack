@@ -3,8 +3,11 @@ import type { GithubFeedSource } from "./sources";
 import type { NormalizedPosting } from "./postings";
 import { normalizeUrl } from "./postings";
 import {
+  parseSpeedyApplyMarkdown,
+  parseZshahFeed,
   passesCategorizedFilters,
   passesKeywordFilters,
+  passesParsedFilters,
   type SimplifyEntry,
   type VanshEntry,
 } from "./github-feed-entry";
@@ -34,6 +37,13 @@ function normalizeEntry(
 }
 
 function parseFeed(source: GithubFeedSource, body: unknown): NormalizedPosting[] {
+  if (source.schema === "zshah-json" || source.schema === "speedyapply-markdown") {
+    const entries =
+      source.schema === "zshah-json" ? parseZshahFeed(body) : parseSpeedyApplyMarkdown(String(body ?? ""));
+    return entries
+      .filter((entry) => passesParsedFilters(entry, source.requireAllGroups, source.excludeAny))
+      .map((entry) => normalizeEntry(entry, entry));
+  }
   if (source.schema === "categorized") {
     return (body as SimplifyEntry[])
       .filter((entry) => passesCategorizedFilters(entry, source.categories, source.excludeAny))
@@ -51,7 +61,12 @@ export async function fetchGithubFeedPostings(source: GithubFeedSource): Promise
     throw new Error(`GitHub feed fetch failed for "${source.name}": ${res.status} ${res.statusText}`);
   }
 
-  return parseFeed(source, await res.json());
+  return parseFeed(source, await readBody(source, res));
+}
+
+/** The markdown list is text; every other feed is JSON. */
+async function readBody(source: GithubFeedSource, res: Response): Promise<unknown> {
+  return source.schema === "speedyapply-markdown" ? res.text() : res.json();
 }
 
 /** The feed poll's read (`feed-poll.ts`): a conditional GET, so an unchanged feed costs a `304`
@@ -74,5 +89,5 @@ export async function fetchGithubFeedIfChanged(
     throw new Error(`GitHub feed fetch failed for "${source.name}": ${res.status} ${res.statusText}`);
   }
 
-  return { postings: parseFeed(source, await res.json()), etag: res.headers.get("etag") };
+  return { postings: parseFeed(source, await readBody(source, res)), etag: res.headers.get("etag") };
 }

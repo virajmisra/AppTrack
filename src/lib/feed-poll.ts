@@ -2,7 +2,7 @@ import "server-only";
 import { loadSources, type GithubFeedSource } from "./sources";
 import { fetchGithubFeedIfChanged } from "./github-feed";
 import { getSupabaseServerClient } from "./supabase/server";
-import { dedupeByConflictKey, enrichPostingsById, toRow } from "./sync";
+import { enrichPostingsById } from "./sync";
 import { getOwnerViewer } from "./auth";
 import { loadVisiblePostings } from "./visible-postings";
 import { getInterviewFit, loadResearchContext } from "./company-tier";
@@ -11,14 +11,18 @@ import { getTopPick } from "./top-picks";
 import { mapWithConcurrency } from "./concurrency";
 import { fetchAllRows } from "./paginate";
 import {
+  ALERT_TIERS,
   buildNotifications,
   companyTitleKey,
+  isAlertWorthy,
   isJustDropped,
   newIdentityKeys,
   selectAlerts,
   type AlertCandidate,
 } from "./feed-alerts";
 import { isNotifyConfigured, sendNotifications } from "./notify";
+import { emptyWatchState, insertIfAbsent, runWatchPoll, type WatchState, type WatchSummary } from "./watch-poll";
+import { isFreshEvidence, isFullSyncWindow, selectWatchBoards } from "./watch-evidence";
 
 /**
  * The fast path for the GitHub feeds, and the one place new postings are turned into alerts.
@@ -33,9 +37,13 @@ import { isNotifyConfigured, sendNotifications } from "./notify";
  *      NOTHING`, so an existing row is never touched. That is what makes it safe to run alongside
  *      the full sync with no lock — it never deactivates, never moves `last_seen_at`, never
  *      overwrites a column the full sync owns. Removals still wait for the full sync.
- *   3. Every active posting first seen since the last poll — from **any** source, so a new
+ *   3. The **watch poll** (`watch-poll.ts`): the boards of the companies the owner rates
+ *      `ready_now` or `target` are read directly, new postings are inserted the same insert-only
+ *      way, and each one's go-live time is recorded as evidence.
+ *   4. Every active posting first seen since the last poll — from **any** source, so a new
  *      Greenhouse row the full sync just found alerts too — is enriched now, run through the
- *      owner's `loadVisiblePostings`, and notified when `feed-alerts.ts` says it is worth it.
+ *      owner's `loadVisiblePostings`, and notified when `feed-alerts.ts` says it is worth it —
+ *      which now includes evidence that it went live within the last hour.
  *
  * The watermark (`alertedThrough`) only advances once the notifications are out, so a failed send
  * is retried on the next poll rather than lost.
@@ -55,12 +63,16 @@ const FRESH_ENTRY_DAYS = 7;
  * left unenriched is judged on its title, which is what the display layer does with it too. */
 const MAX_ENRICH = 150;
 
-const INSERT_CHUNK_SIZE = 500;
+/** How long one poll may spend on the watch boards. The route's ceiling is 120 seconds and a
+ * changed Simplify feed is a 13 MB download plus enrichment, so the watch gets a bounded share;
+ * boards it does not reach go first next time (`orderByStaleness`). */
+const WATCH_BUDGET_MS = 60_000;
 
 interface FeedPollMeta {
   etags: Record<string, string>;
   /** `first_seen_at` of the newest posting already judged. Null before the first poll. */
   alertedThrough: string | null;
+  watch: WatchState;
 }
 
 export interface FeedPollSummary {
@@ -68,6 +80,10 @@ export interface FeedPollSummary {
   feeds: { source: string; changed: boolean; inserted: number; error?: string }[];
   judged: number;
   alerts: { company: string; title: string; url: string; reason: string }[];
+  /** Postings that cleared every other bar but had no evidence of going live within the hour —
+   * usually feed-only finds. Recorded so a quiet poll can be told apart from a broken one. */
+  quiet: { company: string; title: string; url: string }[];
+  watch?: WatchSummary;
   notified: number;
   /** Why nothing was sent although there were alerts, when that is the case. */
   notifyNote?: string;
@@ -77,7 +93,11 @@ async function readMeta(): Promise<FeedPollMeta> {
   const supabase = getSupabaseServerClient();
   const { data } = await supabase.from("app_meta").select("value").eq("key", META_KEY).maybeSingle();
   const value = (data?.value ?? {}) as Partial<FeedPollMeta>;
-  return { etags: value.etags ?? {}, alertedThrough: value.alertedThrough ?? null };
+  return {
+    etags: value.etags ?? {},
+    alertedThrough: value.alertedThrough ?? null,
+    watch: { ...emptyWatchState(), ...(value.watch ?? {}) },
+  };
 }
 
 async function writeMeta(meta: FeedPollMeta, at: string): Promise<void> {
@@ -94,25 +114,10 @@ async function insertNewFeedRows(
   if (!result.postings) return { changed: false, inserted: 0, etag: result.etag };
 
   const cutoff = Date.now() - FRESH_ENTRY_DAYS * 24 * 60 * 60 * 1000;
-  const fresh = dedupeByConflictKey(
-    result.postings.filter((posting) => !posting.posted_at || new Date(posting.posted_at).getTime() >= cutoff)
+  const fresh = result.postings.filter(
+    (posting) => !posting.posted_at || new Date(posting.posted_at).getTime() >= cutoff
   );
-
-  const supabase = getSupabaseServerClient();
-  const seenAt = new Date().toISOString();
-  let inserted = 0;
-  for (let i = 0; i < fresh.length; i += INSERT_CHUNK_SIZE) {
-    const { data, error } = await supabase
-      .from("postings")
-      .upsert(
-        fresh.slice(i, i + INSERT_CHUNK_SIZE).map((posting) => toRow(posting, seenAt)),
-        { onConflict: "source,company,external_id", ignoreDuplicates: true }
-      )
-      .select("id");
-    if (error) throw new Error(`Insert failed: ${error.message}`);
-    inserted += data?.length ?? 0;
-  }
-
+  const inserted = await insertIfAbsent(fresh, new Date().toISOString());
   return { changed: true, inserted, etag: result.etag };
 }
 
@@ -133,7 +138,33 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
     }
   });
 
-  const summary: FeedPollSummary = { polled_at: polledAt, feeds, judged: 0, alerts: [], notified: 0 };
+  const summary: FeedPollSummary = { polled_at: polledAt, feeds, judged: 0, alerts: [], quiet: [], notified: 0 };
+
+  const owner = await getOwnerViewer();
+  const research = owner ? await loadResearchContext(owner.userId, owner.profile.roleFamilyIds) : null;
+
+  if (!owner || !research) {
+    summary.watch = { watched: 0, checked: 0, failed: 0, deferred: 0, inserted: 0, evidenced: 0, skippedReason: "No owner." };
+  } else if (isFullSyncWindow(new Date(polledAt))) {
+    summary.watch = {
+      watched: 0, checked: 0, failed: 0, deferred: 0, inserted: 0, evidenced: 0,
+      skippedReason: "The four-hourly full sync is walking the boards; stepping aside for it.",
+    };
+  } else {
+    const isTopTier = (company: string) =>
+      ALERT_TIERS.includes(getInterviewFit(company, { tiers: research.tiers, familyIds: research.familyIds }));
+    const watched = await runWatchPoll(
+      {
+        greenhouse: selectWatchBoards(sources.greenhouse, isTopTier),
+        lever: selectWatchBoards(sources.lever, isTopTier),
+        workday: selectWatchBoards(sources.workday, isTopTier),
+      },
+      meta.watch,
+      WATCH_BUDGET_MS
+    );
+    meta.watch = watched.state;
+    summary.watch = watched.summary;
+  }
 
   // The first poll ever starts the clock rather than alerting on the season's whole backlog.
   if (!meta.alertedThrough) {
@@ -174,18 +205,16 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
   // them, so a posting has to be enriched before it can be judged at all.
   await enrichPostingsById(candidates.slice(-MAX_ENRICH).map((row) => row.id)).catch(() => undefined);
 
-  const owner = await getOwnerViewer();
   const newestJudged = candidates[candidates.length - 1].first_seen_at;
-  if (!owner) {
+  if (!owner || !research) {
     summary.notifyNote = "No owner to judge for: OWNER_EMAIL is unset or names no account.";
     await writeMeta({ ...meta, alertedThrough: newestJudged }, polledAt);
     return summary;
   }
 
   const keys = newIdentityKeys(candidates, sinceIso);
-  const [{ postings, hiddenPostingIds, roleFamilyIdsByPosting }, research, topPicks] = await Promise.all([
+  const [{ postings, hiddenPostingIds, roleFamilyIdsByPosting }, topPicks] = await Promise.all([
     loadVisiblePostings(owner.profile, owner.userId),
-    loadResearchContext(owner.userId, owner.profile.roleFamilyIds),
     loadTopPicks(owner.userId),
   ]);
 
@@ -209,6 +238,7 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
           familyIds: familyIds?.length ? familyIds : research.familyIds,
         }),
         topPickRank: getTopPick(posting, topPicks)?.rank ?? null,
+        evidenceAt: meta.watch.evidence[posting.id] ?? null,
       };
     });
 
@@ -217,7 +247,12 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
   const alreadySeen = new Set(
     postings.filter((posting) => new Date(posting.first_seen_at).getTime() <= sinceTs).map(companyTitleKey)
   );
-  const alerts = selectAlerts(alertCandidates, alreadySeen);
+  const now = new Date();
+  const alerts = selectAlerts(alertCandidates, alreadySeen, now);
+  summary.quiet = alertCandidates
+    .filter((candidate) => isAlertWorthy(candidate) && !isFreshEvidence(candidate.evidenceAt, now))
+    .slice(0, 20)
+    .map(({ company, title, url }) => ({ company, title, url }));
   summary.alerts = alerts.map((alert) => ({
     company: alert.company,
     title: alert.title,
@@ -228,7 +263,7 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
   if (alerts.length > 0) {
     if (isNotifyConfigured()) {
       // Throws on a failed publish, which leaves the watermark where it was so the next poll retries.
-      summary.notified = await sendNotifications(buildNotifications(alerts, process.env.APP_URL?.trim() || null));
+      summary.notified = await sendNotifications(buildNotifications(alerts, process.env.APP_URL?.trim() || null, now));
     } else {
       summary.notifyNote = "NTFY_TOPIC is unset, so these alerts were recorded here but not sent.";
     }

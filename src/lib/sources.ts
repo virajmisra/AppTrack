@@ -96,7 +96,20 @@ interface KeywordGithubFeedSource {
   excludeAny: string[];
 }
 
-export type GithubFeedSource = CategorizedGithubFeedSource | KeywordGithubFeedSource;
+/** A list published in some other shape, parsed into the same entry fields and then screened like
+ * a keyword feed. `zshah-json` is zshah101's `data/jobs.json`; `speedyapply-markdown` is
+ * speedyapply's README tables, the only form that list is published in. Both exist for coverage, not
+ * speed: they commit about once a day, so their rows land in the feed but never alert on their own
+ * (`watch-evidence.ts`). */
+interface ParsedGithubFeedSource {
+  name: string;
+  url: string;
+  schema: "zshah-json" | "speedyapply-markdown";
+  requireAllGroups: string[][];
+  excludeAny: string[];
+}
+
+export type GithubFeedSource = CategorizedGithubFeedSource | KeywordGithubFeedSource | ParsedGithubFeedSource;
 
 interface SourcesConfig {
   greenhouse: GreenhouseSource[];

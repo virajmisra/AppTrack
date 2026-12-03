@@ -12,6 +12,8 @@ import {
 } from "./feed-alerts.ts";
 
 const SINCE = "2026-11-18T12:00:00.000Z";
+/** Ten minutes after the default candidate's evidence, so it is inside the alert window. */
+const NOW = new Date("2026-11-18T12:10:00.000Z");
 
 function candidate(overrides: Partial<AlertCandidate> = {}): AlertCandidate {
   return {
@@ -24,6 +26,7 @@ function candidate(overrides: Partial<AlertCandidate> = {}): AlertCandidate {
     firstSeenAt: "2026-11-18T12:05:00.000Z",
     interviewFit: "target",
     topPickRank: null,
+    evidenceAt: "2026-11-18T12:00:00.000Z",
     ...overrides,
   };
 }
@@ -62,7 +65,7 @@ test("alerts rank top picks first, then ready_now, then newest", () => {
     candidate({ id: "ready", title: "C", interviewFit: "ready_now" }),
     candidate({ id: "reach", title: "D", interviewFit: "reach" }),
     candidate({ id: "pick", title: "E", interviewFit: "reach", topPickRank: 2 }),
-  ]);
+  ], new Set(), NOW);
   assert.deepEqual(
     ranked.map((alert) => alert.id),
     ["pick", "ready", "new-target", "old-target"]
@@ -94,11 +97,26 @@ test("the same job from both feeds alerts once", () => {
   const alerts = selectAlerts([
     candidate({ id: "simplify", url: "https://jobs.paccar.com/job/1" }),
     candidate({ id: "vansh", url: "https://go.vansh.nyc/1BQ" }),
-  ]);
+  ], new Set(), NOW);
   assert.equal(alerts.length, 1);
 });
 
 test("a job already visible under another URL before this poll does not alert again", () => {
   const seen = new Set([companyTitleKey({ company: "Acme", title: "Software Engineering  Intern" })]);
-  assert.deepEqual(selectAlerts([candidate()], seen), []);
+  assert.deepEqual(selectAlerts([candidate()], seen, NOW), []);
+});
+
+test("a posting with no evidence of when it went live does not alert", () => {
+  assert.deepEqual(selectAlerts([candidate({ evidenceAt: null, interviewFit: "ready_now" })], new Set(), NOW), []);
+});
+
+test("evidence older than an hour does not alert, however good the company", () => {
+  const stale = candidate({ evidenceAt: "2026-11-18T11:09:00.000Z", topPickRank: 1 });
+  const fresh = candidate({ id: "p2", title: "Other", evidenceAt: "2026-11-18T11:11:00.000Z" });
+  assert.deepEqual(selectAlerts([stale, fresh], new Set(), NOW).map((alert) => alert.id), ["p2"]);
+});
+
+test("the notification says how recently the posting went live", () => {
+  const [notification] = buildNotifications([candidate()], null, NOW);
+  assert.match(notification.message, /Went live within the last 10 min\. Apply now\./);
 });

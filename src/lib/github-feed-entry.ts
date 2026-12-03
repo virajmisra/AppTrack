@@ -80,3 +80,93 @@ export function passesKeywordFilters(
   if (!entry.active) return false;
   return titleMatchesFilters(entry.title, requireAllGroups, excludeAny);
 }
+
+/** The shape both newer feeds are parsed into before screening, matching the fields
+ * `github-feed.ts` normalizes from. */
+export interface ParsedFeedEntry {
+  company_name: string;
+  title: string;
+  url: string;
+  locations?: string[];
+  /** Unix seconds, like the Simplify and vanshb03 `date_posted`. */
+  date_posted?: number;
+  active: boolean;
+}
+
+/** Screens a parsed entry the way a keyword feed is screened. */
+export function passesParsedFilters(entry: ParsedFeedEntry, requireAllGroups: string[][], excludeAny: string[]): boolean {
+  if (!entry.active) return false;
+  return titleMatchesFilters(entry.title, requireAllGroups, excludeAny);
+}
+
+/** zshah101/Automated-List-Of-Summer-2027-and-Fall-2026-Tech-Internships `data/jobs.json`: an
+ * object keyed by the list's own id, closed postings included and flagged `is_open: false`. */
+export interface ZshahEntry {
+  company: string;
+  title: string;
+  url: string;
+  location?: string | null;
+  posted_at?: string | null;
+  is_open?: boolean;
+}
+
+export function parseZshahFeed(body: unknown): ParsedFeedEntry[] {
+  if (!body || typeof body !== "object") return [];
+  return Object.values(body as Record<string, ZshahEntry>).flatMap((entry) => {
+    if (!entry?.company || !entry.title || !entry.url) return [];
+    const postedMs = entry.posted_at ? new Date(entry.posted_at).getTime() : NaN;
+    return [
+      {
+        company_name: entry.company.trim(),
+        title: entry.title.trim(),
+        url: entry.url.trim(),
+        locations: entry.location ? [entry.location.trim()] : undefined,
+        date_posted: Number.isFinite(postedMs) ? Math.floor(postedMs / 1000) : undefined,
+        active: entry.is_open === true,
+      },
+    ];
+  });
+}
+
+function stripTags(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * speedyapply/2027-SWE-College-Jobs `README.md`: the list exists only as markdown tables. Each row
+ * is `| Company | Position | Location | [Salary |] Posting | Age |` — the FAANG+ and Quant tables
+ * carry a salary column and the "Other" table does not — so the link and the age are read from the
+ * end of the row rather than by position from the start. Age is whole days ("3d"), so the date is
+ * only as precise as the day, which is all `posted_at` ever claims for a feed row.
+ *
+ * Every row in the file is an open posting: the list drops closed ones rather than flagging them.
+ */
+export function parseSpeedyApplyMarkdown(markdown: string, now: Date = new Date()): ParsedFeedEntry[] {
+  const entries: ParsedFeedEntry[] = [];
+  for (const line of markdown.split("\n")) {
+    if (!line.startsWith("| <a") && !line.startsWith("| <strong")) continue;
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+    if (cells.length < 5) continue;
+
+    const url = cells[cells.length - 2].match(/href="([^"]+)"/)?.[1];
+    const company = stripTags(cells[0]);
+    const title = stripTags(cells[1]);
+    if (!url || !company || !title) continue;
+
+    const days = cells[cells.length - 1].match(/^(\d+)\s*d$/i);
+    const location = stripTags(cells[2]);
+    entries.push({
+      company_name: company,
+      title,
+      url,
+      locations: location ? [location] : undefined,
+      date_posted: days ? Math.floor((now.getTime() - Number(days[1]) * 86_400_000) / 1000) : undefined,
+      active: true,
+    });
+  }
+  return entries;
+}

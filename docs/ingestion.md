@@ -41,7 +41,52 @@ Each poll does three things:
    already rates its company `ready_now` or `target` for that role family, or a top-picks run already
    picked it (`src/lib/feed-alerts.ts`).
 
-Three rules keep the alerts honest:
+### The watch step, and why an alert needs evidence
+
+An alert is only useful if it arrives before the rest of the applicant pool has seen the posting.
+Measured on 2026-12-02 against Greenhouse's own `first_published`, the Simplify feed listed a
+posting a median of **4.4 hours** after it went live (middle half 3.2–5.8 hours), and only 1 of 29
+within an hour. Polling the feed more often cannot fix that, because the delay is upstream of it.
+
+So each poll also runs the **watch step** (`src/lib/watch-poll.ts`). It reads the boards in
+`sources.json` whose company the owner's research rates `ready_now` or `target` (228 boards on
+2026-12-02), in least-recently-checked order, for at most 60 seconds, eight at a time:
+
+| Provider | Read | Evidence of go-live time |
+| --- | --- | --- |
+| Greenhouse | The listing without descriptions; the full board only when something was published in the last three hours | `first_published`, exact |
+| Lever | The board | `createdAt`, exact |
+| Workday | A search for the recruiting year (`"2027"`, from `watchSearchYears`), at most six pages, keeping what the board dates today or yesterday | The board's previous *complete* check: a posting stored after it was not there at it |
+
+New postings are inserted the same insert-only way as feed rows. The evidence is kept in
+`app_meta.feed_poll.watch.evidence`, keyed by posting id, and pruned after three hours.
+`selectAlerts` then requires evidence **less than an hour old** on top of every other bar. A
+posting without it, including every feed-only find, still lands in the feed and is listed under
+`quiet` in the poll's response, but does not notify.
+
+Limits worth knowing:
+
+- **Only companies with a board in `sources.json` can alert.** 452 of the owner's 679 top-tier
+  companies had none on 2026-12-02 (Microsoft, Amazon, Oracle among them). Adding a board with the
+  `add-source` skill is how a company starts alerting.
+- **Workday titles must carry the year.** "Software Engineering Intern" with no year is not
+  found by the watch; the full sync still ingests it, without an alert.
+- **Boards with more than 120 year-matching results** (Target, Walmart, Merck) are read but never
+  count as complete, because the search is ordered by relevance and a truncated read cannot prove
+  a posting was absent.
+- **The watch steps aside from minute 15 to 30 of every fourth UTC hour**, while the full sync
+  walks the same Workday tenants; Workday rate-limits by caller.
+
+### Coverage-only feeds
+
+`speedyapply` (the README tables of `speedyapply/2027-SWE-College-Jobs`, schema
+`speedyapply-markdown`) and `zshah101` (`data/jobs.json`, schema `zshah-json`) were added on
+2026-12-02 for coverage, not speed: each carried about 30 postings from the previous week that no
+other source had, but each commits about once a day. Their rows are ordinary `github-feed` rows. A
+full sync that fails to fetch any feed now skips the `github-feed` deactivation for that run
+rather than aborting, so one list's outage cannot deactivate the postings only it carried.
+
+### Three rules keep the alerts honest
 
 - **A job already on the feed does not alert.** When Simplify lists a role the Greenhouse board
   had for a week, the deduped survivor is the week-old row, and `isJustDropped` rejects it. The

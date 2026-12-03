@@ -8139,6 +8139,29 @@
         "phd",
         "mba"
       ]
+    },
+    {
+      "name": "T-Mobile",
+      "tenant": "tmobile",
+      "site": "External",
+      "wdNum": 1,
+      "searchText": "internship",
+      "requireAllGroups": [
+        [
+          "intern",
+          "internship",
+          "co-op",
+          "coop"
+        ]
+      ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
     }
   ],
   "avature": [
@@ -8193,6 +8216,34 @@
           "coop"
         ]
       ],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "speedyapply",
+      "url": "https://raw.githubusercontent.com/speedyapply/2027-SWE-College-Jobs/main/README.md",
+      "schema": "speedyapply-markdown",
+      "requireAllGroups": [],
+      "excludeAny": [
+        "senior",
+        "staff",
+        "principal",
+        "lead",
+        "phd",
+        "mba"
+      ]
+    },
+    {
+      "name": "zshah101",
+      "url": "https://raw.githubusercontent.com/zshah101/Automated-List-Of-Summer-2027-and-Fall-2026-Tech-Internships/main/data/jobs.json",
+      "schema": "zshah-json",
+      "requireAllGroups": [],
       "excludeAny": [
         "senior",
         "staff",

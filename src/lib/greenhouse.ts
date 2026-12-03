@@ -53,10 +53,30 @@ export function stripHtml(html: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-export async function fetchGreenhouseJobs(source: GreenhouseSource): Promise<NormalizedPosting[]> {
+/** The board without descriptions: a few kilobytes where `content=true` is often megabytes. The
+ * watch poll (`watch-poll.ts`) reads this every ten minutes to see whether anything was published
+ * recently, and only fetches the full board when something was. */
+export async function fetchGreenhouseListing(
+  source: GreenhouseSource,
+  signal?: AbortSignal
+): Promise<Pick<GreenhouseJob, "id" | "title" | "first_published">[]> {
+  const res = await fetch(
+    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(source.boardToken)}/jobs`,
+    { cache: "no-store", signal }
+  );
+  if (!res.ok) {
+    throw new Error(
+      `Greenhouse listing failed for board "${source.boardToken}" (${source.name}): ${res.status} ${res.statusText}`
+    );
+  }
+  const data = (await res.json()) as GreenhouseBoardResponse;
+  return data.jobs.filter((job) => titleMatchesFilters(job.title, source.requireAllGroups, source.excludeAny));
+}
+
+export async function fetchGreenhouseJobs(source: GreenhouseSource, signal?: AbortSignal): Promise<NormalizedPosting[]> {
   const res = await fetch(
     `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(source.boardToken)}/jobs?content=true`,
-    { cache: "no-store" }
+    { cache: "no-store", signal }
   );
 
   if (!res.ok) {

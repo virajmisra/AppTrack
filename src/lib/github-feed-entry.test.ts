@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  parseSpeedyApplyMarkdown,
+  parseZshahFeed,
   passesCategorizedFilters,
   passesKeywordFilters,
+  passesParsedFilters,
   type SimplifyEntry,
   type VanshEntry,
 } from "./github-feed-entry.ts";
@@ -174,4 +177,51 @@ test("the term group is still required, so a non-internship title is dropped", (
 
 test("an inactive keyword entry is dropped", () => {
   assert.equal(passesKeywordFilters({ ...MECHANICAL, active: false }, [TERM_GROUP], EXCLUDE_KW), false);
+});
+
+// Real rows from speedyapply/2027-SWE-College-Jobs README.md, 2026-12-02. The FAANG+ table has a
+// salary column and the "Other" table does not, which is why the parser reads from the row's end.
+const SPEEDY_MARKDOWN = [
+  "### FAANG+",
+  "| Company | Position | Location | Salary | Posting | Age |",
+  "|---|---|---|---|---|---|",
+  '| <a href="https://www.nvidia.com"><strong>NVIDIA</strong></a> | Compiler Software Engineering Intern - Summer 2027 | Redmond, WA | $62/hr | <a href="https://nvidia.wd5.myworkdayjobs.com/en-US/nvidiaexternalcareersite/job/US-WA-Redmond/Compiler-Software-Engineering-Intern---Summer-2027_JR2028607"><img src="https://i.imgur.com/JpkfjIq.png" alt="Apply" width="70"/></a> | 7d |',
+  "### Other",
+  "| Company | Position | Location | Posting | Age |",
+  "|---|---|---|---|---|",
+  '| <a href="https://www.t-mobile.com"><strong>T-Mobile</strong></a> | Summer 2027 Site Reliability Engineering - Supply Chain Technology Internship | Overland Park, KS | <a href="https://tmobile.wd1.myworkdayjobs.com/External/job/Overland-Park-Kansas/x_REQ1"><img src="https://i.imgur.com/JpkfjIq.png" alt="Apply" width="70"/></a> | 1d |',
+].join("\n");
+
+test("speedyapply rows parse with or without the salary column", () => {
+  const now = new Date("2026-12-02T12:00:00Z");
+  const entries = parseSpeedyApplyMarkdown(SPEEDY_MARKDOWN, now);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].company_name, "NVIDIA");
+  assert.equal(entries[0].title, "Compiler Software Engineering Intern - Summer 2027");
+  assert.equal(entries[0].locations?.[0], "Redmond, WA");
+  assert.match(entries[0].url, /JR2028607$/);
+  assert.equal(entries[0].date_posted, Math.floor(Date.parse("2026-11-25T12:00:00Z") / 1000));
+  assert.equal(entries[1].company_name, "T-Mobile");
+  assert.match(entries[1].url, /REQ1$/);
+  assert.equal(entries[1].date_posted, Math.floor(Date.parse("2026-12-01T12:00:00Z") / 1000));
+});
+
+test("zshah101 entries keep open postings and carry their dates", () => {
+  const entries = parseZshahFeed({
+    "a:1": {
+      company: "Benchling",
+      title: "Software Engineer, Intern (Summer 2027)",
+      url: "https://benchling.com/careers/1",
+      location: "San Francisco, CA",
+      posted_at: "2026-11-24T00:00:00Z",
+      is_open: true,
+    },
+    "a:2": { company: "Amazon", title: "SDE Intern", url: "https://amazon.jobs/2", is_open: false },
+  });
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].active, true);
+  assert.equal(entries[0].date_posted, Date.parse("2026-11-24T00:00:00Z") / 1000);
+  assert.equal(entries[1].active, false);
+  assert.equal(passesParsedFilters(entries[0], [], EXCLUDE_KW), true);
+  assert.equal(passesParsedFilters(entries[1], [], EXCLUDE_KW), false);
 });

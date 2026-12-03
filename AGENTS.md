@@ -98,7 +98,11 @@ Break one of these and nothing fails loudly. Each is the short form of something
     (`apptrack-feed-poll`, migration `0021`, `/api/sync/feeds`): it fetches only the GitHub feeds
     with a conditional GET and writes postings with `ON CONFLICT DO NOTHING`, so it never
     deactivates a row or overwrites one the full sync owns. Keep it insert-only, or it inherits
-    every reason the full sync cannot run often.
+    every reason the full sync cannot run often. The same poll runs the **watch** step
+    (`src/lib/watch-poll.ts`): one cheap read of each board whose company the owner rates
+    `ready_now` or `target`, also insert-only, time-boxed to 60 seconds, and skipped while the full
+    sync's minute-17 window is running. Alerts need the watch's evidence that a posting went live
+    within the hour (`src/lib/watch-evidence.ts`); a feed-only posting never notifies.
 15. **No literal NUL bytes in source.** Write the escape instead, or git and grep treat the whole
     module as binary. `src/lib/research-gaps.ts` is the one place this comes up.
 16. **macOS has a case-insensitive filesystem.** `apptrack` and `AppTrack` resolve to the same

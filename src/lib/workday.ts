@@ -12,6 +12,7 @@ import {
   type WorkdayJobPosting,
   type WorkdayRaw,
 } from "./workday-posting";
+import { isRecentWorkdayPostedOn } from "./watch-evidence";
 
 /** Workday is the third ATS adapter, and it exists because Greenhouse and Lever both skew
  * tech-startup — between them they reach almost none of the manufacturing, retail, logistics and
@@ -98,13 +99,14 @@ function retryDelayMs(res: Response): number {
 async function fetchPage(
   source: WorkdaySource,
   offset: number,
-  appliedFacets: Record<string, string[]> = {}
+  appliedFacets: Record<string, string[]> = {},
+  signal?: AbortSignal
 ): Promise<WorkdaySearchResponse> {
-  const res = await requestPage(source, offset, appliedFacets);
+  const res = await requestPage(source, offset, appliedFacets, signal);
 
   if (res.status >= 500 || res.status === 429) {
     await sleep(retryDelayMs(res));
-    const retry = await requestPage(source, offset, appliedFacets);
+    const retry = await requestPage(source, offset, appliedFacets, signal);
     if (!retry.ok) {
       throw new Error(
         `Workday fetch failed for tenant "${source.tenant}"/"${source.site}" (${source.name}) after one retry: ${retry.status} ${retry.statusText}`
@@ -125,11 +127,13 @@ async function fetchPage(
 async function requestPage(
   source: WorkdaySource,
   offset: number,
-  appliedFacets: Record<string, string[]>
+  appliedFacets: Record<string, string[]>,
+  signal?: AbortSignal
 ): Promise<Response> {
   return fetch(`${workdayCxsBase(coordinatesOf(source))}/jobs`, {
     method: "POST",
     cache: "no-store",
+    signal,
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -179,6 +183,76 @@ export async function fetchWorkdayPostings(source: WorkdaySource): Promise<Norma
   return collected
     .filter((job) => titleMatchesFilters(job.title, source.requireAllGroups, source.excludeAny))
     .map((job) => normalizeWorkdayJob(job, source.name, coordinatesOf(source), now));
+}
+
+/** How many pages one watch check walks per search year. The year search is narrow (most watched
+ * boards answer in one page), and results come back by relevance rather than date, so the cap only
+ * bounds the few boards where a full walk every ten minutes would be the full sync's load all over
+ * again. Measured 2026-12-02: six pages (120 results) completes RTX (95), GlobalFoundries (92),
+ * Nissan (91) and McKesson (84), which four did not; Target (604), Walmart (231) and Merck (208)
+ * stay truncated, so their checks never count as evidence (`complete`). */
+const WATCH_MAX_PAGES = 6;
+
+export interface WorkdayWatchResult {
+  /** Title-screened postings the board itself dates today or yesterday. */
+  postings: NormalizedPosting[];
+  /** The board's US country facet, discovered on the first check and cached by the caller so later
+   * checks are one request rather than two. Null when the board has none. */
+  usFacet: { parameter: string; id: string } | null;
+  /** False when a search had more results than the page cap let this check read. Results come by
+   * relevance, so a truncated check proves nothing about what was absent, and the caller must not
+   * use it as the "it was not there yet" half of a Workday sighting. */
+  complete: boolean;
+}
+
+/**
+ * One watch-poll check of a Workday board (`watch-poll.ts`): search for the recruiting year rather
+ * than "intern", and keep only what the board dates today or yesterday.
+ *
+ * `usFacet` undefined means "not discovered yet": the first response doubles as the facet probe,
+ * exactly as in `fetchWorkdayPostings`. Honors `source.usOnly`.
+ */
+export async function fetchWorkdayWatch(
+  source: WorkdaySource,
+  years: readonly string[],
+  usFacet: { parameter: string; id: string } | null | undefined,
+  signal?: AbortSignal
+): Promise<WorkdayWatchResult> {
+  const now = new Date();
+  const collected: WorkdayJobPosting[] = [];
+  let facet = usFacet;
+  let complete = true;
+
+  for (const year of years) {
+    const searched: WorkdaySource = { ...source, searchText: year };
+    const applied = () => (source.usOnly !== false && facet ? { [facet.parameter]: [facet.id] } : {});
+
+    let first = await fetchPage(searched, 0, applied(), signal);
+    if (facet === undefined) {
+      facet = source.usOnly !== false ? findUsCountryFacet(first.facets) : null;
+      if (facet) first = await fetchPage(searched, 0, applied(), signal);
+    }
+    collected.push(...(first.jobPostings ?? []));
+
+    const totalPages = Math.ceil((first.total ?? 0) / PAGE_SIZE);
+    if (totalPages > WATCH_MAX_PAGES) complete = false;
+    const pages = Math.min(totalPages, WATCH_MAX_PAGES);
+    for (let page = 1; page < pages; page++) {
+      const next = await fetchPage(searched, page * PAGE_SIZE, applied(), signal);
+      const postings = next.jobPostings ?? [];
+      if (postings.length === 0) break;
+      collected.push(...postings);
+    }
+  }
+
+  return {
+    postings: collected
+      .filter((job) => isRecentWorkdayPostedOn(job.postedOn))
+      .filter((job) => titleMatchesFilters(job.title, source.requireAllGroups, source.excludeAny))
+      .map((job) => normalizeWorkdayJob(job, source.name, coordinatesOf(source), now)),
+    usFacet: facet ?? null,
+    complete,
+  };
 }
 
 /** Reads a stored Workday posting's description from the detail endpoint.

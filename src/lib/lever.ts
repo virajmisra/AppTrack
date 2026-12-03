@@ -21,10 +21,10 @@ interface LeverPosting {
   additionalPlain?: string;
 }
 
-export async function fetchLeverPostings(source: LeverSource): Promise<NormalizedPosting[]> {
+export async function fetchLeverPostings(source: LeverSource, signal?: AbortSignal): Promise<NormalizedPosting[]> {
   const res = await fetch(
     `https://api.lever.co/v0/postings/${encodeURIComponent(source.boardToken)}?mode=json`,
-    { cache: "no-store" }
+    { cache: "no-store", signal }
   );
 
   if (!res.ok) {

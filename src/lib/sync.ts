@@ -417,9 +417,25 @@ export async function runSync(): Promise<SyncSummary> {
   // GitHub feeds: companies are dynamic (thousands of them), so fetch+filter every configured
   // feed, upsert the combined set, then deactivate any source='github-feed' row not refreshed
   // in this run.
+  // A feed that fails is recorded and skipped rather than aborting the run, the same rule
+  // `syncBoard` applies to a board. Deactivation below is one statement across every feed's rows,
+  // so it is skipped entirely when any feed failed: otherwise one list's outage would deactivate
+  // every posting only that list carried.
+  const feedFailures: SourceSyncResult[] = [];
   const githubPostingsRaw = (
-    await mapWithConcurrency(sources.githubFeeds, BOARD_CONCURRENCY, (source) => fetchGithubFeedPostings(source))
+    await mapWithConcurrency(sources.githubFeeds, BOARD_CONCURRENCY, async (source) => {
+      try {
+        return await fetchGithubFeedPostings(source);
+      } catch (error) {
+        if (isNextControlFlowError(error)) throw error;
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`[sync] github-feed:${source.name} failed: ${message}`);
+        feedFailures.push({ source: `github-feed:${source.name}`, fetched: 0, deactivated: 0, error: message });
+        return [];
+      }
+    })
   ).flat();
+  results.push(...feedFailures);
   const githubPostings = dedupeByConflictKey(githubPostingsRaw);
 
   for (const batch of chunk(githubPostings, UPSERT_CHUNK_SIZE)) {
@@ -434,13 +450,16 @@ export async function runSync(): Promise<SyncSummary> {
     }
   }
 
-  const { data: githubDeactivated, error: githubDeactivateError } = await supabase
-    .from("postings")
-    .update({ is_active: false })
-    .eq("source", "github-feed")
-    .eq("is_active", true)
-    .lt("last_seen_at", syncStartedAt)
-    .select("id");
+  const { data: githubDeactivated, error: githubDeactivateError } =
+    feedFailures.length > 0
+      ? { data: [], error: null }
+      : await supabase
+          .from("postings")
+          .update({ is_active: false })
+          .eq("source", "github-feed")
+          .eq("is_active", true)
+          .lt("last_seen_at", syncStartedAt)
+          .select("id");
 
   if (githubDeactivateError) {
     throw new Error(`Deactivation failed for github-feed: ${githubDeactivateError.message}`);

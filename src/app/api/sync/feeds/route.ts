@@ -9,9 +9,10 @@ import { isAuthorizedSync } from "@/lib/api-auth";
  * full sync and not a substitute for it — it only inserts new feed rows, so it is safe to overlap
  * with a running `runSync` (see the note on invariant 14 in AGENTS.md).
  *
- * Usually a pair of `304`s and an empty candidate read, well under a second. A changed feed is a
- * 13 MB download plus enrichment of the handful of new rows, which is why the ceiling is above the
- * default. */
+ * The feed half is usually a handful of `304`s. The watch step (`src/lib/watch-poll.ts`) reads the
+ * owner's top-tier boards and is capped at 60 seconds of this budget; the first full run took 49
+ * seconds end to end. A changed Simplify feed is a 13 MB download plus enrichment of the handful of
+ * new rows, which is why the ceiling is above the default. */
 export const maxDuration = 120;
 
 async function handle(request: Request) {

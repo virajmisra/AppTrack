@@ -10,9 +10,15 @@
  * already rates its company `ready_now` or `target` for that role family, or a top-picks run has
  * already picked it. A posting from a company nobody has rated stays quiet: that is a research gap
  * for the hourly check to fill, not something worth a phone buzz.
+ *
+ * On top of that bar, a posting alerts only with **evidence it went live within the last hour**
+ * (`evidenceAt`, recorded by the watch poll — see `watch-evidence.ts`). The point of an alert is to
+ * apply before everybody else, and a posting first learned of through a GitHub feed is a median of
+ * four hours old by then. Those postings still land in the feed; they just do not buzz.
  */
 import { jobIdentityKey } from "./postings.ts";
 import { normalizeCompanyName } from "./company-name.ts";
+import { describeAge, isFreshEvidence } from "./watch-evidence.ts";
 import type { InterviewFit } from "@/types/database";
 
 /** The tiers worth a notification. `reach` and `unrated` are left out on purpose — a reach is not
@@ -35,6 +41,9 @@ export interface AlertCandidate {
   interviewFit: InterviewFit;
   /** Set when a top-picks run already picked this posting. */
   topPickRank: number | null;
+  /** The latest time the posting is known to have gone live after, from the watch poll. Null when
+   * nothing dates it closely — every feed-only posting — and then it does not alert. */
+  evidenceAt: string | null;
 }
 
 export interface PostingNotification {
@@ -95,14 +104,19 @@ export function companyTitleKey(posting: { company: string; title: string }): st
 }
 
 /**
- * The alert-worthy candidates, best first: picked postings by rank, then `ready_now` before
+ * The alert-worthy candidates with fresh evidence, best first: picked postings by rank, then `ready_now` before
  * `target`, then the newest. One alert per company and title, and none for a company and title
  * already in `alreadySeen` — the keys of visible postings first seen before this poll, so the
  * second feed picking up a job the first listed an hour ago does not buzz again.
  */
-export function selectAlerts(candidates: AlertCandidate[], alreadySeen: Set<string> = new Set()): AlertCandidate[] {
+export function selectAlerts(
+  candidates: AlertCandidate[],
+  alreadySeen: Set<string> = new Set(),
+  now: Date = new Date()
+): AlertCandidate[] {
   const seen = new Set(alreadySeen);
-  return rankAlerts(candidates.filter(isAlertWorthy)).filter((candidate) => {
+  const eligible = candidates.filter((candidate) => isAlertWorthy(candidate) && isFreshEvidence(candidate.evidenceAt, now));
+  return rankAlerts(eligible).filter((candidate) => {
     const key = companyTitleKey(candidate);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -135,13 +149,19 @@ function describe(candidate: AlertCandidate): string {
  * the application page — the point is to apply early, so the tap should land where the applying
  * happens. Past that, one summary covers the lot and taps through to the Postings tab.
  */
-export function buildNotifications(alerts: AlertCandidate[], appUrl: string | null): PostingNotification[] {
+export function buildNotifications(
+  alerts: AlertCandidate[],
+  appUrl: string | null,
+  now: Date = new Date()
+): PostingNotification[] {
   if (alerts.length === 0) return [];
 
   if (alerts.length <= MAX_INDIVIDUAL_ALERTS) {
     return alerts.map((alert) => ({
       title: `New: ${alert.company} — ${alert.title}`.slice(0, 250),
-      message: `${describe(alert)}\nJust dropped. Apply early.`,
+      message: `${describe(alert)}\n${
+        alert.evidenceAt ? `Went live within the last ${describeAge(alert.evidenceAt, now)}.` : "Just dropped."
+      } Apply now.`,
       click: alert.url,
       priority: alert.topPickRank !== null || alert.interviewFit === "ready_now" ? 5 : 4,
       tags: ["briefcase"],
