@@ -27,8 +27,8 @@ what each script is for and when it has to be run, is in `docs/commands.md`.
 
 Required env vars live in `.env.local`; see `.env.local.example` and `DEPLOYING.md`.
 
-Project skills are in `.claude/skills/`: `hourly-check`, `add-source`, `stage-application`,
-`top-picks`, `drain-research`, `neetcode`. Each `SKILL.md` carries its own description and procedure.
+Project skills are in `.claude/skills/`: `hourly-check`, `add-source`, `top-picks` and
+`drain-research`. Each `SKILL.md` carries its own description and procedure.
 
 ## The pipeline in one paragraph
 
@@ -121,10 +121,8 @@ Break one of these and nothing fails loudly. Each is the short form of something
 | `docs/enrichment.md` | The eligibility gate, pay extraction, and the three stored signals |
 | `docs/display.md` | `loadVisiblePostings`, role families, work location, Postings tab rendering |
 | `docs/applications.md` | The tracker, what you owe, stages, and email reconciliation |
-| `docs/today.md` | The owner-only `/today` page and the `PUT /api/digest` contract the morning run writes to |
 | `docs/research.md` | Shared research, per-user tiers, top picks, shortlist, and the paste-in handoffs |
 | `docs/accounts.md` | Single-user versus multi-user, RLS, invites, API tokens |
 | `docs/performance.md` | Scheduling, concurrency, paging, column narrowing, indexes, the recency window |
 
-`README.md` is the overview, `DEPLOYING.md` covers env vars and hosting, and `ROLLOUT.md` is the
-work plan.
+`README.md` is the overview and `DEPLOYING.md` covers env vars and hosting.

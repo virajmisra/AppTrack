@@ -14,10 +14,12 @@ allowlist first, and step 5 depends on every step before it.
 
 ## Which AppTrack this talks to
 
-Every command below uses `$APPTRACK`, which is the deployment by default:
+Every command below uses `$APPTRACK`, which is the deployment named by `APPTRACK_URL` in `.env.local`
+by default:
 
 ```bash
-APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
+APPTRACK="${APPTRACK_URL:-$(sed -n 's/^APPTRACK_URL=//p' .env.local 2>/dev/null)}"
+: "${APPTRACK:?set APPTRACK_URL in .env.local to the deployment origin}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```

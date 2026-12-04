@@ -26,7 +26,8 @@ tokens do not work: of ~50 Lever candidates probed, only 4 had the public v0 API
 Every command below uses `$APPTRACK`, which is the deployment by default:
 
 ```bash
-APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
+APPTRACK="${APPTRACK_URL:-$(sed -n 's/^APPTRACK_URL=//p' .env.local 2>/dev/null)}"
+: "${APPTRACK:?set APPTRACK_URL in .env.local to the deployment origin}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```

@@ -196,7 +196,6 @@ a new account falls back to until it forms its own; a user's own row always wins
 is entirely personal and has no baseline at all — picks name the candidate's own resume gaps against
 named companies.
 
-**Never shared, and never uploaded.** `applicant-profile.json` and `applicant-credentials.json` stay
-on each person's own machine. The credentials file holds plaintext ATS passwords and has no business
-in a shared database, which is why the `stage-application` skill remains a local, Claude-Code-only
-workflow.
+**Never shared, and never uploaded.** `applicant-profile.json` stays on each person's own machine.
+It points at their resume, which the `top-picks` skill reads locally on every run, and a resume
+has no business in a shared database.

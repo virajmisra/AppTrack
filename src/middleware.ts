@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { OWNER_API_PATHS } from "@/lib/owner-extensions";
 
 /** Refreshes the Supabase session on every request and gates the app behind sign-in.
  *
@@ -44,16 +45,13 @@ const SELF_AUTHENTICATING_ROUTES = [
   "/api/sync",
   "/api/shortlist",
   "/api/applications/reconcile",
-  // The morning digest (docs/today.md). Called from a signed-in tab, so the cookie normally gets
-  // it through anyway; listed so a bearer-token caller reaches the handler too.
-  "/api/digest",
-  // The NeetCode tracker on /today (docs/today.md), written by the `neetcode` skill.
-  "/api/practice",
   // Covers `/api/research/gaps` too: the check below matches a prefix as well as an exact path,
   // and every route under `/api/research` authenticates through `getApiViewer`. Verified with a
   // real bearer token rather than assumed, because that is the only way this trap shows up.
   "/api/research",
   "/api/top-picks",
+  // Owner-only routes declare themselves in `owner-extensions.ts`.
+  ...OWNER_API_PATHS,
 ];
 
 function isSelfAuthenticating(pathname: string): boolean {

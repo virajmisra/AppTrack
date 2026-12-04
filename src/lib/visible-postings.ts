@@ -84,8 +84,8 @@ export function postedTimestamp(posting: Pick<Posting, "posted_at" | "first_seen
  * `/api/shortlist` hands the same set to a Claude session for ranking, `/research/contribute` reads
  * it for the gap list, and `/api/research/gaps` does the same for a discipline that is nobody's
  * profile. Two hand-written copies of this chain would drift, and a filter silently missing from
- * one copy is exactly how a queue ends up full of postings the user can't take (see the
- * `stage-application` skill's note on the location filter).
+ * one copy is exactly how a queue ends up full of postings the user can't take — an early
+ * application queue kept every Toronto and Montreal posting that way.
  *
  * `windowDays` narrows the 30-day recency window (`MAX_POSTING_AGE_DAYS`) rather than replacing
  * it — clamped into `[1, MAX_POSTING_AGE_DAYS]`, so a caller cannot widen past the fixed bound by

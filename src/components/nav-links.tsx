@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { OWNER_NAV_LINKS } from "@/lib/owner-extensions";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -11,14 +12,12 @@ const LINKS = [
   { href: "/account", label: "Account" },
 ];
 
-/** Owner-only, and first: the morning digest is where the owner's day starts (docs/today.md). */
-const TODAY_LINK = { href: "/today", label: "Today" };
-
 /** `isOwner` comes from the server `Nav`, which is the only place that can resolve the viewer;
  * this island just decides which pill is active. */
 export function NavLinks({ isOwner = false }: { isOwner?: boolean }) {
   const pathname = usePathname();
-  const links = isOwner ? [TODAY_LINK, ...LINKS] : LINKS;
+  // Owner-only pills go first: they are where the owner's day starts (`owner-extensions.ts`).
+  const links = isOwner ? [...OWNER_NAV_LINKS, ...LINKS] : LINKS;
 
   return (
     <>

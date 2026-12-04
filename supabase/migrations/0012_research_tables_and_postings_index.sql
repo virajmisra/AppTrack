@@ -68,7 +68,7 @@ create table if not exists company_research (
   sources        text[] not null default '{}',
   researched_at  date,
 
-  -- Who contributed it, once users can fill research gaps themselves (ROLLOUT task 3). Null for
+  -- Who contributed it, once users can fill research gaps themselves. Null for
   -- everything imported from the tier file, and for anything written by a Claude Code session
   -- acting with the service role. ON DELETE SET NULL: research outlives the account that wrote it,
   -- because the pool is shared and deleting a user must not delete everyone else’s view.

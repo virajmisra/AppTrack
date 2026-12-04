@@ -47,7 +47,7 @@ $$;
 -- 2. Stop one signed-in user reading another’s reconcile watermark
 -- ---------------------------------------------------------------------------
 --
--- ROLLOUT task 6. Migration 0009 gave app_meta `for select to authenticated using (true)`, which
+-- Migration 0009 gave app_meta `for select to authenticated using (true)`, which
 -- was right when the table held one global key and wrong as soon as it held a per-user one.
 -- `last_application_reconcile_at:<user id>` records how far through somebody’s inbox the
 -- reconciliation has read, so what leaks is a timestamp plus the fact that a given account

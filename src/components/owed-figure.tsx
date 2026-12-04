@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 
 /**
  * The left-hand ledger figure ("27d / asked", "Tue / due") shared by the Applications page's
- * "You owe" strip and /today, so the two can never style the same debt differently.
+ * "You owe" strip and any owner page that lists the same debts, so the two can never style the
+ * same debt differently.
  *
  * No `"use client"` and no hooks: it renders inside the client `ActionNeeded` island and inside
- * the server-rendered Today page alike.
+ * a server-rendered page alike.
  */
 
 /** Colour of the ledger figure. Orange only ever means "you owe this and it is late or ageing";

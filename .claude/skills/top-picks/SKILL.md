@@ -9,14 +9,13 @@ Answers "what should I apply to next?" with **five specific postings** — not f
 the abstract, and not a re-sorted dump of the feed. The user should be able to read the answer and
 start applying, so every pick names the role, the link, and the concrete reason it is a match.
 
-The natural next step after this skill is `stage-application`, which drives the actual form.
-
 ## Which AppTrack this talks to
 
 Every command below uses `$APPTRACK`, which is the deployment by default:
 
 ```bash
-APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
+APPTRACK="${APPTRACK_URL:-$(sed -n 's/^APPTRACK_URL=//p' .env.local 2>/dev/null)}"
+: "${APPTRACK:?set APPTRACK_URL in .env.local to the deployment origin}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```
@@ -243,8 +242,8 @@ posting is, and the URL. Then:
 - **what the interview loop consists of**, or that it isn't documented
 - **one line on why it can't wait**, if there is a genuine reason
 
-Close by offering to stage the top picks with `stage-application`. That skill lists postings for
-approval before touching a form — never start staging off the back of this list alone.
+Close by asking which picks the user wants to act on. Never start applying off the back of this
+list alone.
 
 ## After the user decides
 

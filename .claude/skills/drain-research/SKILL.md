@@ -17,7 +17,7 @@ Both were decided deliberately on 2026-09-15. Do not relitigate them without say
 **This routine never writes a tier.** Ready now / Target / Reach is a judgement about one person's
 preparation against one loop, and a scheduled job is not a person. The consequence is accepted: the
 routine alone can never light up anybody's Opportunity column. Ratings come from the per-user tier
-judgement in `ROLLOUT.md` task 10, which reads the research this routine publishes. That is why step
+judgement, which reads the research this routine publishes. That is why step
 6 reports which pairs became ratable: research a user cannot see as a tier has not finished its job.
 
 **The `general` layer is drained before anything role-specific.** One company-level record serves
@@ -39,7 +39,8 @@ applied to is still one you need researched.
 ## Which AppTrack this talks to
 
 ```bash
-APPTRACK="${APPTRACK_URL:-https://apptrack.example.com}"
+APPTRACK="${APPTRACK_URL:-$(sed -n 's/^APPTRACK_URL=//p' .env.local 2>/dev/null)}"
+: "${APPTRACK:?set APPTRACK_URL in .env.local to the deployment origin}"
 AUTH=()
 [ -n "${APPTRACK_TOKEN:-}" ] && AUTH=(-H "Authorization: Bearer $APPTRACK_TOKEN")
 ```

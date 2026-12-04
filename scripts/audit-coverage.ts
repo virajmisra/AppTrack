@@ -1,6 +1,6 @@
 /** Reports what each role family's feed actually contains, and how much of it is researched.
  *
- * This reproduces the coverage table in `ROLLOUT.md` from the live database, so the effect of
+ * This reproduces the per-family coverage table from the live database, so the effect of
  * widening ingestion can be measured rather than estimated. It runs the same display-layer chain
  * as `loadVisiblePostings()` — eligibility, dedupe, the target-company allowlist, the role-family
  * check, the US-work-authorization rule and the 30-day recency window — but one family at a time,

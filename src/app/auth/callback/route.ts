@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseUserClient, getSupabaseServiceClient } from "@/lib/supabase/server";
 import { isInvited, isOwner } from "@/lib/auth";
+import { OWNER_HOME } from "@/lib/owner-extensions";
 
 /** Completes a Google sign-in and enforces the invite allowlist.
  *
@@ -50,11 +51,11 @@ export async function GET(request: NextRequest) {
   // `next` comes from the query string, so it is attacker-controllable. Only same-origin relative
   // paths are honoured — an absolute URL here would turn sign-in into an open redirect.
   //
-  // With no `next`, the owner lands on /today (docs/today.md) and everyone else on the Postings
-  // feed, as before. A bare `/` counts as no `next`: the middleware stamps `next=<pathname>` on
-  // every redirect to /login, so opening the root URL signed out always arrives here with `next=/`
-  // and the owner would otherwise never land on /today. Any deeper path is honoured as asked.
-  const fallback = isOwner(email) ? "/today" : "/";
+  // With no `next`, the owner lands on their home (`OWNER_HOME`, when there is one) and everyone
+  // else on the Postings feed. A bare `/` counts as no `next`: the middleware stamps
+  // `next=<pathname>` on every redirect to /login, so opening the root URL signed out always
+  // arrives here with `next=/` and the owner would otherwise never land on their home. Any deeper path is honoured as asked.
+  const fallback = (isOwner(email) && OWNER_HOME) || "/";
   const wanted = next && next !== "/" && next.startsWith("/") && !next.startsWith("//") ? next : null;
   const destination = wanted ?? fallback;
   return NextResponse.redirect(`${origin}${destination}`);

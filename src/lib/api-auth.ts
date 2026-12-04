@@ -71,7 +71,7 @@ async function viewerFromToken(token: string): Promise<Viewer | null> {
   // Resolved here rather than by each owner-only route looking the user up for itself: this is
   // the seam (invariant 9), and a route-level lookup would be one more place to forget. It used to
   // hard-code `isOwner: false`, harmless while nothing read the flag, but it would have made
-  // `/api/digest` reject the owner's own bearer token. One admin lookup per token request; a
+  // an owner-only route reject the owner's own bearer token. One admin lookup per token request; a
   // failure leaves the email null, which fails closed — not the owner.
   const email = await supabase.auth.admin
     .getUserById(data.user_id)
