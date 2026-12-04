@@ -1,7 +1,6 @@
 # AppTrack
 
-A job board for you and a few people you invite. It collects internship postings from company
-job boards, narrows them to the ones each person could actually get, and tracks the applications.
+A job board/tracker for invited users, drawing from multiple sources.
 
 ## What it does
 
@@ -50,11 +49,6 @@ Three files are meant to be edited by hand as gaps show up:
 How demanding each company's interview loop is lives in the database rather than in a file, because
 it is shared between users and keyed by role family — see `/research` in the app, and
 `supabase/migrations/0012_research_by_role_family.sql` for the shape.
-
-## Hosting it for other people
-
-[`DEPLOYING.md`](DEPLOYING.md) covers turning on accounts: migrations, Google sign-in, the invite
-allowlist, the sync cron, and what is still shared between users.
 
 ## Architecture
 
