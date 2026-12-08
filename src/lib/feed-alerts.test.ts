@@ -11,6 +11,7 @@ import {
   selectAlerts,
   type AlertCandidate,
 } from "./feed-alerts.ts";
+import { earliestSeenByIdentity } from "./postings.ts";
 
 const SINCE = "2026-11-18T12:00:00.000Z";
 /** Ten minutes after the default candidate's evidence, so it is inside the alert window. */
@@ -52,6 +53,35 @@ test("a new feed row whose job was already visible via an older ATS row does not
   assert.equal(isJustDropped({ url: "https://boards.greenhouse.io/acme/jobs/1", first_seen_at: "2026-11-11T00:00:00Z" }, keys, SINCE), false);
   // The same job seen for the first time just now does.
   assert.equal(isJustDropped({ url: "https://boards.greenhouse.io/acme/jobs/1", first_seen_at: "2026-11-18T12:05:00Z" }, keys, SINCE), true);
+});
+
+test("a new row for a job another row carried before the watermark does not alert, whichever row survives dedupe", () => {
+  // A resolved vanshb03 shortlink landing on the Shure job Simplify listed two weeks earlier. Both
+  // are feed rows, so the newer one can be the deduped survivor; it must still not alert.
+  const resolved = "https://careersus-shure.icims.com/jobs/4966/artificial-intelligence-%28ai%29-engineering-intern/job";
+  const newRow = { url: resolved, first_seen_at: "2026-11-18T12:05:00Z" };
+  const keys = newIdentityKeys([newRow], SINCE);
+  const earliest = earliestSeenByIdentity([
+    newRow,
+    { url: "https://careersus-shure.icims.com/jobs/4966/job?mobile=true&needsRedirect=false", first_seen_at: "2026-11-04T09:00:00Z" },
+  ]);
+  assert.equal(isJustDropped(newRow, keys, SINCE, earliest), false);
+
+  // A genuinely new job still alerts, with or without the map.
+  const fresh = { url: "https://careersus-shure.icims.com/jobs/5001/new-intern/job", first_seen_at: "2026-11-18T12:05:00Z" };
+  const freshKeys = newIdentityKeys([fresh], SINCE);
+  assert.equal(isJustDropped(fresh, freshKeys, SINCE, earliestSeenByIdentity([fresh])), true);
+  assert.equal(isJustDropped(fresh, freshKeys, SINCE), true);
+});
+
+test("both alert kinds survive for a genuinely new posting", () => {
+  const fresh = candidate({ id: "fresh", title: "Fresh role" });
+  const late = candidate({ id: "late", title: "Late role", evidenceAt: null });
+  const notifications = buildNotifications(selectAlerts([fresh, late], new Set(), NOW), null, NOW);
+  assert.deepEqual(
+    notifications.map((n) => n.title.split(":")[0]),
+    ["Live now", "Late alert"]
+  );
 });
 
 test("rows first seen before the watermark contribute no keys", () => {

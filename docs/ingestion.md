@@ -14,9 +14,68 @@ Workday is also the one place ingestion narrows on work authorization, via the b
 
 **Avature** (`src/lib/avature.ts`, plus the pure `src/lib/avature-posting.ts`) is the fourth ATS adapter, and it exists because a class of large consumer and retail employers is on it and reachable by none of the other three. It was written after a real L'Oréal internship was posted and the tracker never saw it: the company was on no board this repo could read. A portal is addressed by a careers hostname and a portal path (`careers.loreal.com` + `en_US/jobs`) rather than by a board token, because there is no central Avature registry — each employer serves its own portal from its own domain. Its listing endpoint, `SearchJobsAJAXJSON`, answers a bare JSON array with **no total and no page count**, so the end of a board is inferred from a short page rather than read off a counter; a second guard stops the walk when a page adds no new ids, because a portal that ignored `jobOffset` would otherwise serve page one for the whole `MAX_PAGES` budget. The response is parsed **whole rather than from its first `[`**, which matters more than it sounds: a portal that does not expose this endpoint still answers `200`, with an ordinary landing page whose inline script happens to open `var EU = [];`, and a first-bracket heuristic reads that as a healthy board with no matching postings — a silent zero indistinguishable from the real thing. Parsing the whole body turns it into the error it is. Its `postedDate` is a **real calendar date** ("14-Aug-2026"), unlike Workday's relative prose, so `parseAvaturePostedDate` reads the same value on every sync; it anchors at UTC midnight, since the portal names no time or zone, and rejects an impossible day rather than letting `Date.UTC` roll it silently forward. The country facet **cannot be discovered** the way Workday's can — the response carries no facet block — so it is configured per source as an opaque `filters` map copied off the portal's own filtered URL (`{"3_110_3": "18076"}` is one portal's "country is the United States").
 
-Two Avature details are worth knowing before touching the adapter. The posting URL has to carry its id **in the path** (`/JobDetail/{slug}/{id}`), not in the query string: the portal answers `?jobId=` equally well, but `normalizeUrl` strips query strings before `jobIdentityKey` hashes them, so every posting on the board would collapse to one identity key and `dedupePostings` would keep exactly one of them. The slug is derived from the title by replacing runs of non-alphanumerics with a hyphen — checked against ten real posting URLs — and is cosmetic to the portal, which resolves a wrong slug to the same posting. And the description is read from the **`itemprop="description"` container**, not from the whole page: `fetchDescriptionText`'s generic strip would include the portal's navigation menu, which names every discipline the employer hires for ("IT & Systems", "Digital", "Finance", "Research & Innovation", "Supply Chain"), and `matchingRoleFamilyIds` reads whatever it is handed — so every posting on the board would match nearly every role family. Anchoring on the container takes a page from 9,708 characters of mostly chrome to 6,841 of posting, and the real postings then separate correctly: the IT internship matches `software`, the manufacturing one `mechanical`, the finance one `business`.
+Two Avature details are worth knowing before touching the adapter. The posting URL carries its id **in the path** (`/JobDetail/{slug}/{id}`), not in the query string: the portal answers `?jobId=` equally well, but when the adapter was written `jobIdentityKey` dropped query strings outright, so every posting on the board would have collapsed to one identity key and `dedupePostings` would have kept exactly one of them. `jobIdentityKey` now keeps an allowlist of job-id params (see "Shortlinks and job identity" below), `jobId` among them, but the path form depends on no such list. The slug is derived from the title by replacing runs of non-alphanumerics with a hyphen — checked against ten real posting URLs — and is cosmetic to the portal, which resolves a wrong slug to the same posting. And the description is read from the **`itemprop="description"` container**, not from the whole page: `fetchDescriptionText`'s generic strip would include the portal's navigation menu, which names every discipline the employer hires for ("IT & Systems", "Digital", "Finance", "Research & Innovation", "Supply Chain"), and `matchingRoleFamilyIds` reads whatever it is handed — so every posting on the board would match nearly every role family. Anchoring on the container takes a page from 9,708 characters of mostly chrome to 6,841 of posting, and the real postings then separate correctly: the IT internship matches `software`, the manufacturing one `mechanical`, the finance one `business`.
 
 These portals sit behind **Cloudflare Bot Management**, which is the one genuinely awkward thing about the adapter, and the two endpoints behave in opposite ways. A challenged request is answered `403` with `cf-mitigated: challenge` and a "Just a moment..." interstitial, which is a JavaScript proof-of-work; nothing here tries to satisfy it. Measured by running twelve requests four times each, interleaved so the time of the run could not explain the result: on the **JSON listing endpoint** carrying a cookie jar was challenged 1 time in 48 against 11 cold, while on the **HTML detail pages** the jar was challenged 25 times in 48 against 5 cold. So a board walk keeps a jar — ordinary HTTP client behaviour, and the reason page one is fetched before the rest — and each detail read is deliberately cold. A challenge surviving one retry fails the board, which `syncBoard` records and skips without deactivating, so a challenged sync costs a refresh rather than an employer's postings. `fetchAvatureDescription` **throws** on a persistent challenge rather than returning null, and that distinction is load-bearing: null is written to the row as a settled "this posting has no description", and because an enriched row is never revisited it would cost that posting its pay, its eligibility signals and its role families permanently. Throwing lands in `enrichEligibility`'s catch, which leaves `eligibility_checked_at` unset so the row is simply tried again next sync.
+
+## Shortlinks and job identity
+
+Since about 2026-10-25 the vanshb03 feed ships every job's `url` as an opaque shortlink,
+`https://go.vansh.nyc/<code>`, which answers with one `302` to the real posting. Duplicate removal
+(`dedupePostings`) and the already-applied filter (`applicationMatchesPosting`) both identify a job
+by `jobIdentityKey(url)`, and a shortlink shares a key with nothing. Measured on 2026-12-07, 2,621 of
+12,899 active postings were shortlink rows, 1,379 of them second copies of a job already on the
+feed under its real URL, and an application logged against one copy of a job did not hide the
+other, so jobs already applied to came back into the feed.
+
+Ingestion now resolves the link and stores the destination as `postings.url`:
+
+- **`external_id` stays the shortlink.** It is the row's identity (`normalizeUrl` of the feed's
+  URL), and re-keying it would deactivate every existing row and re-insert it with a new
+  `first_seen_at`.
+- **Only the shortener is asked.** `resolveShortlink` (`src/lib/shortlinks.ts`, pure and tested)
+  reads the `Location` header with `redirect: "manual"` and never follows a redirect onto the
+  employer's site. Eight requests at a time, five seconds each.
+- **A link is resolved once.** `resolveFeedShortlinks` (`src/lib/feed-shortlinks.ts`) first reads
+  the stored rows for the batch's external ids, and a row that already holds a destination answers
+  for its link. The full sync hands that destination back to its upsert, which writes `url` on every
+  row — otherwise each sync would put the shortlink back. If those stored rows cannot be read, the
+  feed counts as failed for that run, so nothing is overwritten and no `github-feed` row is
+  deactivated.
+- **A failed resolution keeps the shortlink.** A dead code, a timeout or a network error leaves the
+  posting exactly as it was before this change, never drops it (invariant 3).
+- **The full sync spends at most 25 seconds resolving.** A normal run only meets the few dozen links
+  new since the last one. A run that meets a backlog clears about 1,300 links and leaves the rest as
+  shortlinks for the next run, so a deployment heals itself over a few syncs even without the
+  backfill.
+- **The feed poll resolves only links with no row yet**, within 15 seconds, before its insert-only
+  write. A stored row's URL is never touched by the poll, so asking about its link would be wasted.
+
+`scripts/backfill-shortlinks.ts` resolves everything already stored at once: every posting row
+still holding a shortlink, active or not, and every `applications.job_url` that is one. Nothing else
+revisits an application, and an application whose `job_url` is a shortlink hides only the one row it
+was logged against rather than every row for that job.
+
+`jobIdentityKey` changed alongside, because resolving the links exposed two gaps in it:
+
+- **iCIMS addresses one requisition several ways.** The shortlink lands on
+  `/jobs/4966/<title-slug>/job`, an application logged from the same job has
+  `/jobs/4966/job?mobile=true`, and other rows end in `/jobs/<id>/login`. On an `icims.com` host the
+  key keeps only `/jobs/<id>/job`.
+- **Some boards carry the job id only in the query string**, and the key used to drop the whole
+  query string: `stripe.com/jobs/search?gh_jid=…`, `careers.nintendo.com/?gh_jid=…`, Taleo's
+  `jobdetail.ftl?job=…`, UKG's `OpportunityDetail?opportunityId=…`, the Greenhouse embed's
+  `job_app?token=…`, and SuccessFactors' `career?company=…&career_job_req_id=…`, which 30 of the
+  shortlinks resolve to. Every job on such a board shared one key, so dedupe kept one of them (41
+  distinct active jobs were hidden that way on 2026-12-07) and an application to any one hid the rest.
+  The key now keeps an **allowlist** of job-id params, plus the params that say whose board the id
+  belongs to (`company`, `cid`, `org`) when an id is present. An unknown param is still dropped, so a
+  missing entry can only leave a merge that was already there; a denylist would instead split a job
+  every time a feed invented a tracking param. An id the path already carries is dropped too, or the
+  Greenhouse adapter's `.../jobs/8208057003?gh_jid=8208057003` would stop matching the feed's bare
+  `.../jobs/8208057003`. `src/lib/postings.test.ts` pins both rules with real URLs.
+
+`normalizeUrl` is unchanged, on purpose: it generates the GitHub feeds' `external_id`.
 
 ## The feed poll and new-posting alerts
 
@@ -33,7 +92,8 @@ Each poll does three things:
 2. **An insert-only write of a changed feed's recent entries** (dated within seven days), with
    `ON CONFLICT DO NOTHING`. An existing row is never touched: not `last_seen_at`, not `is_active`,
    not an enriched column. That is what makes the poll safe to overlap a running full sync with no
-   lock. Removals still wait for the full sync.
+   lock. Removals still wait for the full sync. New vanshb03 shortlinks are resolved first, so a new
+   row lands with the job's real URL (see "Shortlinks and job identity" above).
 3. **Judging every active posting first seen since the last poll**, from any source, so a new
    Greenhouse row the full sync found alerts too. The poll enriches those rows first, then runs
    them through the owner's own `loadVisiblePostings` — target companies, role families,
@@ -125,8 +185,13 @@ rather than aborting, so one list's outage cannot deactivate the postings only i
 
 - **A job already on the feed does not alert.** When Simplify lists a role the Greenhouse board
   had for a week, the deduped survivor is the week-old row, and `isJustDropped` rejects it. The
-  same holds for the two GitHub feeds listing one job under different URLs: alerts are also
-  deduplicated by company and title, against this poll and against everything visible before it.
+  survivor is not always the old row — between two feed rows the one sorted first wins, and a new
+  direct row always beats an old feed row — so `isJustDropped` also checks the earliest
+  `first_seen_at` of *any* row carrying that identity before dedupe (`firstSeenByIdentity` from
+  `loadVisiblePostings`). A resolved vanshb03 shortlink landing on a job Simplify already listed is
+  the everyday case. As a second net, alerts are deduplicated by company and title, against this
+  poll and against everything visible before it, for one job listed under URLs that share no
+  identity key.
 - **Unrated companies stay quiet.** An unrated company is a research gap for the hourly check, not
   a reason to buzz a phone. The bar is the owner's existing judgement, never a new keyword score.
 - **A failed send is retried.** The watermark (`alertedThrough`) only advances after the

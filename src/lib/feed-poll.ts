@@ -1,6 +1,7 @@
 import "server-only";
 import { loadSources, type GithubFeedSource } from "./sources";
 import { fetchGithubFeedIfChanged } from "./github-feed";
+import { resolveFeedShortlinks } from "./feed-shortlinks";
 import { getSupabaseServerClient } from "./supabase/server";
 import { enrichPostingsById } from "./sync";
 import { getOwnerViewer } from "./auth";
@@ -36,7 +37,9 @@ import { isFullSyncWindow, selectWatchBoards } from "./watch-evidence";
  *   2. When a feed changed, an **insert-only** write of its recent entries: `ON CONFLICT DO
  *      NOTHING`, so an existing row is never touched. That is what makes it safe to run alongside
  *      the full sync with no lock — it never deactivates, never moves `last_seen_at`, never
- *      overwrites a column the full sync owns. Removals still wait for the full sync.
+ *      overwrites a column the full sync owns. Removals still wait for the full sync. The
+ *      vanshb03 shortlinks among the new entries are resolved first (`feed-shortlinks.ts`), so a
+ *      new row carries the job's real URL from the moment it lands.
  *   3. The **watch poll** (`watch-poll.ts`): the boards of the companies the owner rates
  *      `ready_now` or `target` are read directly, new postings are inserted the same insert-only
  *      way, and each one's go-live time is recorded as evidence.
@@ -67,6 +70,11 @@ const MAX_ENRICH = 150;
  * changed Simplify feed is a 13 MB download plus enrichment, so the watch gets a bounded share;
  * boards it does not reach go first next time (`orderByStaleness`). */
 const WATCH_BUDGET_MS = 60_000;
+
+/** How long one poll may spend resolving vanshb03 shortlinks (`feed-shortlinks.ts`). A changed feed
+ * usually adds a handful of links; any not reached are inserted as shortlinks and resolved by the
+ * next full sync. */
+const SHORTLINK_BUDGET_MS = 15_000;
 
 interface FeedPollMeta {
   etags: Record<string, string>;
@@ -115,7 +123,14 @@ async function insertNewFeedRows(
   const fresh = result.postings.filter(
     (posting) => !posting.posted_at || new Date(posting.posted_at).getTime() >= cutoff
   );
-  const inserted = await insertIfAbsent(fresh, new Date().toISOString());
+  // Resolved before the insert, so a new vanshb03 row lands with the job's real URL and the alert
+  // step can see it is a job already on the feed (`isJustDropped`). Only links with no row yet are
+  // asked about: the write below never touches an existing row, so its URL would be discarded.
+  const { postings: resolved } = await resolveFeedShortlinks(fresh, {
+    skipStoredRows: true,
+    budgetMs: SHORTLINK_BUDGET_MS,
+  });
+  const inserted = await insertIfAbsent(resolved, new Date().toISOString());
   return { changed: true, inserted, etag: result.etag };
 }
 
@@ -211,14 +226,14 @@ export async function runFeedPoll(): Promise<FeedPollSummary> {
   }
 
   const keys = newIdentityKeys(candidates, sinceIso);
-  const [{ postings, hiddenPostingIds, roleFamilyIdsByPosting }, topPicks] = await Promise.all([
-    loadVisiblePostings(owner.profile, owner.userId),
+  const [{ postings, hiddenPostingIds, roleFamilyIdsByPosting, firstSeenByIdentity }, topPicks] = await Promise.all([
+    loadVisiblePostings(owner.profile, owner.userId, undefined, { firstSeenByIdentity: true }),
     loadTopPicks(owner.userId),
   ]);
 
   const alertCandidates: AlertCandidate[] = postings
     .filter((posting) => !hiddenPostingIds.has(posting.id))
-    .filter((posting) => isJustDropped(posting, keys, sinceIso))
+    .filter((posting) => isJustDropped(posting, keys, sinceIso, firstSeenByIdentity))
     // A row first seen after the candidate read is next poll's, or the watermark would skip it.
     .filter((posting) => new Date(posting.first_seen_at).getTime() <= new Date(newestJudged).getTime())
     .map((posting) => {

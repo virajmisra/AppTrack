@@ -1,7 +1,7 @@
 import "server-only";
 import { getSupabaseServerClient } from "./supabase/server";
 import { fetchAllRows } from "./paginate";
-import { dedupePostings } from "./postings";
+import { dedupePostings, earliestSeenByIdentity } from "./postings";
 import { loadTargetCompanyNames } from "./target-companies";
 import { loadRoleFamilies } from "./load-role-families";
 import { isEligibleFor } from "./eligibility";
@@ -48,6 +48,9 @@ export interface VisiblePostingsOptions {
    *
    * It skips the two reads as well as the two filters, since neither answer is used. */
   ignorePersonalRows?: boolean;
+  /** Fills `firstSeenByIdentity`. Off by default: the feed poll's alert step is the only reader,
+   * and every page load would otherwise pay a second pass of URL parsing over every row. */
+  firstSeenByIdentity?: boolean;
 }
 
 export interface VisiblePostings {
@@ -69,6 +72,11 @@ export interface VisiblePostings {
    * to be resolved against the family the posting actually is, not against whichever of the
    * viewer's families happens to carry a rating for that company. */
   roleFamilyIdsByPosting: Map<string, string[]>;
+  /** Job identity (`jobIdentityKey`) -> the earliest `first_seen_at`, in epoch ms, of any active
+   * posting in the window that carries it, read before eligibility and dedupe narrow the set. Lets
+   * the alert step tell a new row for an old job from a new job (`isJustDropped`). Empty unless
+   * `options.firstSeenByIdentity` is set. */
+  firstSeenByIdentity: Map<string, number>;
 }
 
 /** `posted_at ?? first_seen_at` in epoch ms — what the tab sorts and buckets on. */
@@ -215,6 +223,9 @@ export async function loadVisiblePostings(
     totalActiveCount: deduped.length,
     hiddenPostingIds: hiddenIds,
     roleFamilyIdsByPosting,
+    firstSeenByIdentity: options.firstSeenByIdentity
+      ? earliestSeenByIdentity((postingsRes.data ?? []) as VisiblePosting[])
+      : new Map(),
   };
 }
 

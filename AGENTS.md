@@ -18,7 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | Read the database | `scripts/db.sh '<postgrest-query>'`, plus `--count` and `--patch` |
 | Sync by hand | `curl -X POST http://localhost:3000/api/sync` (deployed: `-H "x-sync-secret: $SYNC_SECRET"`) |
 | Poll the feeds + alert | `curl -X POST http://localhost:3000/api/sync/feeds` — see `docs/ingestion.md`, "The feed poll" |
-| Backfills | `scripts/backfill-pay.ts`, `-eligibility.ts`, `-role-families.ts`, `-stage.ts`, `-posted-at.ts` — dry run by default, `--apply` to write |
+| Backfills | `scripts/backfill-pay.ts`, `-eligibility.ts`, `-role-families.ts`, `-stage.ts`, `-posted-at.ts`, `-shortlinks.ts` — dry run by default, `--apply` to write |
 | Audits | `scripts/audit-role-families.ts`, `-locations.ts`, `-coverage.ts`, `scripts/probe-sources.ts` |
 | Migrations | `supabase/migrations/*.sql`; `0015` onward are applied through the Supabase MCP server |
 
@@ -82,8 +82,8 @@ Break one of these and nothing fails loudly. Each is the short form of something
 11. **Never add a role family with the id `general`** to `role-families.json`. That id is reserved
     for the company-level research record, which is what holds across disciplines.
 12. **Anything `node --test` must reach cannot import `server-only`.** That is why `company-name.ts`,
-    `posting-filters.ts`, `workday-posting.ts`, `github-feed-entry.ts` and `paginate.ts` are split
-    out from the modules that use them.
+    `posting-filters.ts`, `workday-posting.ts`, `github-feed-entry.ts`, `shortlinks.ts` and
+    `paginate.ts` are split out from the modules that use them.
 13. **Clock-dependent UI takes a server `nowSeed` prop**, or uses the `useSyncExternalStore`
     "render an ellipsis on the server, the real value on the client" pattern. Reading the clock
     during render breaks hydration. A page that takes a `nowSeed` must be `force-dynamic`, or the

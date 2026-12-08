@@ -48,8 +48,9 @@ const MONTHS: Record<string, number> = {
  * The slug is cosmetic to the portal, which resolves `/JobDetail/totally-wrong-slug/252767` to the
  * same posting as the correct spelling. It still has to be derived rather than omitted, because the
  * alternative `/JobDetail?jobId=252767` form puts the only identifying part of the URL in the query
- * string — and `normalizeUrl` strips query strings, so every posting on the board would collapse to
- * a single identity key and `dedupePostings` would keep one of them. */
+ * string. `jobIdentityKey` used to strip query strings outright, which would have collapsed every
+ * posting on the board into a single identity key; it now keeps an allowlist of job-id params,
+ * `jobId` among them, but the path form depends on no such list. */
 export function avatureJobSlug(title: string): string {
   return title.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }

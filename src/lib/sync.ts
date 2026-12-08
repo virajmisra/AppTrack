@@ -11,6 +11,7 @@ import {
 } from "@/lib/workday";
 import { fetchAvaturePostings, fetchAvatureDescription } from "@/lib/avature";
 import { fetchGithubFeedPostings } from "@/lib/github-feed";
+import { resolveFeedShortlinks } from "@/lib/feed-shortlinks";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { NormalizedPosting } from "@/lib/postings";
 import {
@@ -83,6 +84,15 @@ const BOARD_CONCURRENCY = 16;
  * of the 13 batches per run, so every Workday board is walked at least every other run. */
 const WORKDAY_BUDGET_MS = 120_000;
 
+/** How long one sync may spend asking the vanshb03 shortener where its links go
+ * (`feed-shortlinks.ts`). A link is resolved once and the answer kept on its row, so a normal run
+ * asks only about the few dozen links new since the last one, in a second or two. The budget is for
+ * a run that finds a backlog — the first after deploy, before `scripts/backfill-shortlinks.ts` has
+ * run — which at about 150 ms a link and eight at a time clears roughly 1,300 links a run, and
+ * leaves the rest as shortlinks for the next. It overlaps the Simplify download, which is the
+ * slowest part of the feed step anyway. */
+const SHORTLINK_BUDGET_MS = 25_000;
+
 export interface SourceSyncResult {
   source: string;
   fetched: number;
@@ -129,7 +139,11 @@ export function dedupeByConflictKey(postings: NormalizedPosting[]): NormalizedPo
  * not always what this payload carries: migration `0015` puts a trigger in front of the update
  * that keeps the earliest date the row has ever had, and never lets it pass `first_seen_at`.
  * Workday reads its date out of relative prose ("Posted Today"), so without that trigger this
- * upsert re-stamped the same posting with the sync clock every four hours and it never aged. */
+ * upsert re-stamped the same posting with the sync clock every four hours and it never aged.
+ *
+ * `url` is overwritten every sync too, which is why a vanshb03 row's resolved destination has to be
+ * handed back in on every pass: `resolveFeedShortlinks` reads it off the stored row before this
+ * upsert runs, and a feed whose stored rows cannot be read is not upserted at all. */
 export function toRow(posting: NormalizedPosting, syncStartedAt: string) {
   return {
     source: posting.source,
@@ -453,11 +467,16 @@ export async function runSync(): Promise<SyncSummary> {
   // `syncBoard` applies to a board. Deactivation below is one statement across every feed's rows,
   // so it is skipped entirely when any feed failed: otherwise one list's outage would deactivate
   // every posting only that list carried.
+  //
+  // Shortlinks are resolved per feed, inside the same `try`: when the stored destinations cannot be
+  // read, upserting that feed's shortlinks would overwrite them, so the feed counts as failed for
+  // this run instead — not upserted, and no github-feed row deactivated.
   const feedFailures: SourceSyncResult[] = [];
   const githubPostingsRaw = (
     await mapWithConcurrency(sources.githubFeeds, BOARD_CONCURRENCY, async (source) => {
       try {
-        return await fetchGithubFeedPostings(source);
+        const fetched = await fetchGithubFeedPostings(source);
+        return (await resolveFeedShortlinks(fetched, { skipStoredRows: false, budgetMs: SHORTLINK_BUDGET_MS })).postings;
       } catch (error) {
         if (isNextControlFlowError(error)) throw error;
         const message = error instanceof Error ? error.message : String(error);

@@ -98,18 +98,30 @@ export function newIdentityKeys(rows: { url: string; first_seen_at: string }[], 
  * itself have been first seen after it. The second half is what keeps a job already on the feed
  * from alerting: when Simplify lists a role the Greenhouse board had for a week, the visible
  * survivor is that week-old Greenhouse row, and the owner has already had a week to see it.
+ *
+ * That only works when the old row wins dedupe, and it does not always: between two feed rows the
+ * one sorted first survives, and a new direct row always beats an old feed row. So `earliestSeen`
+ * (`earliestSeenByIdentity` over the rows *before* dedupe) is checked as well — a job any row
+ * carried before the watermark is not new, whichever row now stands for it. That is the case a
+ * resolved vanshb03 shortlink creates every time it lands on a job Simplify already listed.
  */
 export function isJustDropped(
   row: { url: string; first_seen_at: string },
   keys: Set<string>,
-  sinceIso: string
+  sinceIso: string,
+  earliestSeen?: ReadonlyMap<string, number>
 ): boolean {
-  return keys.has(jobIdentityKey(row.url)) && new Date(row.first_seen_at).getTime() > new Date(sinceIso).getTime();
+  const key = jobIdentityKey(row.url);
+  const since = new Date(sinceIso).getTime();
+  if (!keys.has(key) || new Date(row.first_seen_at).getTime() <= since) return false;
+  const firstSeen = earliestSeen?.get(key);
+  return firstSeen === undefined || firstSeen > since;
 }
 
-/** Company and title, normalized. The two GitHub feeds list the same job under different URLs —
- * vanshb03 through its own link shortener — so `jobIdentityKey` cannot tell they are one posting,
- * and replaying three real days alerted Paccar's Data Scientist Intern twice. */
+/** Company and title, normalized. A second net under `isJustDropped`, for one job listed under two
+ * URLs that share no identity key — two feeds pointing at different pages for the same job, or a
+ * vanshb03 shortlink that could not be resolved. Replaying three real days alerted Paccar's Data
+ * Scientist Intern twice before this existed. */
 export function companyTitleKey(posting: { company: string; title: string }): string {
   return `${normalizeCompanyName(posting.company)} ${posting.title.trim().toLowerCase().replace(/\s+/g, " ")}`;
 }
